@@ -50,10 +50,10 @@ export default function App() {
               key={tab_item.tab_id}
               type="button"
               onClick={() => set_active_tab(tab_item.tab_id)}
-              className={`rounded-md px-3 py-1.5 text-sm font-semibold ${
+              className={`rounded-md border px-3 py-1.5 text-sm font-semibold ${
                 active_tab === tab_item.tab_id
-                  ? "bg-slate-900 text-white"
-                  : "border border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-200"
+                  ? "border-slate-900 bg-slate-900 text-white"
+                  : "border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-200"
               }`}
             >
               {tab_item.label}
