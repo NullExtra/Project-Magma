@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # GENTING / Project-Magma .gitignore (Strict Security & Clean Repo Hygiene)
 # ==============================================================================
 
@@ -24,6 +24,8 @@ AGENTS.md
 *secret*
 *credential*
 *credentials*
+!credential.mn
+!credential.md
 *token_cache*
 .token_cache*
 *.key
