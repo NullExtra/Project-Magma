@@ -1,0 +1,207 @@
+"""Pengujian integrasi backend Hari 1 (Heru) pada DATA_MODE=mock."""
+
+import asyncio
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.core import config as config_module
+from app.core.cache_manager import ResponseCacheManager
+from app.core.database import check_sqlite_wal_ready, init_database
+from app.core.token_vault import TokenVault
+from app.main import app
+from app.modules.magma.service import normalize_my_location_payload
+
+
+@pytest.fixture()
+def isolated_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    """Menjalankan FastAPI TestClient dengan SQLite WAL sementara yang terisolasi."""
+    test_db = tmp_path / "test_genting.sqlite3"
+    test_token_file = tmp_path / "test_token_cache.json"
+    monkeypatch.setenv("DATA_MODE", "mock")
+    monkeypatch.setenv("SQLITE_DB_PATH", str(test_db))
+    monkeypatch.setenv("TOKEN_CACHE_PATH", str(test_token_file))
+    config_module.get_settings.cache_clear()
+    init_database()
+    with TestClient(app) as client:
+        yield client
+    config_module.get_settings.cache_clear()
+
+
+def test_health_and_sqlite_wal_ready(isolated_client: TestClient) -> None:
+    response = isolated_client.get("/api/health")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True
+    assert body["data_mode"] == "mock"
+    assert body["sqlite_wal_ready"] is True
+    assert check_sqlite_wal_ready() is True
+
+
+def test_token_vault_persists_across_restart_and_blocks_double_login(
+    isolated_client: TestClient,
+) -> None:
+    vault_first = TokenVault()
+    vault_first._write_cached_row(
+        token="mock_persisted_bearer_token",
+        token_type="Bearer",
+        expired_at="2028-04-09 00:00:00",
+        days_remaining=624,
+        fetched_at="2026-12-11T16:00:00Z",
+        retry_after_until=None,
+    )
+    vault_second = TokenVault()
+    reused_token = asyncio.run(vault_second.get_valid_token())
+    assert reused_token == "mock_persisted_bearer_token"
+
+
+def test_cache_manager_ttl_and_anti_polling_guard(isolated_client: TestClient) -> None:
+    cache_mgr = ResponseCacheManager()
+    cache_key = cache_mgr.make_cache_key("test_ns", "/api/v2/volcano/var", {"page": 1})
+    cache_mgr.set_entry(cache_key, "/api/v2/volcano/var", {"ok": True}, "live", ttl_seconds=60)
+    cached = cache_mgr.get_entry(cache_key)
+    assert cached is not None
+    payload, source, _age = cached
+    assert payload == {"ok": True}
+    assert source == "cache"
+
+    assert cache_mgr.can_call_upstream("magma:/api/v2/volcano/var") is True
+    assert cache_mgr.can_call_upstream("magma:/api/v2/volcano/var") is False
+
+
+def test_magma_endpoints_and_advisory_disclaimer(isolated_client: TestClient) -> None:
+    endpoints = [
+        "/api/magma/my-location?lat=-7.542&lng=110.446",
+        "/api/location-risk?lat=-7.542&lng=110.446",
+        "/api/magma/dashboard",
+        "/api/magma/volcano/list/status",
+        "/api/magma/volcano/var",
+        "/api/magma/volcano/ven/latest",
+        "/api/magma/volcano/vona/latest",
+        "/api/magma/volcano/visual?page=0&size=10",
+        "/api/magma/volcano/helicorder?page=0&size=10",
+        "/api/magma/ground-movement/latest",
+        "/api/magma/earthquake-tsunami/latest",
+        "/api/magma/press-release",
+        "/api/magma/cap/feed",
+    ]
+    for path in endpoints:
+        resp = isolated_client.get(path)
+        assert resp.status_code == 200, f"Gagal di {path}: {resp.text}"
+
+    bad_coord = isolated_client.get("/api/magma/my-location?lat=45.0&lng=10.0")
+    assert bad_coord.status_code == 400
+
+    normalized = normalize_my_location_payload(
+        {
+            "provinsi": "JAWA TIMUR",
+            "kab_kota": "LUMAJANG",
+            "volcano": None,
+            "volcano_advisory": {"indga": 0, "remark": "Pemodelan lahar sementara."},
+            "ground_movement": None,
+            "earthquake": None,
+            "tsunami": None,
+        }
+    )
+    assert normalized["official_hazard"]["volcano_advisory"]["is_provisional"] is True
+    assert "Bukan Zona KRB Resmi" in normalized["official_hazard"]["volcano_advisory"]["disclaimer_label"]
+
+
+def test_external_geo_and_golden_time_endpoints(isolated_client: TestClient) -> None:
+    search_resp = isolated_client.get("/api/geo/search?q=Cangkringan")
+    assert search_resp.status_code == 200
+    assert len(search_resp.json()["results"]) >= 1
+
+    weather_resp = isolated_client.get("/api/geo/weather?lat=-7.542&lon=110.446")
+    assert weather_resp.status_code == 200
+    assert "Terpisah dari Zona KRB/ZKGT" in weather_resp.json()["weather_context"]["source_label"]
+
+    elev_resp = isolated_client.get("/api/geo/elevation?lat=-7.542&lon=110.446")
+    assert elev_resp.status_code == 200
+    assert elev_resp.json()["elevation_m"] == 412.0
+
+    evac_resp = isolated_client.get("/api/geo/evacuation-points?lat=-7.542&lon=110.446")
+    assert evac_resp.status_code == 200
+    points = evac_resp.json()["points"]
+    assert len(points) == 3
+    golden = points[0]["golden_time_minutes"]
+    assert {"fast_adult", "with_elderly_child", "night_mode"}.issubset(golden.keys())
+
+
+def test_offline_pack_and_hash_check(isolated_client: TestClient) -> None:
+    pack_resp = isolated_client.get("/api/offline-pack?lat=-7.542&lon=110.446")
+    assert pack_resp.status_code == 200
+    pack = pack_resp.json()
+    assert pack["pack_size_bytes"] < 2 * 1024 * 1024
+    assert len(pack["evacuation_points"]) <= 3
+    assert len(pack["action_guide_60s"]) == 3
+    assert pack["updated_at"] == pack["generated_at_iso"]
+    assert "official_hazard" in pack["location_risk"]
+    assert "weather_context" in pack["location_risk"]
+
+    check_same = isolated_client.get(
+        f"/api/offline-pack/check?lat=-7.542&lon=110.446&current_hash={pack['pack_hash']}"
+    )
+    assert check_same.status_code == 200
+    assert check_same.json()["has_update"] is False
+
+    check_diff = isolated_client.get(
+        "/api/offline-pack/check?lat=-7.542&lon=110.446&current_hash=outdatedhash1234"
+    )
+    assert check_diff.status_code == 200
+    assert check_diff.json()["has_update"] is True
+
+
+def test_family_forum_auto_seed_idempotency_and_anti_nik(isolated_client: TestClient) -> None:
+    inc_resp = isolated_client.get("/api/family-forum/incidents")
+    assert inc_resp.status_code == 200
+    inc_data = inc_resp.json()
+    assert "Belum Terverifikasi Petugas" in inc_data["unverified_disclaimer"]
+    assert len(inc_data["incidents"]) >= 3
+    target_incident_id = inc_data["incidents"][0]["incident_id"]
+
+    nik_resp = isolated_client.post(
+        f"/api/family-forum/incidents/{target_incident_id}/posts",
+        json={
+            "client_temp_id": "temp_nik_blocked_001",
+            "post_type": "missing",
+            "reporter_name": "Budi",
+            "message": "Mencari saudara dengan NIK 3273011204900001 mohon info.",
+        },
+    )
+    assert nik_resp.status_code == 400
+    assert nik_resp.json()["detail"]["error_code"] == "SENSITIVE_ID_REJECTED"
+
+    post_payload = {
+        "client_temp_id": "offline_outbox_uuid_777",
+        "post_type": "need_help",
+        "reporter_name": "Bu Ani",
+        "person_name": "Kakek Tarjo",
+        "location_note": "Balai Dusun Barat",
+        "vulnerable_flags": ["elderly"],
+        "message": "Membutuhkan kursi roda atau tandu di posko dusun.",
+        "contact_hint": "Ketua RT 02",
+    }
+    first_post = isolated_client.post(
+        f"/api/family-forum/incidents/{target_incident_id}/posts",
+        json=post_payload,
+    )
+    assert first_post.status_code == 201
+    assert first_post.json()["deduplicated"] is False
+    assert first_post.json()["post"]["post_type"] == "need_help"
+    assert first_post.json()["post"]["vulnerable_flags"] == ["elderly"]
+
+    second_post = isolated_client.post(
+        f"/api/family-forum/incidents/{target_incident_id}/posts",
+        json=post_payload,
+    )
+    assert second_post.status_code == 201
+    assert second_post.json()["deduplicated"] is True
+    assert second_post.json()["post"]["post_id"] == first_post.json()["post"]["post_id"]
+
+    posts_list = isolated_client.get(
+        f"/api/family-forum/incidents/{target_incident_id}/posts?post_type=need_help&q=kursi"
+    )
+    assert posts_list.status_code == 200
+    assert len(posts_list.json()["posts"]) == 1

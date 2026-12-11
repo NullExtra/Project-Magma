@@ -10,6 +10,7 @@ Dokumen ini adalah **aturan mengikat** bagi seluruh **4 anggota tim (`Heru`, `Yu
 3. **Zero Secret Leak di Repo Publik:**
    - File `.env`, `.token_cache.json`, `*.sqlite3*`, serta file konfigurasi lokal editor/alat bantu pribadi (seluruh pola di `.gitignore`) **tidak boleh** di-commit.
    - Hanya `.env.example` berisi placeholder dummy (`00000000-0000-0000-0000-000000000000` / `REPLACE_WITH_TEAM_SECRET_KEY`) yang boleh masuk repositori.
+4. **Masa Berlaku Kredensial Hackathon:** Pasangan kredensial PVMBG tim berlaku sampai **14 Desember 2026 pukul 07.00 WIB**. Setelah masa berlaku berakhir, aplikasi tetap berjalan penuh sebagai portofolio menggunakan `DATA_MODE=mock` berbasis `backend/snapshots/`.
 
 ### Protokol Darurat Jika Secret Tidak Sengaja Ter-Commit / Ter-Push
 1. **STOP & LAPORKAN SEGERA (< 5 MENIT):** Beri tahu seluruh tim dan **segera hubungi panitia hackathon / PVMBG** untuk mencabut (`revoke`) dan merotasi pasangan `app_id`/`secret_key`.

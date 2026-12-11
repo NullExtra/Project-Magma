@@ -1,0 +1,256 @@
+{
+  "volcano_var": [
+    {
+      "gunung_api": {
+        "code": "MER",
+        "nama": "Merapi",
+        "deskripsi": "Terletak di Sleman, Magelang, Boyolali, Klaten dengan ketinggian 2968.0 mdpl.",
+        "status": 3,
+        "koordinat": { "latitude": -7.54, "longitude": 110.446 },
+        "elevation": 2968.0
+      },
+      "laporan_terakhir": {
+        "noticenumber": "202612112400",
+        "tanggal": "2026-12-11",
+        "dibuat_oleh": "BPPTKG Yogyakarta",
+        "visual": {
+          "deskripsi": "Gunung api terlihat jelas hingga tertutup kabut 0-II. Asap kawah utama berwarna putih dengan intensitas sedang tinggi sekitar 50-150 meter dari puncak.",
+          "lainnya": "Teramati guguran lava ke arah barat daya.",
+          "foto": null
+        },
+        "klimatologi": {
+          "deskripsi": "Cuaca berawan hingga hujan, angin lemah ke arah timur laut. Suhu udara 19.0-26.0 C."
+        },
+        "gempa": {
+          "deskripsi": [
+            "42 kali gempa Guguran dengan amplitudo 3.0-28.0 mm dan lama gempa 30.0-140.0 detik.",
+            "12 kali gempa Hybrid/Fase Banyak."
+          ],
+          "grafik": ""
+        },
+        "rekomendasi": "Potensi bahaya saat ini berupa guguran lava dan awanpanas pada sektor selatan-barat daya meliputi Sungai Boyong, Bedog, Krasak, Bebeng sejauh maksimal 7 km. Masyarakat agar tidak melakukan kegiatan apapun di daerah potensi bahaya."
+      },
+      "url": "https://vsi.esdm.go.id/data/api/v2/volcano/var/MER/202612112400",
+      "share": {
+        "url": "https://magma.esdm.go.id/volcano/activity-report/merapi",
+        "description": "Laporan Aktivitas G. Merapi Level III (Siaga)",
+        "photo": null
+      }
+    },
+    {
+      "gunung_api": {
+        "code": "SMR",
+        "nama": "Semeru",
+        "deskripsi": "Terletak di Lumajang & Malang, Jawa Timur dengan ketinggian 3676.0 mdpl.",
+        "status": 3,
+        "koordinat": { "latitude": -8.108, "longitude": 112.92 },
+        "elevation": 3676.0
+      },
+      "laporan_terakhir": {
+        "noticenumber": "202612112400",
+        "tanggal": "2026-12-11",
+        "dibuat_oleh": "Pos Pengamatan G. Semeru",
+        "visual": {
+          "deskripsi": "Teramati letusan dengan tinggi kolom abu sekitar 600 meter di atas puncak.",
+          "lainnya": "Nihil",
+          "foto": null
+        },
+        "klimatologi": {
+          "deskripsi": "Cuaca cerah hingga berawan, angin lemah ke arah utara."
+        },
+        "gempa": {
+          "deskripsi": [
+            "18 kali gempa Letusan/Erupsi dengan amplitudo 11.0-22.0 mm."
+          ],
+          "grafik": ""
+        },
+        "rekomendasi": "Tidak melakukan aktivitas apapun di sektor tenggara sepanjang Besuk Kobokan sejauh 13 km dari puncak."
+      },
+      "url": "https://vsi.esdm.go.id/data/api/v2/volcano/var/SMR/202612112400",
+      "share": {
+        "url": "https://magma.esdm.go.id/volcano/activity-report/semeru",
+        "description": "Laporan Aktivitas G. Semeru Level III (Siaga)",
+        "photo": null
+      }
+    }
+  ],
+  "vona_latest": {
+    "success": true,
+    "data": {
+      "uuid": "0f1ce343-6e7d-4901-a279-15d81659b6ea",
+      "noticenumber": "2026SMR2282",
+      "issued": "2026-12-05 12:39:00",
+      "issued_utc": "2026-12-05T05:39:00Z",
+      "code_id": "SMR",
+      "smithsonian_id": 263300,
+      "volcano": "Semeru",
+      "cu_code": "ORANGE",
+      "prev_code": "ORANGE",
+      "location": "S 08 deg 06 min 29 sec E 112 deg 55 min 12 sec",
+      "vas": "Eruption at 0539 UTC (1239 local).",
+      "vch_summit": 500.0,
+      "vch_asl": 4176,
+      "vch_other": "Ash cloud moving toward north.",
+      "remarks": null,
+      "type": "REAL",
+      "sent": true,
+      "volcano_information": {
+        "code": "SMR",
+        "name": "Semeru",
+        "latitude": -8.108,
+        "longitude": 112.92,
+        "elevation": 3676.0
+      },
+      "description": "Eruption at 0539 UTC (1239 local). Ash cloud moving toward north.",
+      "share": {
+        "url": "https://magma.esdm.go.id/volcano/vona/issued/0f1ce343-6e7d-4901-a279-15d81659b6ea/detail",
+        "description": "Eruption at 0539 UTC (1239 local). Ash cloud moving toward north."
+      }
+    }
+  },
+  "visual": {
+    "success": true,
+    "data": {
+      "total": 2,
+      "offset": 0,
+      "limit": 10,
+      "data": [
+        {
+          "id": "MER:BABA:CCTV:0",
+          "volcano_code": "MER",
+          "volcano_name": "Merapi",
+          "station": "BABA",
+          "sensor": "CCTV",
+          "hit": 120,
+          "captured_at": "2026-12-11T08:30:00Z",
+          "urls": [
+            "https://vsi.esdm.go.id/outpost-hub/visual-images/sample-merapi.jpg"
+          ]
+        },
+        {
+          "id": "KRA:LV93:CCTV:0",
+          "volcano_code": "KRA",
+          "volcano_name": "Anak Krakatau",
+          "station": "LV93",
+          "sensor": "CCTV",
+          "hit": 94,
+          "captured_at": "2026-12-11T08:15:00Z",
+          "urls": [
+            "https://vsi.esdm.go.id/outpost-hub/visual-images/sample-kra.jpg"
+          ]
+        }
+      ]
+    }
+  },
+  "helicorder": {
+    "success": true,
+    "data": {
+      "total": 2,
+      "offset": 0,
+      "limit": 10,
+      "data": [
+        {
+          "id": 1042,
+          "volcano_code": "MER",
+          "volcano_name": "Merapi",
+          "scnl": "PASB_EHZ_VG_00",
+          "station": "PASB",
+          "channel": "EHZ",
+          "network": "VG",
+          "location": "00",
+          "hit": 15,
+          "preview": {
+            "token": null,
+            "original_file_name": "PASB_EHZ_VG_00.png",
+            "url": "https://vsi.esdm.go.id/data/api/public/data-feed/1042/image?size=preview",
+            "caption": null
+          }
+        },
+        {
+          "id": 1155,
+          "volcano_code": "AGU",
+          "volcano_name": "Agung",
+          "scnl": "GTOH_EHZ_VG_00",
+          "station": "GTOH",
+          "channel": "EHZ",
+          "network": "VG",
+          "location": "00",
+          "hit": 5,
+          "preview": {
+            "token": null,
+            "original_file_name": "GTOH_EHZ_VG_00.png",
+            "url": "https://vsi.esdm.go.id/data/api/public/data-feed/1155/image?size=preview",
+            "caption": null
+          }
+        }
+      ]
+    }
+  },
+  "press_release": {
+    "data": [
+      {
+        "id": "38479f1c-a8ca-4716-9b48-42881c558061",
+        "title": "KONFIRMASI INFORMASI RESMI AKTIVITAS GUNUNG API INDONESIA",
+        "route": "konfirmasi-informasi-resmi-aktivitas-gunung-api-indonesia",
+        "letter_number": "1159.Lap/GL.03/BGL/2026",
+        "date": "2026-12-09T10:00:00Z",
+        "author": "Tim Kerja Informasi PVMBG",
+        "volcano": {
+          "code": "MER",
+          "name": "Merapi"
+        },
+        "thumbnail": null,
+        "detail_url": "https://vsi.esdm.go.id/press-release/konfirmasi-informasi-resmi-aktivitas-gunung-api-indonesia"
+      },
+      {
+        "id": "71b88a90-55d1-4a7d-8f30-9f1f92a31c20",
+        "title": "KONFIRMASI VIDEO HOAKS G. ANAK KRAKATAU",
+        "route": "konfirmasi-video-hoaks-g-anak-krakatau",
+        "letter_number": "1140.Lap/GL.03/BGL/2026",
+        "date": "2026-12-04T18:31:00Z",
+        "author": "Tim Kerja Informasi PVMBG",
+        "volcano": {
+          "code": "KRA",
+          "name": "Anak Krakatau"
+        },
+        "thumbnail": null,
+        "detail_url": "https://vsi.esdm.go.id/press-release/konfirmasi-video-hoaks-g-anak-krakatau"
+      }
+    ],
+    "links": {
+      "first": "https://vsi.esdm.go.id/data/api/v2/press-release?page=1",
+      "last": "https://vsi.esdm.go.id/data/api/v2/press-release?page=1",
+      "prev": null,
+      "next": null
+    },
+    "meta": {
+      "from": 1,
+      "path": "https://vsi.esdm.go.id/data/api/v2/press-release",
+      "to": 2,
+      "total": 2,
+      "current_page": 1,
+      "last_page": 1,
+      "per_page": 15
+    }
+  },
+  "cap_feed": {
+    "feed_title": "MAGMA Indonesia — Volcano Alerts (CAP)",
+    "updated_iso": "2026-12-11T14:00:00+07:00",
+    "entries": [
+      {
+        "entry_id": "urn:magma:ven:1ab9e0cb-575f-490c-b082-2aa1954d4554",
+        "title": "Semeru — Volcanic Eruption — Level III (Siaga)",
+        "updated_iso": "2026-12-05T12:39:00+07:00",
+        "link": "https://vsi.esdm.go.id/data/api/public/cap/ven/1ab9e0cb-575f-490c-b082-2aa1954d4554",
+        "summary": "Erupsi ini terekam di seismograf dengan amplitudo maksimum 17.0 mm dan durasi 82.0 detik."
+      },
+      {
+        "entry_id": "urn:magma:vona:2026SMR2282",
+        "title": "Semeru — Volcanic Ash — ORANGE",
+        "updated_iso": "2026-12-05T12:39:00+07:00",
+        "link": "https://vsi.esdm.go.id/data/api/public/cap/vona/2026SMR2282",
+        "summary": "Eruption at 0539 UTC (1239 local). Ash cloud moving toward north."
+      }
+    ]
+  }
+}
