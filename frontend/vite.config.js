@@ -1,0 +1,47 @@
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: "autoUpdate",
+      includeAssets: ["icon.svg"],
+      manifest: {
+        name: "GENTING — Navigasi Geologi Offline-First",
+        short_name: "GENTING",
+        description: "Panduan siaga bencana geologi offline-first berbasis data resmi PVMBG",
+        theme_color: "#0f172a",
+        background_color: "#0f172a",
+        display: "standalone",
+        start_url: "/",
+        icons: [
+          {
+            src: "icon.svg",
+            sizes: "any",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ]
+      },
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        runtimeCaching: [
+          {
+            // Hanya cache aset statis lokal; dilarang melakukan bulk caching tile WMS PVMBG
+            urlPattern: ({ url }) =>
+              url.origin === self.location.origin && url.pathname.startsWith("/assets/"),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "genting_static_assets"
+            }
+          }
+        ]
+      }
+    })
+  ],
+  server: {
+    port: 5173
+  }
+});
