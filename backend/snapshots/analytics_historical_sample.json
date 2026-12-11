@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "disclaimer": "Analisis statistik dan klastering DBSCAN hanya mengolah data riwayat kejadian historis PVMBG. Bukan pengganti dan tidak memodifikasi Peta KRB/ZKGT resmi.",
+  "historical_trends": [
+    { "month": "2026-07", "volcano_eruptions": 18, "earthquakes": 12, "ground_movements": 9 },
+    { "month": "2026-08", "volcano_eruptions": 14, "earthquakes": 10, "ground_movements": 6 },
+    { "month": "2026-09", "volcano_eruptions": 16, "earthquakes": 15, "ground_movements": 8 },
+    { "month": "2026-10", "volcano_eruptions": 21, "earthquakes": 14, "ground_movements": 14 },
+    { "month": "2026-11", "volcano_eruptions": 19, "earthquakes": 11, "ground_movements": 22 },
+    { "month": "2026-12", "volcano_eruptions": 15, "earthquakes": 9, "ground_movements": 19 }
+  ],
+  "spatial_clusters": [
+    {
+      "cluster_id": 0,
+      "domain": "ground_movement",
+      "region_label": "Jawa Barat Bagian Selatan & Tengah",
+      "centroid_lat": -7.08,
+      "centroid_lng": 107.82,
+      "event_count": 14
+    },
+    {
+      "cluster_id": 1,
+      "domain": "earthquake",
+      "region_label": "Perairan Maluku & Tanimbar",
+      "centroid_lat": -6.85,
+      "centroid_lng": 130.12,
+      "event_count": 9
+    }
+  ]
+}

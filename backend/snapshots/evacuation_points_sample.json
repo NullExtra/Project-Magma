@@ -1,0 +1,89 @@
+{
+  "success": true,
+  "origin": {
+    "lat": -7.542,
+    "lng": 110.446,
+    "elevation_m": 412.0
+  },
+  "points": [
+    {
+      "point_id": "osm_node_9001",
+      "name": "Lapangan & Balai Evakuasi Cangkringan",
+      "category": "gathering_point",
+      "lat": -7.651,
+      "lng": 110.459,
+      "elevation_m": 445.0,
+      "elevation_delta_m": 33.0,
+      "is_higher_ground": true,
+      "distance_m": 4200,
+      "routing_source": "osrm",
+      "route_geojson": {
+        "type": "LineString",
+        "coordinates": [
+          [110.446, -7.542],
+          [110.451, -7.585],
+          [110.455, -7.621],
+          [110.459, -7.651]
+        ]
+      },
+      "golden_time_minutes": {
+        "fast_adult": 48,
+        "with_elderly_child": 76,
+        "night_mode": 88
+      },
+      "elevation_profile_samples": [412.0, 421.0, 434.0, 445.0]
+    },
+    {
+      "point_id": "osm_node_9002",
+      "name": "Puskesmas Cangkringan",
+      "category": "health_facility",
+      "lat": -7.658,
+      "lng": 110.463,
+      "elevation_m": 398.0,
+      "elevation_delta_m": -14.0,
+      "is_higher_ground": false,
+      "distance_m": 4950,
+      "routing_source": "osrm",
+      "route_geojson": {
+        "type": "LineString",
+        "coordinates": [
+          [110.446, -7.542],
+          [110.452, -7.590],
+          [110.458, -7.630],
+          [110.463, -7.658]
+        ]
+      },
+      "golden_time_minutes": {
+        "fast_adult": 56,
+        "with_elderly_child": 89,
+        "night_mode": 102
+      },
+      "elevation_profile_samples": [412.0, 409.0, 403.0, 398.0]
+    },
+    {
+      "point_id": "osm_node_9003",
+      "name": "Masjid Jami Pakem (Titik Kumpul)",
+      "category": "gathering_point",
+      "lat": -7.665,
+      "lng": 110.422,
+      "elevation_m": 420.0,
+      "elevation_delta_m": 8.0,
+      "is_higher_ground": true,
+      "distance_m": 5400,
+      "routing_source": "compass_fallback",
+      "route_geojson": {
+        "type": "LineString",
+        "coordinates": [
+          [110.446, -7.542],
+          [110.422, -7.665]
+        ]
+      },
+      "golden_time_minutes": {
+        "fast_adult": 62,
+        "with_elderly_child": 96,
+        "night_mode": 112
+      },
+      "elevation_profile_samples": [412.0, 415.0, 418.0, 420.0]
+    }
+  ]
+}

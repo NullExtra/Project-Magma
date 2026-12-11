@@ -1,0 +1,144 @@
+{
+  "success": true,
+  "data_source": "mock",
+  "fetched_at_iso": "2026-12-11T15:00:00Z",
+  "volcano_status_summary": [
+    {
+      "level": 4,
+      "status": "Level IV (Awas)",
+      "jumlah": 0,
+      "daftar_gunungapi": []
+    },
+    {
+      "level": 3,
+      "status": "Level III (Siaga)",
+      "jumlah": 3,
+      "daftar_gunungapi": [
+        { "name": "Merapi", "code": "MER", "date": "2026-11-05" },
+        { "name": "Semeru", "code": "SMR", "date": "2026-12-01" },
+        { "name": "Lewotobi Laki-laki", "code": "LWT", "date": "2026-11-18" }
+      ]
+    },
+    {
+      "level": 2,
+      "status": "Level II (Waspada)",
+      "jumlah": 2,
+      "daftar_gunungapi": [
+        { "name": "Anak Krakatau", "code": "KRA", "date": "2026-12-04" },
+        { "name": "Ili Lewotolok", "code": "LEW", "date": "2026-12-04" }
+      ]
+    },
+    {
+      "level": 1,
+      "status": "Level I (Normal)",
+      "jumlah": 1,
+      "daftar_gunungapi": [
+        { "name": "Agung", "code": "AGU", "date": "2026-07-14" }
+      ]
+    }
+  ],
+  "statistics_7d": {
+    "var": 127,
+    "ven": 15,
+    "vona": 11
+  },
+  "rektek_latest": {
+    "lapsus": {
+      "date": "2026-12-09 12:00:00",
+      "context": "LAPORAN EVALUASI AKTIVITAS GUNUNG API TERKINI",
+      "url": "https://vsi.esdm.go.id/press-release"
+    },
+    "gerakan_tanah": {
+      "date": "2026-12-08 10:09:00",
+      "context": "Laporan Penyelidikan Gerakan Tanah di Kecamatan Talaga, Kabupaten Majalengka",
+      "url": "https://vsi.esdm.go.id/tanggapan-kejadian"
+    },
+    "analisis_geologi": {
+      "date": "2026-12-07 07:53:11",
+      "context": "ANALISIS GEOLOGI KEJADIAN GEMPA BUMI MAGNITUDO 5.5 SR",
+      "url": "https://vsi.esdm.go.id/kajian-kejadian"
+    }
+  },
+  "volcanoes": [
+    {
+      "ga_code": "MER",
+      "smithsonian_id": 263250,
+      "ga_nama_gapi": "Merapi",
+      "ga_kab_gapi": "Sleman, Magelang, Boyolali, Klaten",
+      "ga_prov_gapi": "DI Yogyakarta & Jawa Tengah",
+      "ga_elev_gapi": 2968.0,
+      "ga_lat_gapi": -7.54,
+      "ga_lon_gapi": 110.446,
+      "ga_status": 3,
+      "has_vona": false
+    },
+    {
+      "ga_code": "SMR",
+      "smithsonian_id": 263300,
+      "ga_nama_gapi": "Semeru",
+      "ga_kab_gapi": "Lumajang, Malang",
+      "ga_prov_gapi": "Jawa Timur",
+      "ga_elev_gapi": 3676.0,
+      "ga_lat_gapi": -8.108,
+      "ga_lon_gapi": 112.92,
+      "ga_status": 3,
+      "has_vona": true
+    },
+    {
+      "ga_code": "KRA",
+      "smithsonian_id": 262000,
+      "ga_nama_gapi": "Anak Krakatau",
+      "ga_kab_gapi": "Lampung Selatan",
+      "ga_prov_gapi": "Lampung",
+      "ga_elev_gapi": 157.0,
+      "ga_lat_gapi": -6.102,
+      "ga_lon_gapi": 105.423,
+      "ga_status": 2,
+      "has_vona": true
+    },
+    {
+      "ga_code": "AGU",
+      "smithsonian_id": 264020,
+      "ga_nama_gapi": "Agung",
+      "ga_kab_gapi": "Karangasem",
+      "ga_prov_gapi": "Bali",
+      "ga_elev_gapi": 3142.0,
+      "ga_lat_gapi": -8.342,
+      "ga_lon_gapi": 115.508,
+      "ga_status": 1,
+      "has_vona": false
+    }
+  ],
+  "latest_events": {
+    "ven_latest": {
+      "id": "1ab9e0cb-575f-490c-b082-2aa1954d4554",
+      "code_ga": "SMR",
+      "nama_gunung_api": "Semeru",
+      "local_datetime": "2026-12-05 12:39:00",
+      "time_zone": "WIB",
+      "tingkat_aktivitas": "Level III (Siaga)",
+      "rekomendasi": "Tidak melakukan aktivitas di sektor tenggara sepanjang Besuk Kobokan sejauh 13 km dari puncak."
+    },
+    "earthquake_latest": {
+      "id": "425e2970-1de8-4678-aeaa-f272f1b3d69d",
+      "judul": "ANALISIS GEOLOGI KEJADIAN GEMPA BUMI M 5.5 DI BARATLAUT TANIMBAR",
+      "local_datetime": "2026-12-07 07:53:11",
+      "magnitude": 5.5,
+      "kedalaman": 130.0,
+      "latitude": -7.08,
+      "longitude": 130.07,
+      "lokasi": "TANIMBAR",
+      "kota_terdekat": "169 km BaratLaut TANIMBAR",
+      "berpotensi_tsunami": false
+    },
+    "ground_movement_latest": {
+      "id": "65e862d6-9f63-4bca-9e76-f2088a01c3dc",
+      "judul": "Laporan Pemeriksaan Gerakan Tanah di Kecamatan Talaga, Kabupaten Majalengka",
+      "local_datetime": "2026-12-08 10:09:00",
+      "provinsi": "JAWA BARAT",
+      "kabupaten_kota": "KABUPATEN MAJALENGKA",
+      "latitude": -7.016005,
+      "longitude": 108.281668
+    }
+  }
+}

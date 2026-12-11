@@ -1,0 +1,46 @@
+{
+  "success": true,
+  "data_source": "mock",
+  "fetched_at_iso": "2026-12-11T15:00:00Z",
+  "coordinates": {
+    "lat": -7.542,
+    "lng": 110.446,
+    "elevation_m": 412.0
+  },
+  "administrative_area": {
+    "province": "JAWA TENGAH",
+    "city_regency": "MAGELANG"
+  },
+  "official_hazard": {
+    "source_label": "Data Resmi PVMBG (Tidak Dimodifikasi)",
+    "volcano_krb": {
+      "volcano_name": "MERAPI",
+      "krb_level": 3,
+      "remark": "Sering terlanda aliran awan panas, aliran lava, guguran batu pijar, gas beracun, dan lontaran batu pijar."
+    },
+    "volcano_advisory": {
+      "is_provisional": false,
+      "disclaimer_label": "Pemodelan / Prakiraan Awal (Bukan Zona KRB Resmi)",
+      "remark": null
+    },
+    "ground_movement_zkgt": {
+      "level": "Tinggi",
+      "description": "Daerah yang mempunyai tingkat kerentanan tinggi untuk terkena gerakan tanah.",
+      "zone_name": "004"
+    },
+    "earthquake_krb": {
+      "class_name": "Kawasan Rawan Bencana Gempabumi Rendah",
+      "mmi_description": "Kawasan berpotensi terlanda goncangan gempabumi dengan skala intensitas V-VI MMI."
+    },
+    "tsunami_krb": null
+  },
+  "weather_context": {
+    "source_label": "Konteks Cuaca Open-Meteo (Terpisah dari Zona KRB/ZKGT)",
+    "rain_current_mm": 4.2,
+    "rain_24h_mm": 38.5,
+    "rain_72h_mm": 82.0,
+    "wind_speed_kmh": 14.5,
+    "wind_direction_deg": 245,
+    "wind_direction_label": "Barat Daya -> Timur Laut"
+  }
+}

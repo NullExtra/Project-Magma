@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "status_label": "TIDAK SESUAI / PERLU KLARIFIKASI",
+  "matched_official_status": {
+    "volcano_name": "Merapi",
+    "activity_level": "Level III (Siaga)",
+    "effective_date": "2026-11-05"
+  },
+  "matched_press_releases": [
+    {
+      "title": "KONFIRMASI INFORMASI RESMI AKTIVITAS GUNUNG API INDONESIA",
+      "date": "2026-12-09T10:00:00Z",
+      "detail_url": "https://vsi.esdm.go.id/press-release"
+    }
+  ],
+  "matched_latest_events": {
+    "latest_ven": {
+      "volcano_name": "Semeru",
+      "local_datetime": "2026-12-05 12:39:00",
+      "activity_level": "Level III (Siaga)"
+    },
+    "latest_earthquake": null
+  },
+  "explanation_id": "Berdasarkan data resmi PVMBG, status Gunung Merapi saat ini adalah Level III (Siaga), bukan Level IV (Awas). Selalu rujuk siaran pers resmi PVMBG.",
+  "disclaimer": "Hasil pencocokan deterministik terhadap arsip resmi PVMBG. Bukan prediksi bencana."
+}
