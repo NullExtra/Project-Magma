@@ -56,20 +56,24 @@ def get_health_status() -> dict:
 # Setiap modul didaftarkan di bawah ini setelah router masing-masing selesai:
 # ------------------------------------------------------------------------------
 # [Heru] Modul MAGMA v2 & Location Risk:
-# from app.modules.magma.router import router as magma_router
-# app.include_router(magma_router, prefix="/api")
-#
+from app.modules.magma.router import router as magma_router
+
+app.include_router(magma_router, prefix="/api")
+
 # [Heru] Modul External Geo (Open-Meteo, Nominatim, Overpass, OSRM):
-# from app.modules.external_geo.router import router as external_geo_router
-# app.include_router(external_geo_router, prefix="/api")
-#
+from app.modules.external_geo.router import router as external_geo_router
+
+app.include_router(external_geo_router, prefix="/api")
+
 # [Heru] Modul Offline Pack (< 2 MB & Wi-Fi Hash Check):
-# from app.modules.offline_pack.router import router as offline_pack_router
-# app.include_router(offline_pack_router, prefix="/api")
-#
+from app.modules.offline_pack.router import router as offline_pack_router
+
+app.include_router(offline_pack_router, prefix="/api")
+
 # [Heru] Modul Posko Forum Keluarga:
-# from app.modules.family_forum.router import router as family_forum_router
-# app.include_router(family_forum_router, prefix="/api")
+from app.modules.family_forum.router import router as family_forum_router
+
+app.include_router(family_forum_router, prefix="/api")
 #
 # [Basir] Modul Analitik Pola Fakta Historis (scikit-learn):
 # from app.modules.analytics.router import router as analytics_router
