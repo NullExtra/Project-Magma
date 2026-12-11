@@ -1,0 +1,82 @@
+# ==============================================================================
+# GENTING / Project-Magma .gitignore (Strict Security & Clean Repo Hygiene)
+# ==============================================================================
+
+# --- Local Editor & AI Tooling Configs (NEVER COMMIT) ---
+.antigravity/
+AGENTS.md
+.cursor/
+.cursorrules
+.windsurf/
+.claude/
+.vscode/*
+!.vscode/extensions.json
+.vscode/*.local*
+.idea/
+
+# --- Environment & Secrets (NEVER COMMIT) ---
+.env
+.env.*
+!.env.example
+*.env.local
+*.env.production
+*.env.development
+*secret*
+*credential*
+*credentials*
+*token_cache*
+.token_cache*
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+
+# --- Local Caches & SQLite WAL Databases ---
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+cache/
+.cache/
+backend/cache/
+
+# --- Node.js / Frontend / PWA Build ---
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+dist/
+dist-ssr/
+build/
+.vite/
+dev-dist/
+*.local
+
+# --- Python / Backend ---
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Logs & OS Artifacts ---
+logs/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
