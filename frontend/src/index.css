@@ -5,30 +5,33 @@
 /* Scrollbar selalu tampil agar lebar halaman (dan header) tidak bergeser saat pindah tab. */
 html {
   overflow-y: scroll;
-  background-color: #f7f7f5;
-  color: #141413;
+  background-color: #f4f1ea;
+  color: #161513;
   scroll-behavior: smooth;
 }
 
 body {
   line-height: 1.55;
   letter-spacing: -0.005em;
-  caret-color: #141413;
+  caret-color: #161513;
+  background-color: #f4f1ea;
+  background-image: radial-gradient(#d5cec0 0.75px, transparent 0.75px);
+  background-size: 24px 24px;
 }
 
 ::selection {
-  background-color: #141413;
+  background-color: #161513;
   color: #ffffff;
 }
 
 :root {
-  --bg-canvas: #f7f7f5;
+  --bg-canvas: #f4f1ea;
   --bg-surface: #ffffff;
-  --bg-surface-subtle: #f1f0ec;
-  --ink-primary: #141413;
-  --ink-secondary: #5c5c57;
-  --border-precision: #e6e5e0;
-  --border-strong: #cfcdc6;
+  --bg-surface-subtle: #faf8f3;
+  --ink-primary: #161513;
+  --ink-secondary: #59564f;
+  --border-precision: #e2ddd2;
+  --border-strong: #ccc5b7;
   --signal-awas: #c81e1e;
   --signal-siaga: #b45309;
   --signal-waspada: #b45309;
@@ -38,8 +41,8 @@ body {
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-press: cubic-bezier(0.2, 0.8, 0.2, 1);
   --surface-specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --surface-shadow: 0 1px 2px rgba(20, 20, 19, 0.04);
-  --surface-shadow-hover: 0 6px 18px -4px rgba(20, 20, 19, 0.08), 0 2px 6px rgba(20, 20, 19, 0.04);
+  --surface-shadow: 0 1px 2px rgba(22, 21, 19, 0.04);
+  --surface-shadow-hover: 0 8px 20px -6px rgba(22, 21, 19, 0.1), 0 2px 6px rgba(22, 21, 19, 0.04);
 }
 
 .genting-emergency-mode {
@@ -58,72 +61,75 @@ body {
   --surface-specular: inset 0 1px 0 rgba(255, 255, 255, 0.12);
   --surface-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
   background-color: var(--bg-canvas);
+  background-image: none;
   color: var(--ink-primary);
   caret-color: #f5f5f2;
 }
 
-/* Mengurung stacking context Leaflet agar kontrol & layer peta tidak pernah menimpa sticky header. */
-.genting-map-stage {
-  position: relative;
-  isolation: isolate;
-  z-index: 0;
-}
-
-.genting-tabular {
-  font-variant-numeric: tabular-nums;
-}
-
-.genting-balance {
-  text-wrap: balance;
-}
-
-.genting-pretty {
-  text-wrap: pretty;
-}
-
-.genting-surface-card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-precision);
-  box-shadow: var(--surface-shadow);
-}
-
-.genting-card-interactive {
-  transition:
-    transform 160ms var(--ease-out-quart),
-    border-color 160ms var(--ease-out-quart),
-    box-shadow 180ms var(--ease-out-quart);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .genting-card-interactive:hover {
-    border-color: var(--border-strong);
-    box-shadow: var(--surface-shadow-hover);
+@layer components {
+  /* Mengurung stacking context Leaflet agar kontrol & layer peta tidak pernah menimpa sticky header. */
+  .genting-map-stage {
+    position: relative;
+    isolation: isolate;
+    z-index: 0;
   }
-}
 
-.genting-card-interactive:active {
-  transform: scale(0.992);
-  transition-duration: 80ms;
-}
+  .genting-tabular {
+    font-variant-numeric: tabular-nums;
+  }
 
-.genting-btn-tactile {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    transform 140ms var(--ease-out-quart),
-    background-color 140ms ease,
-    border-color 140ms ease,
-    box-shadow 140ms ease;
-}
+  .genting-balance {
+    text-wrap: balance;
+  }
 
-.genting-btn-tactile:focus-visible {
-  outline: 2px solid #141413;
-  outline-offset: 2px;
-}
+  .genting-pretty {
+    text-wrap: pretty;
+  }
 
-.genting-btn-tactile:active:not(:disabled) {
-  transform: scale(0.975) translateY(0.5px);
-  transition-duration: 75ms;
+  .genting-surface-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-precision);
+    box-shadow: var(--surface-shadow);
+  }
+
+  .genting-card-interactive {
+    transition:
+      transform 160ms var(--ease-out-quart),
+      border-color 160ms var(--ease-out-quart),
+      box-shadow 180ms var(--ease-out-quart);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .genting-card-interactive:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--surface-shadow-hover);
+    }
+  }
+
+  .genting-card-interactive:active {
+    transform: scale(0.992);
+    transition-duration: 80ms;
+  }
+
+  .genting-btn-tactile {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 140ms var(--ease-out-quart),
+      background-color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+
+  .genting-btn-tactile:focus-visible {
+    outline: 2px solid #161513;
+    outline-offset: 2px;
+  }
+
+  .genting-btn-tactile:active:not(:disabled) {
+    transform: scale(0.975) translateY(0.5px);
+    transition-duration: 75ms;
+  }
 }
 
 @keyframes genting_panel_enter {
@@ -178,8 +184,8 @@ body {
     -45deg,
     #c81e1e,
     #c81e1e 8px,
-    #141413 8px,
-    #141413 16px
+    #161513 8px,
+    #161513 16px
   );
 }
 
@@ -188,8 +194,8 @@ body {
     -45deg,
     #b45309,
     #b45309 8px,
-    #141413 8px,
-    #141413 16px
+    #161513 8px,
+    #161513 16px
   );
 }
 

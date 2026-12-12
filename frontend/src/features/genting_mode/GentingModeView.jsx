@@ -182,7 +182,7 @@ export default function GentingModeView({ on_exit_genting }) {
                 : "Putar Panduan Suara"}
           </button>
           {voice_guide.has_failed && (
-            <p className="text-sm font-semibold text-[#FFD60A]">
+            <p className="text-sm font-semibold text-[#F5F5F2]">
               Suara gagal diputar. Pasang suara Bahasa Indonesia di pengaturan Text-to-Speech HP.
             </p>
           )}
@@ -203,7 +203,7 @@ export default function GentingModeView({ on_exit_genting }) {
 
           {sms_text && (
             <div className={`${OLED_CARD} p-4`}>
-              <p className="flex items-center gap-2 text-sm font-semibold text-[#FFD60A]">
+              <p className="flex items-center gap-2 text-sm font-semibold text-[#F5F5F2]">
                 <SmsSignalIcon size={18} />
                 SMS darurat (sinyal 2G)
               </p>
@@ -218,7 +218,7 @@ export default function GentingModeView({ on_exit_genting }) {
                 <CopyButton
                   text={sms_text}
                   label="Salin Teks"
-                  class_name={`${CRITICAL_BUTTON} border-[#FFD60A] bg-[#141513] text-[#FFD60A]`}
+                  class_name={`${CRITICAL_BUTTON} border-[#F5F5F2] bg-[#141513] text-[#F5F5F2]`}
                 />
               </div>
             </div>
