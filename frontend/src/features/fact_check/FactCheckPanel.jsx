@@ -1,5 +1,21 @@
 import { useState } from "react";
 import { api_post } from "../../shared_api_client.js";
+import {
+  ChevronRailIcon,
+  CivicCard,
+  FactVerifySealIcon,
+  HazardStatusBadge,
+  ListRowRail,
+  MapScaleDivider
+} from "../../shared_ui/design_system/index.js";
+import {
+  CHIP_IDLE,
+  INK_BUTTON,
+  INPUT_FIELD,
+  NOTICE_BASE,
+  NOTICE_TONE,
+  OUTLINE_BUTTON
+} from "../../shared_ui/ui_classes.js";
 
 const MAX_QUERY_LENGTH = 2000;
 
@@ -13,21 +29,42 @@ const VOLCANO_SELECT_OPTIONS = [
   { code: "AGU", label: "Gunung Agung (AGU)" }
 ];
 
-const STATUS_BADGE_STYLES = {
+const QUICK_SAMPLE_CLAIMS = [
+  {
+    id: "merapi_awas",
+    chip_label: "Cek klaim: Merapi berstatus Awas",
+    query_text: "Benarkah Gunung Merapi statusnya Awas hari ini?",
+    volcano_code: "MER"
+  },
+  {
+    id: "merapi_siaga",
+    chip_label: "Cek klaim: Merapi Level III Siaga",
+    query_text: "Status Gunung Merapi saat ini Level III Siaga sesuai data resmi.",
+    volcano_code: "MER"
+  },
+  {
+    id: "gempa_tanimbar",
+    chip_label: "Cek klaim: Gempa Tanimbar M 5.5",
+    query_text: "Gempa bumi M 5.5 di Tanimbar tidak berpotensi tsunami.",
+    volcano_code: ""
+  }
+];
+
+const VERDICT_META = {
   matched_official: {
-    label: "Sesuai dengan data resmi",
-    container_class: "border-emerald-300 bg-emerald-50 text-emerald-950",
-    pill_class: "bg-emerald-800 text-white"
+    badge_level: "normal",
+    badge_label: "Cocok",
+    card_tone: "aman"
   },
   mismatch_or_outdated: {
-    label: "Tidak sesuai atau informasi sudah tidak berlaku",
-    container_class: "border-red-300 bg-red-50 text-red-950",
-    pill_class: "bg-red-800 text-white"
+    badge_level: "awas",
+    badge_label: "Tidak Sesuai atau Kedaluwarsa",
+    card_tone: "awas"
   },
   unverified_claim: {
-    label: "Belum dapat diverifikasi",
-    container_class: "border-amber-300 bg-amber-50 text-amber-950",
-    pill_class: "bg-amber-800 text-white"
+    badge_level: "unverified",
+    badge_label: "Belum Terverifikasi",
+    card_tone: "neutral"
   }
 };
 
@@ -51,15 +88,14 @@ export default function FactCheckPanel() {
   const [api_error, set_api_error] = useState("");
   const [verification_result, set_verification_result] = useState(null);
 
-  async function handle_submit(event) {
-    event.preventDefault();
+  async function run_verification(raw_query, volcano_override) {
     if (is_submitting) {
       return;
     }
 
-    const trimmed_query = query_text.trim();
+    const trimmed_query = raw_query.trim();
     if (!trimmed_query) {
-      set_validation_error("Tempelkan teks pesan atau klaim yang ingin diperiksa terlebih dahulu.");
+      set_validation_error("Tempelkan teks pesan atau kabar yang ingin diperiksa terlebih dahulu.");
       return;
     }
     if (trimmed_query.length > MAX_QUERY_LENGTH) {
@@ -76,18 +112,32 @@ export default function FactCheckPanel() {
         "/api/fact-check",
         {
           query_text: trimmed_query,
-          volcano_code: selected_volcano || null
+          volcano_code: volcano_override || null
         },
         { allow_mock_fallback: false }
       );
       set_verification_result(response_json);
     } catch {
       set_api_error(
-        "Gagal memverifikasi pesan ke server backend. Pastikan server FastAPI berjalan dan coba lagi."
+        "Tidak dapat terhubung ke layanan data. Coba muat ulang beberapa saat lagi."
       );
     } finally {
       set_is_submitting(false);
     }
+  }
+
+  function handle_submit(event) {
+    event.preventDefault();
+    run_verification(query_text, selected_volcano);
+  }
+
+  function handle_quick_claim(sample_item) {
+    if (is_submitting) {
+      return;
+    }
+    set_query_text(sample_item.query_text);
+    set_selected_volcano(sample_item.volcano_code);
+    run_verification(sample_item.query_text, sample_item.volcano_code);
   }
 
   function handle_reset() {
@@ -99,207 +149,234 @@ export default function FactCheckPanel() {
   }
 
   const status_key = verification_result?.verification_status || "unverified_claim";
-  const status_style =
-    STATUS_BADGE_STYLES[status_key] || STATUS_BADGE_STYLES.unverified_claim;
+  const verdict_meta = VERDICT_META[status_key] || VERDICT_META.unverified_claim;
 
   const safe_references = (verification_result?.official_references || []).filter(
     (ref_item) => ref_item && is_safe_http_url(ref_item.url)
   );
 
   return (
-    <section
-      aria-labelledby="fact-check-heading"
-      className="space-y-4 rounded-lg border border-slate-300 bg-white p-4 text-slate-900"
+    <CivicCard
+      title="Cek Fakta Pesan Berantai"
+      subtitle="Cocokkan kabar atau pesan berantai kebencanaan dengan catatan dan siaran pers resmi PVMBG."
     >
-      <div>
-        <h2 id="fact-check-heading" className="text-lg font-extrabold text-slate-900">
-          Cek Fakta Cepat PVMBG
-        </h2>
-        <p className="text-xs text-slate-700">
-          Cocokkan pesan berantai WhatsApp secara deterministik terhadap arsip siaran pers dan
-          status resmi PVMBG.
-        </p>
-      </div>
-
-      <form onSubmit={handle_submit} className="space-y-3" noValidate>
-        <div>
-          <label
-            htmlFor="fact_check_query_input"
-            className="block text-xs font-bold text-slate-800"
-          >
-            Teks Pesan Berantai / Klaim Kebencanaan
-          </label>
-          <textarea
-            id="fact_check_query_input"
-            rows={4}
-            maxLength={MAX_QUERY_LENGTH}
-            value={query_text}
-            onChange={(e) => {
-              set_query_text(e.target.value);
-              if (validation_error) {
-                set_validation_error("");
-              }
-            }}
-            placeholder="Contoh: Katanya Gunung Merapi berstatus Awas dan meletus hari ini..."
-            className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
-            aria-describedby="fact_check_char_count"
-          />
-          <div className="mt-1 flex items-center justify-between text-[11px] text-slate-600">
-            <span>Teks dirender sebagai teks polos tanpa eksekusi HTML/skrip.</span>
-            <span id="fact_check_char_count">
-              {query_text.length}/{MAX_QUERY_LENGTH}
-            </span>
+      <section aria-label="Cek Fakta Pesan Berantai" className="space-y-5">
+        {/* Contoh klaim cepat 1-klik */}
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-[#5C5C57]">
+            Coba contoh klaim cepat (1 klik):
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {QUICK_SAMPLE_CLAIMS.map((sample) => (
+              <button
+                key={sample.id}
+                type="button"
+                disabled={is_submitting}
+                onClick={() => handle_quick_claim(sample)}
+                className={`${CHIP_IDLE} text-xs disabled:opacity-50`}
+              >
+                <FactVerifySealIcon size={14} className="text-[#5C5C57]" />
+                {sample.chip_label}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <form onSubmit={handle_submit} className="space-y-3.5" noValidate>
           <div>
             <label
-              htmlFor="fact_check_volcano_select"
-              className="block text-xs font-bold text-slate-800"
+              htmlFor="fact_check_query_input"
+              className="block text-xs font-bold text-[#141413]"
             >
-              Fokus Gunung Api (Opsional)
+              Teks Pesan Berantai atau Kabar Kebencanaan
             </label>
-            <select
-              id="fact_check_volcano_select"
-              value={selected_volcano}
-              onChange={(e) => set_selected_volcano(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
-            >
-              {VOLCANO_SELECT_OPTIONS.map((opt) => (
-                <option key={opt.code || "auto"} value={opt.code}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex items-end gap-2">
-            <button
-              type="submit"
-              disabled={is_submitting}
-              className="flex-1 rounded-md bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {is_submitting ? "Memeriksa..." : "Periksa Fakta"}
-            </button>
-            <button
-              type="button"
-              onClick={handle_reset}
-              disabled={is_submitting}
-              className="rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-200 disabled:opacity-60"
-            >
-              Bersihkan
-            </button>
-          </div>
-        </div>
-
-        {validation_error && (
-          <p
-            role="alert"
-            className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-xs font-semibold text-red-900"
-          >
-            {validation_error}
-          </p>
-        )}
-      </form>
-
-      {api_error && (
-        <div
-          role="alert"
-          className="rounded-md border border-red-300 bg-red-50 p-3 text-sm font-medium text-red-900"
-        >
-          {api_error}
-        </div>
-      )}
-
-      {verification_result && (
-        <article
-          aria-live="polite"
-          className={`space-y-3 rounded-md border p-4 ${status_style.container_class}`}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span
-              className={`inline-block rounded px-2.5 py-1 text-xs font-extrabold ${status_style.pill_class}`}
-            >
-              {status_style.label}
-            </span>
-            {verification_result.official_data_timestamp && (
-              <span className="text-[11px] font-semibold">
-                Waktu arsip: {verification_result.official_data_timestamp}
+            <textarea
+              id="fact_check_query_input"
+              rows={4}
+              maxLength={MAX_QUERY_LENGTH}
+              value={query_text}
+              onChange={(e) => {
+                set_query_text(e.target.value);
+                if (validation_error) {
+                  set_validation_error("");
+                }
+              }}
+              placeholder="Contoh: Katanya Gunung Merapi berstatus Awas dan meletus hari ini..."
+              className={`${INPUT_FIELD} text-sm placeholder:text-[#8A8A84]`}
+              aria-describedby="fact_check_char_count"
+            />
+            <div className="mt-1.5 flex items-center justify-between text-xs text-[#5C5C57]">
+              <span>Tempelkan pesan WhatsApp atau kabar yang ingin Anda pastikan kebenarannya.</span>
+              <span id="fact_check_char_count" className="genting-tabular font-mono">
+                {query_text.length}/{MAX_QUERY_LENGTH}
               </span>
-            )}
+            </div>
           </div>
-
-          <p className="text-xs font-medium leading-relaxed">
-            {verification_result.data_freshness_note}
-          </p>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded border border-slate-300 bg-white p-3 text-slate-900">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
-                Ringkasan Klaim Pesan
-              </p>
-              <p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-900">
-                {verification_result.claim_summary}
-              </p>
-            </div>
-
-            <div className="rounded border border-slate-300 bg-white p-3 text-slate-900">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
-                Fakta Resmi Arsip PVMBG
-              </p>
-              <p className="mt-1 text-sm text-slate-900">
-                {verification_result.official_fact_summary}
-              </p>
-              {verification_result.matched_official_status && (
-                <p className="mt-2 rounded bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-800">
-                  {verification_result.matched_official_status.volcano_name}:{" "}
-                  {verification_result.matched_official_status.activity_level} (sejak{" "}
-                  {verification_result.matched_official_status.effective_date || "-"})
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="rounded border border-slate-300 bg-white p-3 text-slate-900">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
-              Alasan Verifikasi Deterministik
-            </p>
-            <p className="mt-1 text-sm text-slate-800">
-              {verification_result.verification_reason || verification_result.explanation_id}
-            </p>
-          </div>
-
-          {safe_references.length > 0 && (
-            <div className="rounded border border-slate-300 bg-white p-3 text-slate-900">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
-                Tautan Referensi Resmi PVMBG
-              </p>
-              <ul className="mt-1.5 space-y-1 text-xs">
-                {safe_references.map((ref_item) => (
-                  <li key={ref_item.url}>
-                    <a
-                      href={ref_item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-teal-800 underline hover:text-teal-950"
-                    >
-                      {ref_item.title}
-                    </a>
-                    {ref_item.date && (
-                      <span className="ml-1.5 text-slate-600">({ref_item.date})</span>
-                    )}
-                  </li>
+            <div>
+              <label
+                htmlFor="fact_check_volcano_select"
+                className="block text-xs font-bold text-[#141413]"
+              >
+                Fokus Gunung Api (Opsional)
+              </label>
+              <select
+                id="fact_check_volcano_select"
+                value={selected_volcano}
+                onChange={(e) => set_selected_volcano(e.target.value)}
+                className={`${INPUT_FIELD} text-sm`}
+              >
+                {VOLCANO_SELECT_OPTIONS.map((opt) => (
+                  <option key={opt.code || "auto"} value={opt.code}>
+                    {opt.label}
+                  </option>
                 ))}
-              </ul>
+              </select>
             </div>
-          )}
 
-          <p className="text-[11px] font-medium text-slate-800">
-            {verification_result.disclaimer}
-          </p>
-        </article>
-      )}
-    </section>
+            <div className="flex items-end gap-2">
+              <button
+                type="submit"
+                disabled={is_submitting}
+                className={`${INK_BUTTON} flex-1`}
+              >
+                <FactVerifySealIcon size={17} />
+                {is_submitting ? "Memeriksa..." : "Periksa Fakta"}
+              </button>
+              <button
+                type="button"
+                onClick={handle_reset}
+                disabled={is_submitting}
+                className={OUTLINE_BUTTON}
+              >
+                Bersihkan
+              </button>
+            </div>
+          </div>
+
+          {validation_error && (
+            <p role="alert" className={`${NOTICE_BASE} ${NOTICE_TONE.error}`}>
+              {validation_error}
+            </p>
+          )}
+        </form>
+
+        {api_error && (
+          <div role="alert" className={`${NOTICE_BASE} ${NOTICE_TONE.error} p-3.5`}>
+            {api_error}
+          </div>
+        )}
+
+        {verification_result && (
+          <CivicCard
+            status_tone={verdict_meta.card_tone}
+            title="Hasil Pemeriksaan Fakta"
+            badge={
+              <HazardStatusBadge
+                level={verdict_meta.badge_level}
+                label={verdict_meta.badge_label}
+              />
+            }
+          >
+            <article aria-live="polite" className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-3.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#5C5C57]">
+                    Pesan yang Diperiksa
+                  </p>
+                  <p className="mt-1.5 whitespace-pre-wrap break-words text-sm text-[#141413]">
+                    {verification_result.claim_summary}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-3.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#5C5C57]">
+                    Catatan Resmi PVMBG
+                  </p>
+                  <p className="mt-1.5 text-sm text-[#141413]">
+                    {verification_result.official_fact_summary}
+                  </p>
+                  {verification_result.matched_official_status && (
+                    <p className="mt-2 rounded border border-[#E6E5E0] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold text-[#141413]">
+                      {verification_result.matched_official_status.volcano_name}:{" "}
+                      {verification_result.matched_official_status.activity_level}
+                      {verification_result.matched_official_status.effective_date && (
+                        <span className="genting-tabular ml-1 font-mono font-normal text-[#5C5C57]">
+                          (sejak {verification_result.matched_official_status.effective_date})
+                        </span>
+                      )}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] p-3.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5C5C57]">
+                  Penjelasan Hasil Pemeriksaan
+                </p>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#141413]">
+                  {verification_result.verification_reason || verification_result.explanation_id}
+                </p>
+              </div>
+
+              {safe_references.length > 0 && (
+                <div className="space-y-2.5">
+                  <MapScaleDivider
+                    label="Referensi Resmi PVMBG"
+                    scale_text={`${safe_references.length} TAUTAN`}
+                  />
+                  <div className="space-y-2">
+                    {safe_references.map((ref_item, idx) => (
+                      <a
+                        key={ref_item.url}
+                        href={ref_item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block rounded-lg focus:outline-none focus:ring-2 focus:ring-[#141413]"
+                      >
+                        <ListRowRail
+                          status_tone={verdict_meta.card_tone}
+                          stagger_index={idx}
+                          icon={<FactVerifySealIcon size={17} className="text-[#141413]" />}
+                          title={ref_item.title}
+                          subtitle={
+                            ref_item.date
+                              ? `${ref_item.source || "PVMBG / MAGMA Indonesia"} • ${ref_item.date}`
+                              : ref_item.source || "PVMBG / MAGMA Indonesia"
+                          }
+                          meta_right={
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#141413]">
+                              Buka
+                              <ChevronRailIcon size={14} />
+                            </span>
+                          }
+                        />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <details className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-3.5 py-2.5 text-xs text-[#5C5C57]">
+                <summary className="cursor-pointer font-semibold text-[#141413]">
+                  Info Sumber &amp; Teknis
+                </summary>
+                <div className="mt-2 space-y-1 leading-relaxed">
+                  <p>{verification_result.data_freshness_note}</p>
+                  {verification_result.official_data_timestamp && (
+                    <p className="genting-tabular font-mono text-[11px] text-[#141413]">
+                      Waktu data: {verification_result.official_data_timestamp} • Sumber:{" "}
+                      {verification_result.data_source}
+                    </p>
+                  )}
+                  <p>{verification_result.disclaimer}</p>
+                </div>
+              </details>
+            </article>
+          </CivicCard>
+        )}
+      </section>
+    </CivicCard>
   );
 }
