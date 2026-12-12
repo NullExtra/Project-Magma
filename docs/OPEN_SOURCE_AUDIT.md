@@ -7,9 +7,10 @@
 
 ## 1. Kebijakan Lisensi
 
-### 1.1 Lisensi yang Diizinkan (OSI-Approved / Open Data)
+### 1.1 Lisensi yang Diizinkan (OSI-Approved / Open Font / Open Data)
 - **Permissive:** `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `PSF-2.0`, `Unlicense`, `CC0-1.0` / `Public Domain` (`SQLite`).
 - **Weak Copyleft / Dual:** `MPL-2.0` (mis. `DOMPurify`, `certifi`), `LGPL-2.1` / `LGPL-3.0`.
+- **Open Font License:** `OFL-1.1` (SIL Open Font License 1.1 untuk tipografi web `Plus Jakarta Sans` & `IBM Plex Mono`).
 - **Open Data & Layanan Terbuka:** `ODbL` (OpenStreetMap, Nominatim, Overpass), `CC-BY-4.0` (Open-Meteo), `BSD-2-Clause` (OSRM), standar Browser Web API bawaan (Web Audio API, Web Speech API, HTML5 Canvas, IndexedDB, Geolocation API).
 
 ### 1.2 Daftar Komponen yang DILARANG KERAS
@@ -26,7 +27,7 @@
 
 ## 2. Inventaris Resmi Tech Stack & Audit Dependensi Langsung
 
-Audit di bawah ini diverifikasi langsung terhadap `backend/requirements.txt`, `frontend/package.json`, `frontend/package-lock.json`, metadata `.venv` (`importlib.metadata`), dan `frontend/node_modules/*/package.json` pada `2026-12-12`.
+Audit di bawah ini diverifikasi langsung terhadap `backend/requirements.txt`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/index.html`, aset SVG di `frontend/public/` dan `frontend/src/shared_ui/design_system/`, metadata `.venv` (`importlib.metadata`), dan `frontend/node_modules/*/package.json` pada `2026-12-13` (sinkronisasi Hari 2).
 
 | No | Package / Komponen | Kategori | Constraint / Target | Versi Terinstal | Lisensi Terverifikasi | Sumber Informasi Lisensi | Fungsi Package | Status Audit |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
@@ -55,6 +56,9 @@ Audit di bawah ini diverifikasi langsung terhadap `backend/requirements.txt`, `f
 | 23 | **Open-Meteo (Forecast & Elevation)** | Cuaca, Angin & Elevasi | Layanan Terbuka | Eksternal (via backend proxy) | `CC-BY-4.0` (server `AGPL-3.0`) | https://open-meteo.com/en/terms | Konteks hujan/angin & `/v1/elevation` | [ ] *(Verifikasi runtime live Hari 2)* |
 | 24 | **OSRM** | Rute Evakuasi Vektor | Layanan Terbuka | Eksternal (via backend proxy) | `BSD-2-Clause` | https://github.com/Project-OSRM/osrm-backend/blob/master/LICENSE.TXT | Routing vektor jalan kaki evakuasi | [ ] *(Verifikasi runtime live Hari 2)* |
 | 25 | **Web Audio, Web Speech, Canvas & SVG** | SOS Whistle, Suara, Kartu/Poster & Ikon | Browser Native | Standar Browser | W3C Open Web Standards | — | Fitur darurat offline & grafik SVG | [x] |
+| 26 | **Plus Jakarta Sans** | Tipografi Utama UI | Google Fonts (`index.html`) | Webfont (`wght@400..800`) | `OFL-1.1` (SIL Open Font License) | https://github.com/tokotype/PlusJakartaSans/blob/master/OFL.txt | Huruf antarmuka utama keterbacaan tinggi | [x] |
+| 27 | **IBM Plex Mono** | Tipografi Tabular & Koordinat | Google Fonts (`index.html`) | Webfont (`wght@400..600`) | `OFL-1.1` (SIL Open Font License) | https://github.com/IBM/plex/blob/master/LICENSE.txt | Angka tabular, koordinat peta & cap waktu | [x] |
+| 28 | **Aset SVG Internal GENTING** | Ikon Kustom & Relief Peta | In-Repo (`frontend/public/` & `GentingIcons.jsx`) | 100% Karya Internal | `MIT` (Karya Internal Proyek) | `frontend/public/icon.svg`, `frontend/public/assets/geo_relief_*.svg`, `frontend/src/shared_ui/design_system/GentingIcons.jsx` | Ikon kebencanaan & ornamen relief tanpa library ikon eksternal | [x] |
 
 ---
 
@@ -82,8 +86,12 @@ Seluruh 453 entri package pada `frontend/package-lock.json` telah diaudit:
 - `(MIT OR CC0-1.0)`: 1 entri
 - **Pemeriksaan Blacklist:** `0` kecocokan untuk `react-leaflet`, `mapbox-gl`, `redis`, `supabase`, `telegraf`, `node-telegram-bot-api`, maupun SDK API berbayar.
 
-### 3.3 Pemisahan Tooling Pengembangan Global vs Dependensi Runtime Aplikasi
-- Perkakas pengembangan dan skill lokal yang dipasang secara global di luar direktori proyek tidak menjadi bagian dari manifest aplikasi (`backend/requirements.txt` maupun `frontend/package.json`) dan tidak dibundel ke dalam artefak runtime GENTING.
+### 3.3 Audit Aset Font & SVG Frontend (Sinkronisasi Hari 2)
+- **Tipografi Web (`frontend/index.html`):** Menggunakan `Plus Jakarta Sans` (`OFL-1.1`) dan `IBM Plex Mono` (`OFL-1.1`) melalui Google Fonts dengan fallback font sistem bawaan saat offline.
+- **Ikon & Grafis SVG:** Seluruh ikon aplikasi ditulis sebagai komponen SVG inline internal di `frontend/src/shared_ui/design_system/GentingIcons.jsx`, ditambah aset vektor internal `frontend/public/icon.svg`, `frontend/public/assets/geo_relief_backdrop.svg`, dan `frontend/public/assets/geo_relief_dark.svg`. Tidak ada library ikon eksternal proprietary maupun berlisensi non-OSI yang dipasang di `frontend/package.json`.
+
+### 3.4 Pemisahan Tooling Pengembangan Global vs Dependensi Runtime Aplikasi
+- Perkakas pengembangan lokal yang dipasang secara global di luar direktori proyek tidak menjadi bagian dari manifest aplikasi (`backend/requirements.txt` maupun `frontend/package.json`) dan tidak dibundel ke dalam artefak runtime GENTING.
 - Tidak ada package audit tambahan yang ditambahkan ke manifest aplikasi.
 
 ---
@@ -97,4 +105,4 @@ cd frontend && npx license-checker --summary
 # Audit Backend (via importlib.metadata atau pip-licenses di venv terisolasi)
 cd backend && ../.venv/bin/python -m pip check
 ```
-Seluruh komponen kode/library aplikasi telah teraudit `[x]` pada Hari 1; 3 item layanan eksternal live (`OpenStreetMap`, `Open-Meteo`, `OSRM`) dibiarkan `[ ]` hingga verifikasi endpoint live oleh Heru pada Hari 2.
+Seluruh komponen kode, library, font (`OFL-1.1`), dan aset SVG aplikasi telah teraudit `[x]` pada Hari 2 (100% open source OSI/OFL/Open Data); 3 item layanan eksternal live (`OpenStreetMap`, `Open-Meteo`, `OSRM`) menanti verifikasi endpoint live final sebelum merge ke `main`.

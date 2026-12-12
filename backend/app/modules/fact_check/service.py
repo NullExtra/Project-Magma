@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 
 from app.core.config import get_settings
 from app.core.snapshot_loader import load_snapshot_json
+from app.modules.magma.service import fetch_magma_resource
 from app.modules.fact_check.schemas import (
     ExtractedEntities,
     FactCheckResponse,
@@ -222,6 +223,283 @@ def _load_official_snapshots() -> Tuple[Dict[str, Any], Dict[str, Any]]:
     return dashboard, fact_sample
 
 
+def _build_name_to_code_map(base_dashboard: Dict[str, Any]) -> Dict[str, str]:
+    """Membuat pemetaan nama gunung api (huruf kecil) ke kode 3 huruf dari arsip dasar."""
+    mapping: Dict[str, str] = {}
+    for group in base_dashboard.get("volcano_status_summary", []):
+        if not isinstance(group, dict):
+            continue
+        for item in group.get("daftar_gunungapi", []):
+            if isinstance(item, dict):
+                name = str(item.get("name", "")).strip()
+                code = str(item.get("code", "")).strip().upper()
+                if name and code:
+                    mapping[name.lower()] = code
+    for vol in base_dashboard.get("volcanoes", []):
+        if isinstance(vol, dict):
+            name = str(vol.get("ga_nama_gapi", "")).strip()
+            code = str(vol.get("ga_code", "")).strip().upper()
+            if name and code:
+                mapping[name.lower()] = code
+    return mapping
+
+
+def _normalize_live_volcano_status_summary(
+    payload: Any,
+    base_dashboard: Dict[str, Any],
+) -> Optional[List[Dict[str, Any]]]:
+    """Menormalkan respons status gunung api dari feed live/cache PVMBG ke format ringkasan standar."""
+    raw_groups: Any = None
+    if isinstance(payload, dict):
+        raw_groups = payload.get("latest") or payload.get("data") or payload.get("volcano_status_summary")
+    elif isinstance(payload, list):
+        raw_groups = payload
+
+    if not isinstance(raw_groups, list) or not raw_groups:
+        return None
+
+    name_to_code = _build_name_to_code_map(base_dashboard)
+    normalized_groups: List[Dict[str, Any]] = []
+
+    for group in raw_groups:
+        if not isinstance(group, dict):
+            continue
+        level_num = group.get("level")
+        try:
+            level_int = int(level_num) if level_num is not None else None
+        except (TypeError, ValueError):
+            level_int = None
+
+        status_label = str(group.get("status") or LEVEL_NUMBER_LABELS.get(level_int, "")).strip()
+        raw_items = group.get("daftar_gunungapi")
+        if not isinstance(raw_items, list):
+            raw_items = []
+
+        normalized_items: List[Dict[str, Any]] = []
+        for entry in raw_items:
+            if isinstance(entry, dict):
+                name = str(
+                    entry.get("name")
+                    or entry.get("nama")
+                    or entry.get("ga_nama_gapi")
+                    or ""
+                ).strip()
+                code = str(
+                    entry.get("code")
+                    or entry.get("kode")
+                    or entry.get("ga_code")
+                    or name_to_code.get(name.lower(), "")
+                ).strip().upper()
+                if not code and name:
+                    code = re.sub(r"[^A-Z0-9]", "", name.upper())[:6]
+                if name and code:
+                    normalized_items.append(
+                        {
+                            "name": name,
+                            "code": code,
+                            "date": entry.get("date") or entry.get("tanggal"),
+                        }
+                    )
+            elif isinstance(entry, str) and entry.strip():
+                name = entry.strip()
+                code = name_to_code.get(name.lower()) or re.sub(r"[^A-Z0-9]", "", name.upper())[:6]
+                if code:
+                    normalized_items.append({"name": name, "code": code, "date": None})
+
+        normalized_groups.append(
+            {
+                "level": level_int,
+                "status": status_label,
+                "jumlah": group.get("jumlah", len(normalized_items)),
+                "daftar_gunungapi": normalized_items,
+            }
+        )
+
+    return normalized_groups if normalized_groups else None
+
+
+def _unwrap_data_dict(payload: Any) -> Optional[Dict[str, Any]]:
+    """Mengekstrak objek dict dari payload feed MAGMA baik yang dibungkus 'data' maupun langsung."""
+    if not isinstance(payload, dict):
+        return None
+    inner = payload.get("data")
+    if isinstance(inner, dict):
+        return inner
+    return payload
+
+
+def _normalize_live_ven(payload: Any) -> Optional[Dict[str, Any]]:
+    """Menormalkan data VEN terbaru dari feed live/cache."""
+    raw = _unwrap_data_dict(payload)
+    if not raw:
+        return None
+    if not any(k in raw for k in ("code_ga", "ga_code", "nama_gunung_api", "volcano_name")):
+        return None
+    normalized = dict(raw)
+    if "code_ga" not in normalized and raw.get("ga_code"):
+        normalized["code_ga"] = raw.get("ga_code")
+    if "nama_gunung_api" not in normalized and raw.get("volcano_name"):
+        normalized["nama_gunung_api"] = raw.get("volcano_name")
+    return normalized
+
+
+def _normalize_live_earthquake(payload: Any) -> Optional[Dict[str, Any]]:
+    """Menormalkan data gempa terbaru dari feed live/cache."""
+    raw = _unwrap_data_dict(payload)
+    if not raw:
+        return None
+    if not any(k in raw for k in ("lokasi", "magnitude", "judul", "local_datetime")):
+        return None
+    return dict(raw)
+
+
+def _normalize_live_ground_movement(payload: Any) -> Optional[Dict[str, Any]]:
+    """Menormalkan data gerakan tanah terbaru dari feed live/cache."""
+    raw = _unwrap_data_dict(payload)
+    if not raw:
+        return None
+    if isinstance(raw.get("laporan"), dict):
+        merged = dict(raw)
+        merged.update(raw["laporan"])
+        raw = merged
+    if not any(k in raw for k in ("kabupaten_kota", "provinsi", "judul", "local_datetime")):
+        return None
+    return dict(raw)
+
+
+def _normalize_live_press_releases(payload: Any) -> List[Dict[str, str]]:
+    """Menormalkan daftar siaran pers resmi dari respons paginasi PVMBG."""
+    raw_list: Any = None
+    if isinstance(payload, dict):
+        raw_list = payload.get("data") or payload.get("matched_press_releases")
+    elif isinstance(payload, list):
+        raw_list = payload
+
+    if not isinstance(raw_list, list):
+        return []
+
+    normalized: List[Dict[str, str]] = []
+    for item in raw_list:
+        if not isinstance(item, dict):
+            continue
+        title = str(item.get("title") or item.get("judul") or "").strip()
+        date_val = str(item.get("date") or item.get("tanggal") or "").strip()
+        detail_url = str(item.get("detail_url") or item.get("url") or "").strip()
+        if not detail_url and isinstance(item.get("route"), str) and item["route"].strip():
+            route_slug = item["route"].strip().lstrip("/")
+            detail_url = f"https://vsi.esdm.go.id/press-release/{route_slug}"
+        if title and _is_safe_http_url(detail_url):
+            normalized.append(
+                {
+                    "title": title,
+                    "date": date_val,
+                    "detail_url": detail_url,
+                }
+            )
+    return normalized
+
+
+async def _load_live_cached_official_data() -> Tuple[Dict[str, Any], Dict[str, Any], str, int]:
+    """Mengambil data PVMBG ter-cache untuk mode live dengan fallback otomatis ke snapshot lokal."""
+    base_dashboard, base_fact_sample = _load_official_snapshots()
+    merged_dashboard: Dict[str, Any] = dict(base_dashboard)
+    merged_latest_events: Dict[str, Any] = dict(base_dashboard.get("latest_events") or {})
+    merged_fact_sample: Dict[str, Any] = dict(base_fact_sample)
+
+    sources: List[str] = []
+    ages: List[int] = []
+
+    async def _safe_fetch(
+        mock_key: str,
+        upstream_path: str,
+        ttl_seconds: int,
+        params: Optional[Dict[str, Any]] = None,
+    ) -> Tuple[Any, str, int]:
+        try:
+            return await fetch_magma_resource(
+                mock_key=mock_key,
+                upstream_path=upstream_path,
+                ttl_seconds=ttl_seconds,
+                params=params,
+            )
+        except Exception:
+            return None, "mock", 0
+
+    status_payload, status_src, status_age = await _safe_fetch(
+        mock_key="volcano_list_status",
+        upstream_path="/api/v2/volcano/list/status",
+        ttl_seconds=300,
+    )
+    normalized_statuses = _normalize_live_volcano_status_summary(status_payload, base_dashboard)
+    if normalized_statuses:
+        merged_dashboard["volcano_status_summary"] = normalized_statuses
+        sources.append(status_src)
+        ages.append(status_age)
+
+    ven_payload, ven_src, ven_age = await _safe_fetch(
+        mock_key="volcano_ven_latest",
+        upstream_path="/api/v2/volcano/ven/latest",
+        ttl_seconds=180,
+    )
+    normalized_ven = _normalize_live_ven(ven_payload)
+    if normalized_ven:
+        merged_latest_events["ven_latest"] = normalized_ven
+        sources.append(ven_src)
+        ages.append(ven_age)
+
+    eq_payload, eq_src, eq_age = await _safe_fetch(
+        mock_key="earthquake_latest",
+        upstream_path="/api/v2/earthquake-tsunami/latest",
+        ttl_seconds=180,
+    )
+    normalized_eq = _normalize_live_earthquake(eq_payload)
+    if normalized_eq:
+        merged_latest_events["earthquake_latest"] = normalized_eq
+        sources.append(eq_src)
+        ages.append(eq_age)
+
+    gm_payload, gm_src, gm_age = await _safe_fetch(
+        mock_key="ground_movement_latest",
+        upstream_path="/api/v2/ground-movement/latest",
+        ttl_seconds=300,
+    )
+    normalized_gm = _normalize_live_ground_movement(gm_payload)
+    if normalized_gm:
+        merged_latest_events["ground_movement_latest"] = normalized_gm
+        sources.append(gm_src)
+        ages.append(gm_age)
+
+    pr_payload, pr_src, pr_age = await _safe_fetch(
+        mock_key="press_release",
+        upstream_path="/api/v2/press-release",
+        ttl_seconds=300,
+        params={"page": 1, "limit": 15},
+    )
+    normalized_prs = _normalize_live_press_releases(pr_payload)
+    if normalized_prs:
+        merged_fact_sample["matched_press_releases"] = normalized_prs
+        sources.append(pr_src)
+        ages.append(pr_age)
+
+    merged_dashboard["latest_events"] = merged_latest_events
+
+    if "live" in sources:
+        combined_source = "live"
+    elif "cache" in sources:
+        combined_source = "cache"
+    else:
+        combined_source = "mock"
+
+    combined_age = max(ages) if combined_source in {"live", "cache"} and ages else 0
+    if combined_source in {"live", "cache"}:
+        merged_dashboard["fetched_at_iso"] = (
+            datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        )
+        merged_dashboard["data_source"] = combined_source
+
+    return merged_dashboard, merged_fact_sample, combined_source, combined_age
+
+
 def _build_volcano_catalog(dashboard: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
     """Membangun katalog gunung api resmi dari snapshot dashboard."""
     catalog: Dict[str, Dict[str, Any]] = {}
@@ -414,10 +692,12 @@ def verify_fact_check_claim(
     *,
     snapshots_override: Optional[Tuple[Dict[str, Any], Dict[str, Any]]] = None,
     reference_now: Optional[datetime] = None,
+    data_source_override: Optional[str] = None,
+    cache_age_seconds: int = 0,
 ) -> FactCheckResponse:
-    """Memverifikasi klaim pesan pengguna secara deterministik terhadap snapshot resmi PVMBG."""
+    """Memverifikasi klaim pesan pengguna secara deterministik terhadap data resmi PVMBG."""
     settings = get_settings()
-    data_source = "mock" if settings.DATA_MODE.lower() == "mock" else "mock"
+    data_source = data_source_override or "mock"
 
     plain_claim = _sanitize_plain_text(query_text)
     normalized_text = _normalize_for_matching(plain_claim)
@@ -526,13 +806,32 @@ def verify_fact_check_claim(
     snapshot_age_days = (now_utc - fetched_dt).days if fetched_dt else None
     is_stale_snapshot = snapshot_age_days is not None and snapshot_age_days > MAX_SNAPSHOT_AGE_DAYS
 
-    freshness_note = (
-        f"Data menggunakan snapshot mock lokal (diperbarui {official_timestamp}), bukan pemantauan real-time."
-        if official_timestamp
-        else "Data menggunakan snapshot mock lokal tanpa cap waktu pembaruan resmi."
-    )
+    if data_source == "live":
+        freshness_note = (
+            f"Data bersumber langsung dari layanan resmi PVMBG (diperbarui {official_timestamp})."
+            if official_timestamp
+            else "Data bersumber langsung dari layanan resmi PVMBG."
+        )
+    elif data_source == "cache":
+        freshness_note = (
+            f"Data bersumber dari cache layanan resmi PVMBG (usia cache {cache_age_seconds} detik, diperbarui {official_timestamp})."
+            if official_timestamp
+            else f"Data bersumber dari cache layanan resmi PVMBG (usia cache {cache_age_seconds} detik)."
+        )
+    elif settings.DATA_MODE.lower() == "live":
+        freshness_note = (
+            f"Layanan resmi PVMBG sedang tidak dapat dijangkau; verifikasi sementara menggunakan arsip cadangan lokal (diperbarui {official_timestamp})."
+            if official_timestamp
+            else "Layanan resmi PVMBG sedang tidak dapat dijangkau; verifikasi sementara menggunakan arsip cadangan lokal."
+        )
+    else:
+        freshness_note = (
+            f"Data menggunakan arsip lokal (diperbarui {official_timestamp}), bukan pemantauan waktu nyata."
+            if official_timestamp
+            else "Data menggunakan arsip lokal tanpa cap waktu pembaruan resmi."
+        )
     if is_stale_snapshot:
-        freshness_note += f" Snapshot berusia {snapshot_age_days} hari sehingga tidak cukup mutakhir untuk klaim kondisi terkini."
+        freshness_note += f" Arsip berusia {snapshot_age_days} hari sehingga tidak cukup mutakhir untuk klaim kondisi terkini."
 
     matched_volcano_names = [catalog[c]["volcano_name"] for c in matched_codes if c in catalog]
     extracted_entities = ExtractedEntities(
@@ -684,8 +983,22 @@ def verify_fact_check_claim(
 
     # Evaluasi klaim gerakan tanah
     if "ground_movement" in event_types:
+        gm_region_tokens = {"kabupaten majalengka", "majalengka", "kecamatan talaga", "talaga"}
+        if gm_latest:
+            for field_key in ("kabupaten_kota", "provinsi", "kecamatan"):
+                field_val = gm_latest.get(field_key)
+                if isinstance(field_val, str) and field_val.strip():
+                    cleaned_token = field_val.strip().lower()
+                    gm_region_tokens.add(cleaned_token)
+                    short_token = re.sub(
+                        r"^(?:kabupaten|kota|kecamatan)\s+",
+                        "",
+                        cleaned_token,
+                    ).strip()
+                    if short_token:
+                        gm_region_tokens.add(short_token)
         gm_matches_region = any(
-            reg.lower() in {"kabupaten majalengka", "majalengka", "kecamatan talaga", "talaga"}
+            reg.lower() in gm_region_tokens
             for reg in matched_regions
         )
         if gm_latest and gm_matches_region:
@@ -694,7 +1007,7 @@ def verify_fact_check_claim(
             )
         else:
             unverified_checks.append(
-                "Klaim gerakan tanah belum ditemukan kecocokannya pada snapshot kejadian terbaru."
+                "Klaim gerakan tanah belum ditemukan kecocokannya pada catatan kejadian terbaru."
             )
 
     if contains_prediction:
@@ -775,3 +1088,33 @@ def verify_fact_check_claim(
         explanation_id=reason,
         disclaimer=FACT_CHECK_DISCLAIMER,
     )
+
+
+async def verify_fact_check_claim_async(
+    query_text: str,
+    volcano_code: Optional[str] = None,
+    *,
+    reference_now: Optional[datetime] = None,
+) -> Tuple[FactCheckResponse, str, int]:
+    """Memverifikasi klaim menggunakan snapshot lokal (mode mock) atau feed ter-cache PVMBG (mode live)."""
+    settings = get_settings()
+    if settings.DATA_MODE.lower() != "live":
+        result = verify_fact_check_claim(
+            query_text=query_text,
+            volcano_code=volcano_code,
+            reference_now=reference_now,
+            data_source_override="mock",
+            cache_age_seconds=0,
+        )
+        return result, "mock", 0
+
+    dashboard, fact_sample, data_source, cache_age_seconds = await _load_live_cached_official_data()
+    result = verify_fact_check_claim(
+        query_text=query_text,
+        volcano_code=volcano_code,
+        snapshots_override=(dashboard, fact_sample),
+        reference_now=reference_now,
+        data_source_override=data_source,
+        cache_age_seconds=cache_age_seconds,
+    )
+    return result, data_source, cache_age_seconds

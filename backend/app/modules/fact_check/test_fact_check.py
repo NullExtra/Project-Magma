@@ -197,3 +197,197 @@ def test_html_script_injection_sanitized_as_plain_text() -> None:
     assert "alert(" not in data["claim_summary"].lower()
     assert "<img" not in data["claim_summary"].lower()
     assert data["verification_status"] == "matched_official"
+
+
+def test_live_mode_uses_cached_feeds_and_sets_honest_headers(monkeypatch) -> None:
+    """Pada DATA_MODE=live, fact-check memakai feed ter-cache PVMBG (offline via monkeypatch)."""
+    from types import SimpleNamespace
+    from app.modules.fact_check import service as fact_check_service
+
+    monkeypatch.setattr(
+        fact_check_service,
+        "get_settings",
+        lambda: SimpleNamespace(DATA_MODE="live"),
+    )
+
+    async def fake_fetch_magma_resource(
+        mock_key: str,
+        upstream_path: str,
+        ttl_seconds: int,
+        params=None,
+        requires_auth: bool = True,
+        is_xml: bool = False,
+    ):
+        if mock_key == "volcano_list_status":
+            return (
+                {
+                    "latest": [
+                        {
+                            "level": 4,
+                            "status": "Level IV (Awas)",
+                            "jumlah": 1,
+                            "daftar_gunungapi": [
+                                {"name": "Merapi", "code": "MER", "date": "2026-12-12"}
+                            ],
+                        },
+                        {
+                            "level": 3,
+                            "status": "Level III (Siaga)",
+                            "jumlah": 1,
+                            "daftar_gunungapi": ["Semeru"],
+                        },
+                    ]
+                },
+                "cache",
+                42,
+            )
+        if mock_key == "volcano_ven_latest":
+            return (
+                {
+                    "success": True,
+                    "data": {
+                        "code_ga": "MER",
+                        "nama_gunung_api": "Merapi",
+                        "local_datetime": "2026-12-12 09:00:00",
+                        "tingkat_aktivitas": "Level IV (Awas)",
+                    },
+                },
+                "cache",
+                15,
+            )
+        if mock_key == "earthquake_latest":
+            return (
+                {
+                    "success": True,
+                    "data": {
+                        "lokasi": "MALUKU",
+                        "magnitude": 5.2,
+                        "local_datetime": "2026-12-12 08:10:00",
+                        "berpotensi_tsunami": False,
+                    },
+                },
+                "cache",
+                20,
+            )
+        if mock_key == "ground_movement_latest":
+            return (
+                {
+                    "success": True,
+                    "data": {
+                        "judul": "Laporan Gerakan Tanah Garut",
+                        "kabupaten_kota": "KABUPATEN GARUT",
+                        "provinsi": "JAWA BARAT",
+                        "local_datetime": "2026-12-12 07:30:00",
+                    },
+                },
+                "cache",
+                30,
+            )
+        if mock_key == "press_release":
+            return (
+                {
+                    "data": [
+                        {
+                            "title": "SIARAN PERS RESMI PENINGKATAN STATUS MERAPI",
+                            "date": "2026-12-12T08:00:00Z",
+                            "route": "siaran-pers-merapi-terkini",
+                        }
+                    ]
+                },
+                "cache",
+                12,
+            )
+        return {}, "mock", 0
+
+    monkeypatch.setattr(fact_check_service, "fetch_magma_resource", fake_fetch_magma_resource)
+
+    response = CLIENT.post(
+        "/api/fact-check",
+        json={
+            "query_text": "Status Gunung Merapi saat ini Level IV Awas sesuai siaran pers terbaru.",
+            "volcano_code": "MER",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers.get("x-data-source") == "cache"
+    assert response.headers.get("x-cache-age-seconds") == "42"
+
+    data = response.json()
+    assert data["data_source"] == "cache"
+    assert data["verification_status"] == "matched_official"
+    assert data["matched_official_status"]["status_level_number"] == 4
+    assert any(
+        ref["url"] == "https://vsi.esdm.go.id/press-release/siaran-pers-merapi-terkini"
+        for ref in data["official_references"]
+    )
+    assert "cache" in data["data_freshness_note"].lower()
+
+
+def test_live_mode_reports_live_header_when_upstream_fresh(monkeypatch) -> None:
+    """Jika upstream mengembalikan sumber 'live', header X-Data-Source harus 'live'."""
+    from types import SimpleNamespace
+    from app.modules.fact_check import service as fact_check_service
+
+    monkeypatch.setattr(
+        fact_check_service,
+        "get_settings",
+        lambda: SimpleNamespace(DATA_MODE="live"),
+    )
+
+    async def fake_live_fetch(mock_key: str, upstream_path: str, ttl_seconds: int, params=None, **kwargs):
+        if mock_key == "volcano_list_status":
+            return (
+                {
+                    "latest": [
+                        {
+                            "level": 3,
+                            "status": "Level III (Siaga)",
+                            "daftar_gunungapi": [{"name": "Merapi", "code": "MER", "date": "2026-12-12"}],
+                        }
+                    ]
+                },
+                "live",
+                0,
+            )
+        return None, "mock", 0
+
+    monkeypatch.setattr(fact_check_service, "fetch_magma_resource", fake_live_fetch)
+
+    response = CLIENT.post(
+        "/api/fact-check",
+        json={"query_text": "Status Gunung Merapi saat ini Level III Siaga.", "volcano_code": "MER"},
+    )
+    assert response.status_code == 200
+    assert response.headers.get("x-data-source") == "live"
+    assert response.headers.get("x-cache-age-seconds") == "0"
+    assert response.json()["verification_status"] == "matched_official"
+
+
+def test_live_mode_falls_back_to_local_snapshot_when_upstream_fails(monkeypatch) -> None:
+    """Jika seluruh feed upstream gagal pada DATA_MODE=live, fallback otomatis ke snapshot lokal."""
+    from types import SimpleNamespace
+    from app.modules.fact_check import service as fact_check_service
+
+    monkeypatch.setattr(
+        fact_check_service,
+        "get_settings",
+        lambda: SimpleNamespace(DATA_MODE="live"),
+    )
+
+    async def fake_failing_fetch(*args, **kwargs):
+        raise RuntimeError("Upstream PVMBG timeout")
+
+    monkeypatch.setattr(fact_check_service, "fetch_magma_resource", fake_failing_fetch)
+
+    response = CLIENT.post(
+        "/api/fact-check",
+        json={"query_text": "Benarkah Gunung Merapi statusnya Awas hari ini?", "volcano_code": "MER"},
+    )
+    assert response.status_code == 200
+    assert response.headers.get("x-data-source") == "mock"
+    assert response.headers.get("x-cache-age-seconds") == "0"
+
+    data = response.json()
+    assert data["data_source"] == "mock"
+    assert data["verification_status"] == "mismatch_or_outdated"
+    assert "cadangan lokal" in data["data_freshness_note"].lower()
