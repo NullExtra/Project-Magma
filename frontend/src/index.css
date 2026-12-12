@@ -1,3 +1,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Scrollbar selalu tampil agar lebar halaman (dan header) tidak bergeser saat pindah tab. */
+html {
+  overflow-y: scroll;
+}
