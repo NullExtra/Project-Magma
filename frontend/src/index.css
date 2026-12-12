@@ -5,4 +5,152 @@
 /* Scrollbar selalu tampil agar lebar halaman (dan header) tidak bergeser saat pindah tab. */
 html {
   overflow-y: scroll;
+  background-color: #f6f5f0;
+  color: #121311;
+}
+
+:root {
+  --bg-canvas: #f6f5f0;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #efede6;
+  --ink-primary: #121311;
+  --ink-secondary: #3d403a;
+  --border-precision: #d4d0c5;
+  --border-strong: #9e9a8e;
+  --signal-awas: #c81e1e;
+  --signal-siaga: #d95300;
+  --signal-waspada: #eab308;
+  --signal-aman: #0f764a;
+  --signal-context: #0b6e8a;
+  --surface-specular: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --surface-shadow: 0 1px 2px rgba(18, 19, 17, 0.06), 0 4px 12px rgba(18, 19, 17, 0.04);
+}
+
+.genting-emergency-mode {
+  --bg-canvas: #000000;
+  --bg-surface: #141513;
+  --bg-surface-subtle: #1c1e1a;
+  --ink-primary: #f5f5f2;
+  --ink-secondary: #c7c7be;
+  --border-precision: #383b35;
+  --border-strong: #585c52;
+  --signal-awas: #ff3b30;
+  --signal-siaga: #ff6b1a;
+  --signal-waspada: #ffd60a;
+  --signal-aman: #22c55e;
+  --signal-context: #38bdf8;
+  --surface-specular: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --surface-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+
+.genting-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.genting-surface-card {
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-precision);
+  box-shadow: var(--surface-specular), var(--surface-shadow);
+}
+
+.genting-btn-tactile {
+  box-shadow: var(--surface-specular), 0 1px 2px rgba(18, 19, 17, 0.08);
+  transition:
+    transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 90ms ease,
+    border-color 90ms ease,
+    box-shadow 90ms ease;
+}
+
+.genting-btn-tactile:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 2px rgba(18, 19, 17, 0.16);
+}
+
+@keyframes genting_panel_enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.genting-panel-enter {
+  animation: genting_panel_enter 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes genting_stagger_in {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.genting-stagger-item {
+  animation: genting_stagger_in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--stagger-index, 0) * 35ms);
+}
+
+@keyframes genting_radar_pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(15, 118, 74, 0.42);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(15, 118, 74, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(15, 118, 74, 0);
+  }
+}
+
+.genting-radar-pulse {
+  animation: genting_radar_pulse 2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+.genting-hazard-stripe-emergency {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #c81e1e,
+    #c81e1e 8px,
+    #121311 8px,
+    #121311 16px
+  );
+}
+
+.genting-hazard-stripe-caution {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #eab308,
+    #eab308 8px,
+    #121311 8px,
+    #121311 16px
+  );
+}
+
+.genting-instant-mode,
+.genting-instant-mode * {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 50ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .genting-panel-enter,
+  .genting-stagger-item,
+  .genting-radar-pulse {
+    animation: none !important;
+  }
+
+  .genting-btn-tactile {
+    transition: none !important;
+  }
 }
