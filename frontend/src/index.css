@@ -50,33 +50,35 @@ body {
   color: var(--ink-primary);
 }
 
-/* Mengurung stacking context Leaflet agar kontrol & layer peta tidak pernah menimpa sticky header. */
-.genting-map-stage {
-  position: relative;
-  isolation: isolate;
-  z-index: 0;
-}
+@layer components {
+  /* Mengurung stacking context Leaflet agar kontrol & layer peta tidak pernah menimpa sticky header. */
+  .genting-map-stage {
+    position: relative;
+    isolation: isolate;
+    z-index: 0;
+  }
 
-.genting-tabular {
-  font-variant-numeric: tabular-nums;
-}
+  .genting-tabular {
+    font-variant-numeric: tabular-nums;
+  }
 
-.genting-surface-card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-precision);
-  box-shadow: var(--surface-shadow);
-}
+  .genting-surface-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-precision);
+    box-shadow: var(--surface-shadow);
+  }
 
-.genting-btn-tactile {
-  transition:
-    transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 90ms ease,
-    border-color 90ms ease,
-    box-shadow 90ms ease;
-}
+  .genting-btn-tactile {
+    transition:
+      transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 90ms ease,
+      border-color 90ms ease,
+      box-shadow 90ms ease;
+  }
 
-.genting-btn-tactile:active:not(:disabled) {
-  transform: translateY(1px);
+  .genting-btn-tactile:active:not(:disabled) {
+    transform: translateY(1px);
+  }
 }
 
 @keyframes genting_panel_enter {
