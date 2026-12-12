@@ -99,7 +99,7 @@ export async function query_wms_feature_info(
       features: [],
       sanitized_html: "",
       message_id:
-        "Mode offline: GetFeatureInfo WMS tidak dipanggil. Gunakan ringkasan paket offline.",
+        "Mode offline: detail titik peta memerlukan koneksi internet. Gunakan ringkasan panduan offline.",
       from_memory_cache: false
     };
   }
@@ -136,8 +136,8 @@ export async function query_wms_feature_info(
         sanitized_html: "",
         message_id:
           features.length > 0
-            ? `Ditemukan ${features.length} atribut zona pada layer ${layer_name}.`
-            : `Tidak ada poligon bahaya pada titik ini untuk layer ${layer_name}.`,
+            ? `Ditemukan ${features.length} informasi zona bahaya di titik ini.`
+            : "Tidak ada zona bahaya tercatat pada titik ini untuk layer yang dipilih.",
         from_memory_cache: false
       };
     } else {
@@ -150,7 +150,7 @@ export async function query_wms_feature_info(
         status: sanitized_html.trim() ? "ok_html" : "empty",
         features: [],
         sanitized_html,
-        message_id: `Respons atribut layer ${layer_name} diterima.`,
+        message_id: "Informasi zona bahaya di titik ini diterima.",
         from_memory_cache: false
       };
     }
@@ -169,7 +169,7 @@ export async function query_wms_feature_info(
       features: [],
       sanitized_html: "",
       message_id:
-        "Atribut poligon WMS langsung belum dapat diakses dari browser (CORS/jaringan). Ringkasan risiko resmi tetap tersedia pada panel status lokasi.",
+        "Detail titik peta langsung sedang tidak terjangkau. Lihat ringkasan status bahaya resmi di panel samping.",
       from_memory_cache: false
     };
   }

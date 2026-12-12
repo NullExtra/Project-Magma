@@ -25,8 +25,8 @@ function create_svg_div_icon(kind, is_selected = false) {
     return L.divIcon({
       className: "genting_marker_origin",
       html: `<svg width="28" height="28" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="14" cy="14" r="11" fill="#0F172A" stroke="#FFFFFF" stroke-width="3"/>
-        <circle cx="14" cy="14" r="4" fill="#F97316"/>
+        <circle cx="14" cy="14" r="11" fill="#141413" stroke="#FFFFFF" stroke-width="3"/>
+        <circle cx="14" cy="14" r="4" fill="#B45309"/>
       </svg>`,
       iconSize: [28, 28],
       iconAnchor: [14, 14]
@@ -34,7 +34,7 @@ function create_svg_div_icon(kind, is_selected = false) {
   }
 
   if (kind === "health_facility") {
-    const fill_color = is_selected ? "#B91C1C" : "#DC2626";
+    const fill_color = is_selected ? "#A61717" : "#C81E1E";
     return L.divIcon({
       className: "genting_marker_health",
       html: `<svg width="30" height="30" viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg">
@@ -46,7 +46,7 @@ function create_svg_div_icon(kind, is_selected = false) {
     });
   }
 
-  const safe_fill = is_selected ? "#047857" : "#0F766E";
+  const safe_fill = is_selected ? "#116932" : "#15803D";
   return L.divIcon({
     className: "genting_marker_safe",
     html: `<svg width="30" height="30" viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg">
@@ -144,7 +144,7 @@ export function use_leaflet_map({
               features: [],
               sanitized_html: "",
               message_id:
-                "Aktifkan minimal 1 layer WMS pmbgi:* untuk menanyakan atribut poligon (GetFeatureInfo)."
+                "Aktifkan minimal satu layer bahaya pada tombol Layer Peta untuk memeriksa titik ini."
             });
           }
           return;
@@ -241,7 +241,7 @@ export function use_leaflet_map({
     }
   }, [wms_catalog, active_wms_ids, is_online]);
 
-  // 4. Render overlay vektor rute evakuasi OSRM + marker faskes & titik aman (06/MED ACCESS)
+  // 4. Render overlay vektor rute evakuasi + marker faskes dan titik aman
   useEffect(() => {
     const vector_group = vector_group_ref.current;
     if (!vector_group) {
@@ -274,9 +274,9 @@ export function use_leaflet_map({
           style: {
             color: is_selected
               ? point.category === "health_facility"
-                ? "#B91C1C"
-                : "#047857"
-              : "#475569",
+                ? "#C81E1E"
+                : "#15803D"
+              : "#5C5C57",
             weight: is_selected ? 5 : 3,
             opacity: is_selected ? 0.95 : 0.65,
             dashArray: is_compass_fallback ? "8, 8" : undefined
@@ -296,13 +296,13 @@ export function use_leaflet_map({
 
       const category_label =
         point.category === "health_facility"
-          ? "Fasilitas Kesehatan (06/MED ACCESS)"
-          : "Titik Aman / Evakuasi";
+          ? "Fasilitas Kesehatan"
+          : "Titik Aman Evakuasi";
       const elev_sign = point.elevation_delta_m > 0 ? "+" : "";
       const route_label =
         point.routing_source === "compass_fallback"
-          ? "Garis Kompas Langsung (Fallback)"
-          : "Rute Jalan Kaki OSRM";
+          ? "Arah Kompas Langsung"
+          : "Rute Jalan Kaki";
 
       point_marker.bindPopup(
         `<div style="font-size:12px;line-height:1.4">
@@ -350,28 +350,28 @@ export function use_leaflet_map({
     );
 
     const sector_polygon = L.polygon(sector.polygon_points, {
-      color: "#C2410C",
+      color: "#B45309",
       weight: 2,
       dashArray: "6, 4",
-      fillColor: "#F97316",
-      fillOpacity: 0.2
+      fillColor: "#B45309",
+      fillOpacity: 0.16
     });
 
     sector_polygon.bindPopup(
       `<div style="font-size:12px;line-height:1.4">
-        <strong>Sektor Arah Angin Pembawa Abu (Konteks Open-Meteo)</strong><br/>
-        <span>Terpisah tegas dari zona KRB/ZKGT resmi PVMBG.</span><br/>
-        Kecepatan: <strong>${escape_html_text(
+        <strong>Perkiraan Arah Sebaran Abu</strong><br/>
+        <span>Data cuaca terpisah dari peta bahaya resmi PVMBG.</span><br/>
+        Kecepatan angin: <strong>${escape_html_text(
           weather_context.wind_speed_kmh
         )} km/jam</strong><br/>
-        Arah Sebaran: <strong>${escape_html_text(
+        Arah sebaran: <strong>${escape_html_text(
           weather_context.wind_direction_label || `${sector.ash_spread_bearing_deg}°`
         )}</strong> (radius visual ${sector.sector_radius_km} km)
       </div>`
     );
 
     const direction_line = L.polyline(sector.centerline, {
-      color: "#9A3412",
+      color: "#B45309",
       weight: 3,
       dashArray: "4, 6"
     });

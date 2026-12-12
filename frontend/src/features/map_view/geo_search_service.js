@@ -105,8 +105,8 @@ export async function search_address_nominatim(raw_query) {
     source: "mock_fallback",
     message_id:
       mock_matches.length > 0
-        ? `Menampilkan ${mock_matches.length} lokasi cocok (mode mock).`
-        : "Tidak ada kecocokan persis di mode mock; menampilkan lokasi referensi geohazard."
+        ? `Menampilkan ${mock_matches.length} lokasi yang cocok.`
+        : "Menampilkan daftar lokasi referensi wilayah rawan."
   };
 }
 
