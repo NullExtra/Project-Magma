@@ -2,8 +2,11 @@
 # GENTING / Project-Magma .gitignore (Strict Security & Clean Repo Hygiene)
 # ==============================================================================
 
-# --- Local Editor & AI Tooling Configs (NEVER COMMIT) ---
+# --- Local Editor & Tooling Configs (NEVER COMMIT) ---
 .antigravity/
+.agent/
+.agents/
+.skills/
 AGENTS.md
 .cursor/
 .cursorrules
