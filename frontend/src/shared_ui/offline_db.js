@@ -4,6 +4,7 @@ import { openDB } from "idb";
 // Store dibuat hanya bila belum ada, sehingga aman dibuka bersama modul offline_engine.
 export const OFFLINE_DB_NAME = "genting_offline_db";
 export const OFFLINE_DB_VERSION = 1;
+export const OFFLINE_PACK_UPDATED_EVENT = "genting_offline_pack_updated";
 
 let db_promise = null;
 
@@ -40,10 +41,14 @@ export async function read_latest_offline_pack() {
 
 export async function save_offline_pack(pack, sync_source = "manual") {
   const db = await get_offline_db();
-  await db.put("offline_packs", {
+  const pack_record = {
     ...pack,
     fetched_at_epoch: Math.floor(Date.now() / 1000),
     ttl_seconds: pack.ttl_seconds || 7200,
     sync_source
-  });
+  };
+  await db.put("offline_packs", pack_record);
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+    window.dispatchEvent(new CustomEvent(OFFLINE_PACK_UPDATED_EVENT, { detail: { pack_record } }));
+  }
 }
