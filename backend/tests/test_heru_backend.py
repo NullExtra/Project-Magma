@@ -1,16 +1,24 @@
 """Pengujian integrasi backend Hari 1 (Heru) pada DATA_MODE=mock."""
 
 import asyncio
+import time
 from pathlib import Path
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
 from app.core import config as config_module
-from app.core.cache_manager import ResponseCacheManager
-from app.core.database import check_sqlite_wal_ready, init_database
+from app.core.cache_manager import ResponseCacheManager, get_cache_manager
+from app.core.database import check_sqlite_wal_ready, get_db_session, init_database
 from app.core.token_vault import TokenVault
 from app.main import app
+from app.modules.external_geo.service import (
+    fetch_open_meteo_weather,
+    fetch_osrm_foot_route,
+    fetch_overpass_facilities,
+    search_nominatim_address,
+)
 from app.modules.magma.service import normalize_my_location_payload
 
 
@@ -227,3 +235,163 @@ def test_family_forum_auto_seed_idempotency_and_anti_nik(isolated_client: TestCl
     pack_resp = isolated_client.get("/api/offline-pack?lat=-7.542&lng=110.446")
     assert pack_resp.status_code == 200
     assert pack_resp.json()["latest_alerts"]["var_summary"][0]["status_label"] == "Level III (Siaga)"
+
+
+def test_osrm_anti_polling_scoped_per_route_allows_three_destinations_blocks_repeat(
+    isolated_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Memastikan 3 rute tujuan berbeda lolos guard, sedangkan rute sama < 3 detik tertahan."""
+    monkeypatch.setenv("DATA_MODE", "live")
+    config_module.get_settings.cache_clear()
+    cache_mgr = get_cache_manager()
+    cache_mgr.reset_rate_guards()
+
+    upstream_calls = []
+
+    class _MockOsrmResponse:
+        def __init__(self, idx: int) -> None:
+            self._idx = idx
+
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict:
+            return {
+                "routes": [
+                    {
+                        "distance": 1200 + self._idx * 150,
+                        "geometry": {
+                            "type": "LineString",
+                            "coordinates": [[110.446, -7.542], [110.45 + self._idx * 0.01, -7.56]],
+                        },
+                    }
+                ]
+            }
+
+    async def _mock_get(self: httpx.AsyncClient, url: str, **kwargs: object) -> _MockOsrmResponse:
+        upstream_calls.append(url)
+        return _MockOsrmResponse(len(upstream_calls))
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", _mock_get)
+
+    origin = (-7.542, 110.446)
+    destinations = [
+        (-7.561, 110.452),
+        (-7.575, 110.461),
+        (-7.590, 110.470),
+    ]
+
+    first_route_results = []
+    for dest in destinations:
+        route = asyncio.run(fetch_osrm_foot_route(origin[0], origin[1], dest[0], dest[1]))
+        first_route_results.append(route)
+
+    assert len(upstream_calls) == 3
+    for route in first_route_results:
+        assert route["routing_source"] == "osrm"
+        assert route["source_status"] == "live"
+        assert route["route_geojson"]["type"] == "LineString"
+
+    # Hapus entri cache rute #1 untuk menyimulasikan cache miss; panggilan ulang < 3 detik wajib terblokir guard
+    first_cache_key = cache_mgr.make_cache_key(
+        "osrm",
+        "/route/v1/foot",
+        {
+            "o_lat": round(origin[0], 4),
+            "o_lng": round(origin[1], 4),
+            "d_lat": round(destinations[0][0], 4),
+            "d_lng": round(destinations[0][1], 4),
+        },
+    )
+    with get_db_session() as connection:
+        connection.execute("DELETE FROM api_response_cache WHERE cache_key = ?;", (first_cache_key,))
+
+    blocked_retry = asyncio.run(
+        fetch_osrm_foot_route(origin[0], origin[1], destinations[0][0], destinations[0][1])
+    )
+    assert len(upstream_calls) == 3
+    assert blocked_retry["routing_source"] == "compass_fallback"
+    assert blocked_retry["source_status"] == "compass_fallback"
+    assert len(blocked_retry["route_geojson"]["coordinates"]) == 2
+    config_module.get_settings.cache_clear()
+
+
+def test_external_geo_upstream_timeout_graceful_fallbacks_and_stale_cache(
+    isolated_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Memastikan timeout API eksternal jatuh mulus ke compass_fallback, fallback, atau stale_cache."""
+    monkeypatch.setenv("DATA_MODE", "live")
+    config_module.get_settings.cache_clear()
+    cache_mgr = get_cache_manager()
+    cache_mgr.reset_rate_guards()
+
+    async def _timeout_request(*args: object, **kwargs: object) -> None:
+        raise httpx.ReadTimeout("Simulasi upstream timeout")
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", _timeout_request)
+    monkeypatch.setattr(httpx.AsyncClient, "post", _timeout_request)
+
+    osrm_fallback = asyncio.run(fetch_osrm_foot_route(-7.542, 110.446, -7.565, 110.455))
+    assert osrm_fallback["routing_source"] == "compass_fallback"
+    assert osrm_fallback["source_status"] == "compass_fallback"
+    assert osrm_fallback["route_geojson"]["type"] == "LineString"
+
+    weather_payload, weather_src, _w_age = asyncio.run(fetch_open_meteo_weather(-7.542, 110.446))
+    assert weather_src == "fallback"
+    assert "wind_speed_kmh" in weather_payload
+
+    # Tanam cache kedaluwarsa di SQLite untuk menguji fallback stale_cache jujur
+    stale_lat, stale_lng = -8.209, 112.948
+    stale_key = cache_mgr.make_cache_key(
+        "open_meteo_weather",
+        "/v1/forecast",
+        {"lat": round(stale_lat, 3), "lng": round(stale_lng, 3)},
+    )
+    stale_payload = dict(weather_payload)
+    stale_payload["rain_current_mm"] = 17.5
+    cache_mgr.set_entry(stale_key, "/v1/forecast", stale_payload, "live", ttl_seconds=60)
+    with get_db_session() as connection:
+        connection.execute(
+            "UPDATE api_response_cache SET fetched_at_epoch = ? WHERE cache_key = ?;",
+            (int(time.time()) - 3600, stale_key),
+        )
+
+    cache_mgr.reset_rate_guards()
+    stale_weather, stale_src, stale_age = asyncio.run(fetch_open_meteo_weather(stale_lat, stale_lng))
+    assert stale_src == "stale_cache"
+    assert stale_age >= 3500
+    assert stale_weather["rain_current_mm"] == 17.5
+
+    facilities, fac_src, _f_age = asyncio.run(fetch_overpass_facilities(-7.542, 110.446))
+    assert fac_src == "fallback"
+    assert len(facilities) >= 1
+
+    search_rows, search_src, _s_age = asyncio.run(search_nominatim_address("Cangkringan"))
+    assert search_src == "fallback"
+    assert len(search_rows) >= 1
+    config_module.get_settings.cache_clear()
+
+
+def test_offline_pack_deterministic_hash_under_2mb_and_source_status(
+    isolated_client: TestClient,
+) -> None:
+    """Memastikan pack_hash deterministik, ukuran < 2 MB, dan source_status lengkap."""
+    first_resp = isolated_client.get("/api/offline-pack?lat=-7.542&lon=110.446")
+    second_resp = isolated_client.get("/api/offline-pack?lat=-7.542&lon=110.446")
+    assert first_resp.status_code == 200
+    assert second_resp.status_code == 200
+
+    first_pack = first_resp.json()
+    second_pack = second_resp.json()
+    assert first_pack["pack_hash"] == second_pack["pack_hash"]
+    assert first_pack["pack_size_bytes"] < 2 * 1024 * 1024
+    assert "source_status" in first_pack
+    assert {
+        "official_hazard",
+        "weather",
+        "elevation",
+        "evacuation_points",
+        "routing_sources",
+    }.issubset(first_pack["source_status"].keys())

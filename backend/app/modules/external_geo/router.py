@@ -38,7 +38,12 @@ async def search_address(
     results, data_source, age_seconds = await search_nominatim_address(q)
     response.headers["X-Data-Source"] = data_source
     response.headers["X-Cache-Age-Seconds"] = str(age_seconds)
-    return {"success": True, "data_source": data_source, "results": results}
+    return {
+        "success": True,
+        "data_source": data_source,
+        "source_status": data_source,
+        "results": results,
+    }
 
 
 @router.get("/weather")
@@ -54,7 +59,12 @@ async def get_weather_context(
     weather, data_source, age_seconds = await fetch_open_meteo_weather(lat, resolved_lng)
     response.headers["X-Data-Source"] = data_source
     response.headers["X-Cache-Age-Seconds"] = str(age_seconds)
-    return {"success": True, "data_source": data_source, "weather_context": weather}
+    return {
+        "success": True,
+        "data_source": data_source,
+        "source_status": data_source,
+        "weather_context": weather,
+    }
 
 
 @router.get("/elevation")
@@ -73,6 +83,7 @@ async def get_point_elevation(
     return {
         "success": True,
         "data_source": data_source,
+        "source_status": data_source,
         "lat": lat,
         "lng": resolved_lng,
         "elevation_m": elevations[0] if elevations else None,
