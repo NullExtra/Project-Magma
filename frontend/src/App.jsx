@@ -11,10 +11,8 @@ import {
   AlertOctagonIcon,
   FactVerifySealIcon,
   FamilyBeaconIcon,
-  HazardStripeAccent,
   LayerStackIcon,
   MegaphoneIcon,
-  TactileButton,
   VolcanoIcon
 } from "./shared_ui/design_system/index.js";
 
@@ -58,53 +56,24 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F5F0] pb-24 text-[#121311] md:pb-8">
-      <header className="sticky top-0 z-30 border-b-[1.5px] border-[#D4D0C5] bg-[#FFFFFF] shadow-[0_2px_8px_rgba(18,19,17,0.06)]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-55"
-          style={{ backgroundImage: "url('/assets/geo_relief_backdrop.svg')" }}
-        />
-        <div className="relative bg-[#FFFFFF]/[0.92]">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-3 py-2.5 sm:px-4 sm:py-3">
-            <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:gap-3">
-              <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border-[1.5px] border-[#121311] bg-[#121311] text-[#F6F5F0] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
-                  <VolcanoIcon size={20} />
-                </span>
-                <div className="leading-tight">
-                  <span className="block text-lg font-extrabold tracking-tight text-[#121311] sm:text-xl">
-                    GENTING
-                  </span>
-                  <span className="hidden font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#3D403A] sm:block">
-                    Navigasi Geologi Siaga
-                  </span>
-                </div>
-              </div>
-              <div className="min-w-0">
-                <OfflineStatusBar />
-              </div>
+    <div className="min-h-screen bg-[#F7F7F5] pb-24 text-[#141413] md:pb-10">
+      <header className="sticky top-0 z-50 border-b border-[#E6E5E0] bg-[#FFFFFF]">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#141413] text-[#FFFFFF]">
+                <VolcanoIcon size={18} />
+              </span>
+              <span className="text-base font-bold tracking-tight text-[#141413] sm:text-lg">
+                GENTING
+              </span>
             </div>
-
-            <div className="shrink-0 overflow-hidden rounded-md border border-[#991515] bg-[#FFFFFF] shadow-[0_2px_6px_rgba(200,30,30,0.18)]">
-              <HazardStripeAccent variant="emergency" height_px={4} />
-              <TactileButton
-                variant="primary_emergency"
-                size="lg"
-                show_notch={false}
-                icon_left={<AlertOctagonIcon size={18} />}
-                onClick={() => set_is_genting_mode(true)}
-                className="rounded-none border-0 border-b-0 px-3 py-2 text-xs sm:px-4 sm:text-sm"
-              >
-                <span className="sm:hidden">GENTING</span>
-                <span className="hidden sm:inline">MODE GENTING (DARURAT)</span>
-              </TactileButton>
-            </div>
+            <OfflineStatusBar />
           </div>
 
           <nav
-            aria-label="Navigasi utama Mode Siaga"
-            className="mx-auto hidden max-w-6xl items-center gap-1.5 border-t border-[#D4D0C5] px-4 py-2 md:flex"
+            aria-label="Navigasi utama"
+            className="hidden items-center gap-1 md:flex"
           >
             {SIAGA_TABS.map((tab_item) => {
               const is_active = active_tab === tab_item.tab_id;
@@ -115,45 +84,50 @@ export default function App() {
                   type="button"
                   onClick={() => set_active_tab(tab_item.tab_id)}
                   aria-current={is_active ? "page" : undefined}
-                  className={`genting-btn-tactile relative inline-flex min-h-[44px] items-center gap-2 rounded-md border-[1.5px] px-3.5 py-2 text-sm font-bold ${
+                  className={`genting-btn-tactile relative inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold ${
                     is_active
-                      ? "border-[#121311] bg-[#121311] text-[#FFFFFF]"
-                      : "border-[#D4D0C5] bg-[#FFFFFF] text-[#121311] hover:border-[#9E9A8E] hover:bg-[#EFEDE6]"
+                      ? "bg-[#F7F7F5] text-[#141413]"
+                      : "text-[#5C5C57] hover:bg-[#F7F7F5] hover:text-[#141413]"
                   }`}
                 >
                   <TabIcon
-                    size={18}
-                    className={is_active ? "text-[#FFD60A]" : "text-[#3D403A]"}
+                    size={16}
+                    className={is_active ? "text-[#141413]" : "text-[#5C5C57]"}
                   />
                   <span>{tab_item.label}</span>
                   {is_active ? (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-3 bottom-0 h-[3px] rounded-t-sm bg-[#D95300]"
+                      className="absolute inset-x-3 bottom-0 h-[2px] rounded-full bg-[#141413]"
                     />
                   ) : null}
                 </button>
               );
             })}
           </nav>
+
+          <button
+            type="button"
+            onClick={() => set_is_genting_mode(true)}
+            className="genting-btn-tactile inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg bg-[#C81E1E] px-3.5 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#A61717] sm:text-sm"
+          >
+            <AlertOctagonIcon size={16} />
+            <span className="sm:hidden">Darurat</span>
+            <span className="hidden sm:inline">Mode GENTING</span>
+          </button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-3 py-4 sm:px-4">
-        <div key={active_tab} className="genting-panel-enter space-y-4">
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        <div key={active_tab} className="genting-panel-enter space-y-6">
           {active_tab === "peta" && (
-            <div className="grid gap-4 lg:grid-cols-3">
-              <div className="lg:col-span-2">
-                <MapViewPanel />
-              </div>
-              <FamilyTrackerCard />
-            </div>
+            <MapViewPanel sidebar_slot={<FamilyTrackerCard />} />
           )}
 
           {active_tab === "posko" && <FamilyForumView />}
           {active_tab === "sebar" && <CommunityShareView />}
           {active_tab === "analitik" && (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-6 md:grid-cols-2">
               <AnalyticsViewPanel />
               <FactCheckPanel />
             </div>
@@ -163,7 +137,7 @@ export default function App() {
 
       <nav
         aria-label="Navigasi bawah seluler"
-        className="fixed inset-x-0 bottom-0 z-30 border-t-[1.5px] border-[#D4D0C5] bg-[#FFFFFF] shadow-[0_-2px_10px_rgba(18,19,17,0.08)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-[#E6E5E0] bg-[#FFFFFF] md:hidden"
       >
         <div className="mx-auto grid max-w-lg grid-cols-4">
           {SIAGA_TABS.map((tab_item) => {
@@ -175,21 +149,19 @@ export default function App() {
                 type="button"
                 onClick={() => set_active_tab(tab_item.tab_id)}
                 aria-current={is_active ? "page" : undefined}
-                className={`genting-btn-tactile relative flex min-h-[56px] flex-col items-center justify-center gap-1 border-r border-[#EFEDE6] px-1 py-1.5 text-[11px] font-bold last:border-r-0 ${
-                  is_active
-                    ? "bg-[#F6F5F0] text-[#121311]"
-                    : "bg-[#FFFFFF] text-[#3D403A] hover:bg-[#F6F5F0]"
+                className={`genting-btn-tactile relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-semibold ${
+                  is_active ? "text-[#141413]" : "text-[#5C5C57] hover:text-[#141413]"
                 }`}
               >
                 {is_active ? (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-2 top-0 h-[3px] rounded-b-sm bg-[#D95300]"
+                    className="absolute inset-x-4 top-0 h-[2px] rounded-full bg-[#141413]"
                   />
                 ) : null}
                 <TabIcon
                   size={20}
-                  className={is_active ? "text-[#C81E1E]" : "text-[#3D403A]"}
+                  className={is_active ? "text-[#C81E1E]" : "text-[#5C5C57]"}
                 />
                 <span className="truncate">{tab_item.mobile_label}</span>
               </button>

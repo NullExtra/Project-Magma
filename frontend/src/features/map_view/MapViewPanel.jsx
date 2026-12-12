@@ -5,6 +5,14 @@ import {
   OfflineCompassWidget,
   use_wifi_auto_sync
 } from "../offline_engine/index.js";
+import {
+  ElevationSlopeIcon,
+  GpsTargetIcon,
+  LayerStackIcon,
+  OfflineShieldIcon,
+  SearchPinIcon,
+  WindDirectionIcon
+} from "../../shared_ui/design_system/index.js";
 import { build_wms_layers_catalog } from "./wms_layers_config.js";
 import {
   fetch_location_and_evacuation_data,
@@ -17,20 +25,83 @@ import GoldenTimePanel from "./GoldenTimePanel.jsx";
 const DEFAULT_LOCATION = {
   lat: -7.542,
   lng: 110.446,
-  label: "Cangkringan, Sleman (Lereng Merapi)"
+  label: "Cangkringan, Sleman"
 };
 
-export default function MapViewPanel() {
+function derive_primary_hazard_summary(official_hazard) {
+  if (!official_hazard) {
+    return {
+      tone: "neutral",
+      headline: "Memeriksa status wilayah...",
+      action_line: "Menghubungkan data resmi kebencanaan untuk titik ini."
+    };
+  }
+  if (official_hazard.volcano_krb) {
+    const level_raw = String(official_hazard.volcano_krb.krb_level || "").toUpperCase();
+    const is_critical = level_raw.includes("III") || level_raw.includes("3");
+    return {
+      tone: is_critical ? "awas" : "siaga",
+      headline: `KRB-${official_hazard.volcano_krb.krb_level} ${official_hazard.volcano_krb.volcano_name}`,
+      action_line:
+        official_hazard.volcano_krb.remark ||
+        "Ikuti jalur evakuasi gunungapi menuju titik aman terdekat."
+    };
+  }
+  if (official_hazard.tsunami_krb) {
+    return {
+      tone: "awas",
+      headline: official_hazard.tsunami_krb.class_name,
+      action_line:
+        official_hazard.tsunami_krb.remark ||
+        "Segera menjauh dari pantai ke dataran yang lebih tinggi."
+    };
+  }
+  if (official_hazard.ground_movement_zkgt) {
+    const level_lower = String(official_hazard.ground_movement_zkgt.level || "").toLowerCase();
+    return {
+      tone: level_lower.includes("tinggi") ? "awas" : "siaga",
+      headline: `Gerakan Tanah ${official_hazard.ground_movement_zkgt.level}`,
+      action_line:
+        official_hazard.ground_movement_zkgt.description ||
+        "Waspadai retakan tanah saat hujan deras berkepanjangan."
+    };
+  }
+  if (official_hazard.earthquake_krb) {
+    return {
+      tone: "waspada",
+      headline: official_hazard.earthquake_krb.class_name,
+      action_line:
+        official_hazard.earthquake_krb.mmi_description ||
+        "Kenali ruang aman di bangunan dan jalur keluar tercepat."
+    };
+  }
+  return {
+    tone: "aman",
+    headline: "Zona Risiko Rendah",
+    action_line: "Tetap simpan panduan offline dan pantau informasi resmi sekitar Anda."
+  };
+}
+
+const TONE_LEFT_BORDER = {
+  awas: "border-l-[#C81E1E]",
+  siaga: "border-l-[#B45309]",
+  waspada: "border-l-[#B45309]",
+  aman: "border-l-[#15803D]",
+  neutral: "border-l-[#CFCDC6]"
+};
+
+export default function MapViewPanel({ sidebar_slot = null }) {
   const map_container_ref = useRef(null);
   const now_date = new Date();
 
-  const { is_online, latest_pack } = use_wifi_auto_sync();
+  const { is_online } = use_wifi_auto_sync();
 
   const [active_location, set_active_location] = useState(DEFAULT_LOCATION);
   const [forecast_year, set_forecast_year] = useState(now_date.getFullYear());
   const [forecast_month, set_forecast_month] = useState(now_date.getMonth() + 1);
   const [active_wms_ids, set_active_wms_ids] = useState(["krb_gunungapi"]);
   const [show_wind_sector, set_show_wind_sector] = useState(true);
+  const [is_layer_popover_open, set_is_layer_popover_open] = useState(false);
 
   const [search_input, set_search_input] = useState("");
   const [search_results, set_search_results] = useState([]);
@@ -55,7 +126,7 @@ export default function MapViewPanel() {
     [forecast_year, forecast_month]
   );
 
-  // Muat paket offline tersimpan jika aplikasi dibuka saat offline
+  // Muat paket offline tersimpan jika aplikasi dibuka tanpa sinyal
   useEffect(() => {
     let is_cancelled = false;
     async function hydrate_from_saved_pack() {
@@ -135,7 +206,7 @@ export default function MapViewPanel() {
     set_active_location({
       lat: picked_coords.lat,
       lng: picked_coords.lng,
-      label: `Titik Peta (${picked_coords.lat.toFixed(4)}, ${picked_coords.lng.toFixed(4)})`
+      label: `Titik Pilihan (${picked_coords.lat.toFixed(4)}, ${picked_coords.lng.toFixed(4)})`
     });
   }, []);
 
@@ -162,7 +233,6 @@ export default function MapViewPanel() {
     on_map_pick_coords: handle_map_pick_coords
   });
 
-  // Pencarian alamat hanya saat tombol diklik atau Enter (bukan fetch tiap ketikan)
   const handle_search_submit = async (event) => {
     event.preventDefault();
     set_is_searching(true);
@@ -183,16 +253,16 @@ export default function MapViewPanel() {
       label: item.label || item.display_name
     });
     set_search_results([]);
-    set_search_message(`Peta dipindahkan ke: ${item.label || item.display_name}`);
+    set_search_message("");
   };
 
   const handle_use_gps_location = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
-      set_gps_feedback("Browser ini tidak mendukung GPS Geolocation.");
+      set_gps_feedback("Perangkat ini belum mendukung layanan lokasi GPS.");
       return;
     }
 
-    set_gps_feedback("Mencari koordinat GPS perangkat...");
+    set_gps_feedback("Mencari lokasi Anda...");
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const lat = Number(position.coords.latitude.toFixed(5));
@@ -200,14 +270,12 @@ export default function MapViewPanel() {
         set_active_location({
           lat,
           lng,
-          label: `Lokasi GPS Saya (${lat.toFixed(4)}, ${lng.toFixed(4)})`
+          label: "Lokasi Saya"
         });
-        set_gps_feedback(`GPS terkunci (±${Math.round(position.coords.accuracy || 0)} m).`);
+        set_gps_feedback(`Lokasi GPS terkunci (±${Math.round(position.coords.accuracy || 0)} m).`);
       },
       () => {
-        set_gps_feedback(
-          "Izin GPS ditolak atau sinyal tidak tersedia. Anda dapat klik peta atau cari alamat."
-        );
+        set_gps_feedback("Izin GPS ditolak atau sinyal lemah. Ketuk peta atau cari alamat.");
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
@@ -225,15 +293,14 @@ export default function MapViewPanel() {
         location_risk_override: location_risk,
         evacuation_points_override: evacuation_points
       });
-      const size_kb = ((saved.size_bytes || 0) / 1024).toFixed(1);
       set_save_pack_feedback(
-        `Wilayah "${saved.label}" diamankan offline (${size_kb} KB < 2 MB, ${saved.evacuation_points.length} rute evakuasi tersimpan di IndexedDB).`
+        `Panduan "${saved.label}" disimpan untuk akses tanpa sinyal (${saved.evacuation_points.length} titik aman).`
       );
     } catch (error) {
       set_save_pack_feedback(
         error.message === "OFFLINE_CANNOT_DOWNLOAD_NEW_PACK"
-          ? "Sedang offline: tidak dapat mengunduh paket baru. Menggunakan paket yang sudah tersimpan."
-          : `Gagal menyimpan paket offline: ${error.message}`
+          ? "Sedang tanpa sinyal. Memakai panduan yang sudah tersimpan."
+          : "Gagal menyimpan panduan offline. Coba lagi saat sinyal stabil."
       );
     } finally {
       set_is_saving_pack(false);
@@ -243,284 +310,379 @@ export default function MapViewPanel() {
   const official_hazard = location_risk?.official_hazard || null;
   const weather_context = location_risk?.weather_context || null;
   const active_hazard_type = official_hazard?.tsunami_krb ? "tsunami" : "volcano";
+  const hazard_summary = derive_primary_hazard_summary(official_hazard);
+
+  const active_layer_names = wms_catalog
+    .filter((item) => active_wms_ids.includes(item.layer_id))
+    .map((item) => item.layer_name);
 
   return (
-    <div className="space-y-4">
-      {/* Bar Kontrol Lokasi, Pencarian Nominatim, GPS, & Amankan Wilayah Offline */}
-      <section className="rounded-lg border border-slate-300 bg-white p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
-              Peta Multi-Bahaya PVMBG &amp; Golden Time
+    <div className="grid items-start gap-6 lg:grid-cols-12">
+      {/* Kolom Utama Peta-Pertama */}
+      <div className="space-y-6 lg:col-span-8">
+        <section className="overflow-hidden rounded-xl border border-[#E6E5E0] bg-[#FFFFFF]">
+          {/* Bar Pencarian & Aksi Cepat */}
+          <div className="space-y-3 border-b border-[#E6E5E0] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2 text-sm">
+                <SearchPinIcon size={16} className="text-[#5C5C57]" />
+                <span className="truncate font-semibold text-[#141413]">
+                  {active_location.label}
+                </span>
+                <span className="genting-tabular inline-flex items-center gap-1 rounded-md border border-[#E6E5E0] bg-[#F7F7F5] px-2 py-0.5 font-mono text-xs font-medium text-[#5C5C57]">
+                  <ElevationSlopeIcon size={12} />
+                  {Math.round(origin_elevation_m)} mdpl
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handle_save_offline_pack}
+                disabled={is_saving_pack || !is_online}
+                className="genting-btn-tactile inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#15803D] px-3.5 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#116932] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <OfflineShieldIcon size={16} />
+                <span>{is_saving_pack ? "Menyimpan..." : "Amankan Offline"}</span>
+              </button>
+            </div>
+
+            <form onSubmit={handle_search_submit} className="flex flex-wrap gap-2">
+              <input
+                type="text"
+                value={search_input}
+                onChange={(event) => set_search_input(event.target.value)}
+                placeholder="Cari desa, kecamatan, atau kota..."
+                aria-label="Cari alamat atau wilayah"
+                className="min-w-[200px] flex-1 rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-3 py-2 text-sm text-[#141413] placeholder:text-[#5C5C57] focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={is_searching}
+                className="genting-btn-tactile rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#141413] hover:bg-[#F7F7F5] disabled:opacity-50"
+              >
+                {is_searching ? "Mencari..." : "Cari"}
+              </button>
+              <button
+                type="button"
+                onClick={handle_use_gps_location}
+                className="genting-btn-tactile inline-flex items-center gap-1.5 rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#141413] hover:bg-[#F7F7F5]"
+              >
+                <GpsTargetIcon size={14} />
+                <span>GPS</span>
+              </button>
+            </form>
+
+            {save_pack_feedback ? (
+              <p className="border-l-2 border-[#15803D] pl-2.5 text-xs font-medium text-[#141413]">
+                {save_pack_feedback}
+              </p>
+            ) : null}
+
+            {gps_feedback ? (
+              <p className="text-xs text-[#5C5C57]">{gps_feedback}</p>
+            ) : null}
+
+            {search_message ? (
+              <p className="text-xs text-[#5C5C57]">{search_message}</p>
+            ) : null}
+
+            {search_results.length > 0 && (
+              <ul className="divide-y divide-[#E6E5E0] rounded-lg border border-[#E6E5E0] bg-[#FFFFFF]">
+                {search_results.map((item, idx) => (
+                  <li key={`${item.lat}_${item.lng}_${idx}`}>
+                    <button
+                      type="button"
+                      onClick={() => handle_select_search_result(item)}
+                      className="w-full px-3 py-2.5 text-left text-xs text-[#141413] hover:bg-[#F7F7F5]"
+                    >
+                      <div className="font-semibold">{item.display_name}</div>
+                      <div className="genting-tabular font-mono text-[11px] text-[#5C5C57]">
+                        {item.lat.toFixed(4)}, {item.lng.toFixed(4)}
+                      </div>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {!is_online && (
+              <p className="border-l-2 border-[#B45309] pl-2.5 text-xs text-[#5C5C57]">
+                Mode offline aktif — rute evakuasi tersimpan dan kompas tetap dapat dipakai.
+              </p>
+            )}
+          </div>
+
+          {/* Stage Peta Terisolasi (isolation: isolate; z-index: 0) */}
+          <div className="genting-map-stage h-[420px] w-full bg-[#F1F0EC] sm:h-[500px]">
+            <div
+              ref={map_container_ref}
+              className="h-full w-full"
+              aria-label="Peta interaktif wilayah dan rute evakuasi"
+            />
+
+            {/* Tombol & Popover Layer Peta (Tertutup Default) */}
+            <div className="absolute right-3 top-3 z-[1000] flex flex-col items-end gap-2">
+              <button
+                type="button"
+                onClick={() => set_is_layer_popover_open((prev) => !prev)}
+                aria-expanded={is_layer_popover_open}
+                className="genting-btn-tactile inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#141413] shadow-sm hover:bg-[#F7F7F5]"
+              >
+                <LayerStackIcon size={15} />
+                <span>Layer Peta</span>
+                <span className="genting-tabular rounded bg-[#F7F7F5] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#141413]">
+                  {active_wms_ids.length}
+                </span>
+              </button>
+
+              {is_layer_popover_open && (
+                <div className="max-h-[380px] w-80 max-w-[calc(100vw-3rem)] overflow-y-auto">
+                  <WmsLayerControlPanel
+                    wms_catalog={wms_catalog}
+                    active_wms_ids={active_wms_ids}
+                    on_toggle_wms_layer={handle_toggle_wms_layer}
+                    forecast_year={forecast_year}
+                    forecast_month={forecast_month}
+                    on_change_forecast_period={handle_change_forecast_period}
+                    show_wind_sector={show_wind_sector}
+                    on_toggle_wind_sector={set_show_wind_sector}
+                    is_online={is_online}
+                    on_close={() => set_is_layer_popover_open(false)}
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Info Ringkas Titik yang Diketuk */}
+            {(feature_info_loading || feature_info_result) && (
+              <div className="absolute bottom-3 left-3 right-3 z-[1000] rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-3 text-xs text-[#141413] shadow-lg sm:right-auto sm:max-w-sm">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-semibold text-[#141413]">
+                    Info Titik Peta
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => set_feature_info_result(null)}
+                    className="rounded border border-[#E6E5E0] px-1.5 py-0.5 text-[11px] font-medium text-[#5C5C57] hover:bg-[#F7F7F5]"
+                  >
+                    Tutup
+                  </button>
+                </div>
+                {feature_info_loading ? (
+                  <p className="mt-1 text-[#5C5C57]">Memeriksa kondisi zona di titik ini...</p>
+                ) : (
+                  <div className="mt-1 space-y-1.5">
+                    <p className="text-[#5C5C57]">{feature_info_result.message_id}</p>
+                    {Array.isArray(feature_info_result.features) &&
+                      feature_info_result.features.slice(0, 1).map((feat, idx) => (
+                        <div
+                          key={`${feat.id}_${idx}`}
+                          className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-2 text-[11px]"
+                        >
+                          {Object.entries(feat.properties || {})
+                            .slice(0, 4)
+                            .map(([prop_key, prop_val]) => (
+                              <div key={prop_key} className="truncate">
+                                <span className="font-medium text-[#5C5C57]">
+                                  {prop_key}:
+                                </span>{" "}
+                                <span className="font-semibold text-[#141413]">
+                                  {String(prop_val ?? "-")}
+                                </span>
+                              </div>
+                            ))}
+                        </div>
+                      ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="border-t border-[#E6E5E0] px-4 py-2 text-xs text-[#5C5C57]">
+            Ketuk lokasi di peta untuk mengecek zona bahaya atau klik titik hijau/merah untuk melihat rute evakuasi.
+          </div>
+        </section>
+
+        {/* Waktu Tempuh Evakuasi */}
+        <GoldenTimePanel
+          origin_elevation_m={origin_elevation_m}
+          evacuation_points={evacuation_points}
+          selected_point_id={selected_point_id}
+          on_select_point={set_selected_point_id}
+          hazard_type={active_hazard_type}
+        />
+
+        {/* Kompas GPS Offline */}
+        <OfflineCompassWidget
+          override_points={evacuation_points}
+          override_origin={active_location}
+        />
+
+        {/* Accordion Teknis Tertutup Default */}
+        <details className="rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] px-4 py-3 text-xs text-[#5C5C57]">
+          <summary className="cursor-pointer select-none font-semibold text-[#141413]">
+            Info Sumber &amp; Teknis
+          </summary>
+          <div className="mt-3 space-y-1.5 border-t border-[#E6E5E0] pt-3">
+            <div>
+              Sumber status bahaya resmi:{" "}
+              <span className="font-medium text-[#141413]">
+                {official_hazard?.source_label || "PVMBG Badan Geologi ESDM (data asli tidak dimodifikasi)"}
+              </span>
+            </div>
+            <div>
+              Sumber cuaca &amp; elevasi:{" "}
+              <span className="font-medium text-[#141413]">
+                {weather_context?.source_label || "Open-Meteo (terpisah dari klasifikasi KRB/ZKGT)"}
+              </span>
+            </div>
+            <div className="genting-tabular font-mono">
+              Koordinat aktif: {active_location.lat.toFixed(5)}, {active_location.lng.toFixed(5)}
+            </div>
+            <div>
+              Status muat lokasi:{" "}
+              <span className="font-mono text-[#141413]">
+                {is_loading_location ? "loading" : data_origin}
+              </span>
+            </div>
+            <div>
+              Kode layer peta aktif:{" "}
+              <span className="font-mono text-[#141413]">
+                {active_layer_names.length > 0 ? active_layer_names.join(", ") : "-"}
+              </span>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      {/* Kolom Pendamping Sticky (Status Bahaya + Cuaca + 3 Titik Keluarga) */}
+      <aside className="space-y-5 lg:sticky lg:top-[84px] lg:col-span-4">
+        <section className="rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5C5C57]">
+              Status Bahaya
             </h2>
-            <p className="text-xs text-slate-600">
-              Lokasi aktif: <strong>{active_location.label}</strong> (
-              {active_location.lat.toFixed(4)}, {active_location.lng.toFixed(4)} |{" "}
-              {origin_elevation_m} mdpl)
+            <span className="text-[11px] font-medium text-[#5C5C57]">Resmi PVMBG</span>
+          </div>
+
+          <div
+            className={`mt-3 border-l-[3px] pl-3.5 ${
+              TONE_LEFT_BORDER[hazard_summary.tone] || TONE_LEFT_BORDER.neutral
+            }`}
+          >
+            <div className="text-lg font-bold leading-snug text-[#141413]">
+              {hazard_summary.headline}
+            </div>
+            <p className="mt-1 text-xs leading-relaxed text-[#5C5C57]">
+              {hazard_summary.action_line}
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={handle_save_offline_pack}
-            disabled={is_saving_pack || !is_online}
-            className="rounded-md bg-emerald-800 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-900 disabled:cursor-not-allowed disabled:bg-slate-400"
-          >
-            {is_saving_pack
-              ? "Menyimpan Paket (< 2 MB)..."
-              : "Amankan Wilayah Ini (Offline)"}
-          </button>
-        </div>
-
-        {save_pack_feedback && (
-          <div className="mt-2 rounded border border-emerald-700 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-950">
-            {save_pack_feedback}
-          </div>
-        )}
-
-        {/* Pencarian alamat awam (dipicu tombol / Enter) + tombol GPS */}
-        <form onSubmit={handle_search_submit} className="mt-3 flex flex-wrap gap-2">
-          <input
-            type="text"
-            value={search_input}
-            onChange={(event) => set_search_input(event.target.value)}
-            placeholder="Cari desa/kecamatan/kota (mis. Cangkringan, Padang, Lumajang)..."
-            aria-label="Cari alamat atau wilayah"
-            className="min-w-[200px] flex-1 rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none"
-          />
-          <button
-            type="submit"
-            disabled={is_searching}
-            className="rounded-md bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
-          >
-            {is_searching ? "Mencari..." : "Cari Alamat"}
-          </button>
-          <button
-            type="button"
-            onClick={handle_use_gps_location}
-            className="rounded-md border border-slate-400 bg-white px-3 py-2 text-xs font-semibold text-slate-900 hover:bg-slate-100"
-          >
-            Lokasi Saya (GPS)
-          </button>
-        </form>
-
-        {gps_feedback && (
-          <p className="mt-1.5 text-xs text-slate-700">{gps_feedback}</p>
-        )}
-
-        {search_message && (
-          <p className="mt-1.5 text-xs text-slate-700">{search_message}</p>
-        )}
-
-        {search_results.length > 0 && (
-          <ul className="mt-2 divide-y divide-slate-200 rounded-md border border-slate-300 bg-slate-50">
-            {search_results.map((item, idx) => (
-              <li key={`${item.lat}_${item.lng}_${idx}`}>
-                <button
-                  type="button"
-                  onClick={() => handle_select_search_result(item)}
-                  className="w-full px-3 py-2 text-left text-xs text-slate-900 hover:bg-slate-200"
-                >
-                  <div className="font-semibold">{item.display_name}</div>
-                  <div className="font-mono text-[10px] text-slate-600">
-                    {item.lat.toFixed(4)}, {item.lng.toFixed(4)}
-                  </div>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {/* Banner Mode Offline */}
-        {!is_online && (
-          <div className="mt-3 rounded-md border border-amber-700 bg-amber-50 p-2.5 text-xs text-amber-950">
-            <strong>Mode Offline Aktif:</strong> Tile peta WMS tidak disimpan/di-scrape
-            demi kepatuhan Fair Use PVMBG. Rute vektor GeoJSON, titik aman, dan Kompas GPS
-            Offline tetap berjalan dari IndexedDB
-            {latest_pack ? ` (${latest_pack.label})` : ""}.
-          </div>
-        )}
-
-        {/* Kanvas Peta Leaflet Vanilla */}
-        <div className="relative mt-3 overflow-hidden rounded-md border border-slate-300">
-          <div
-            ref={map_container_ref}
-            className="h-[380px] w-full bg-slate-200 sm:h-[430px]"
-            aria-label="Peta interaktif Leaflet multi-bahaya PVMBG"
-          />
-        </div>
-
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-          <span>
-            Sumber data lokasi:{" "}
-            <strong>
-              {is_loading_location ? "Memuat..." : data_origin}
-            </strong>
-          </span>
-          <span>
-            Klik titik pada peta untuk memeriksa risiko lokasi &amp; GetFeatureInfo (debounce 600ms).
-          </span>
-        </div>
-      </section>
-
-      {/* Pemisahan Tegas: Data Resmi PVMBG vs Konteks Cuaca Open-Meteo */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <section className="rounded-lg border border-slate-300 bg-white p-4 text-xs">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-slate-900">
-              Status Bahaya Resmi PVMBG
-            </h3>
-            <span className="rounded bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-white">
-              TIDAK DIMODIFIKASI
-            </span>
-          </div>
-          <p className="mt-0.5 text-[11px] text-slate-600">
-            {official_hazard?.source_label || "Data Resmi PVMBG (Tidak Dimodifikasi)"}
-          </p>
-
-          {official_hazard ? (
-            <div className="mt-3 space-y-2">
-              {official_hazard.volcano_krb && (
-                <div className="rounded border border-red-300 bg-red-50 p-2">
-                  <div className="font-bold text-red-950">
-                    KRB Gunungapi: {official_hazard.volcano_krb.volcano_name} (KRB-
-                    {official_hazard.volcano_krb.krb_level})
-                  </div>
-                  <p className="mt-0.5 text-red-900">
-                    {official_hazard.volcano_krb.remark}
-                  </p>
-                </div>
-              )}
-
-              {official_hazard.volcano_advisory &&
-                (official_hazard.volcano_advisory.is_provisional ||
-                  official_hazard.volcano_advisory.remark) && (
-                  <div className="rounded border border-amber-500 bg-amber-50 p-2">
-                    <div className="font-bold text-amber-950">
-                      {official_hazard.volcano_advisory.disclaimer_label ||
-                        "Pemodelan / Prakiraan Awal (Bukan Zona KRB Resmi)"}
+          {official_hazard && (
+            <details className="mt-3 border-t border-[#E6E5E0] pt-2.5 text-xs">
+              <summary className="cursor-pointer select-none font-medium text-[#5C5C57] hover:text-[#141413]">
+                Lihat rincian zona lainnya
+              </summary>
+              <div className="mt-2.5 space-y-2 text-[#141413]">
+                {official_hazard.volcano_krb && (
+                  <div className="rounded-lg border border-[#E6E5E0] p-2.5">
+                    <div className="font-semibold">
+                      Gunungapi: {official_hazard.volcano_krb.volcano_name} (KRB-
+                      {official_hazard.volcano_krb.krb_level})
                     </div>
-                    <p className="mt-0.5 text-amber-900">
+                    <p className="mt-0.5 text-[#5C5C57]">
+                      {official_hazard.volcano_krb.remark}
+                    </p>
+                  </div>
+                )}
+                {official_hazard.ground_movement_zkgt && (
+                  <div className="rounded-lg border border-[#E6E5E0] p-2.5">
+                    <div className="font-semibold">
+                      Gerakan Tanah: {official_hazard.ground_movement_zkgt.level}
+                    </div>
+                    <p className="mt-0.5 text-[#5C5C57]">
+                      {official_hazard.ground_movement_zkgt.description}
+                    </p>
+                  </div>
+                )}
+                {official_hazard.earthquake_krb && (
+                  <div className="rounded-lg border border-[#E6E5E0] p-2.5">
+                    <div className="font-semibold">
+                      {official_hazard.earthquake_krb.class_name}
+                    </div>
+                    <p className="mt-0.5 text-[#5C5C57]">
+                      {official_hazard.earthquake_krb.mmi_description}
+                    </p>
+                  </div>
+                )}
+                {official_hazard.tsunami_krb && (
+                  <div className="rounded-lg border border-[#E6E5E0] p-2.5">
+                    <div className="font-semibold">
+                      {official_hazard.tsunami_krb.class_name}
+                    </div>
+                    <p className="mt-0.5 text-[#5C5C57]">
+                      {official_hazard.tsunami_krb.remark}
+                    </p>
+                  </div>
+                )}
+                {official_hazard.volcano_advisory?.remark && (
+                  <div className="rounded-lg border border-[#E6E5E0] p-2.5">
+                    <div className="font-semibold">Informasi Tambahan</div>
+                    <p className="mt-0.5 text-[#5C5C57]">
                       {official_hazard.volcano_advisory.remark}
                     </p>
                   </div>
                 )}
-
-              {official_hazard.ground_movement_zkgt && (
-                <div className="rounded border border-slate-200 bg-slate-50 p-2">
-                  <div className="font-bold text-slate-900">
-                    ZKGT Gerakan Tanah: {official_hazard.ground_movement_zkgt.level} (Zona{" "}
-                    {official_hazard.ground_movement_zkgt.zone_name})
-                  </div>
-                  <p className="mt-0.5 text-slate-700">
-                    {official_hazard.ground_movement_zkgt.description}
-                  </p>
-                </div>
-              )}
-
-              {official_hazard.earthquake_krb && (
-                <div className="rounded border border-slate-200 bg-slate-50 p-2">
-                  <div className="font-bold text-slate-900">
-                    {official_hazard.earthquake_krb.class_name}
-                  </div>
-                  <p className="mt-0.5 text-slate-700">
-                    {official_hazard.earthquake_krb.mmi_description}
-                  </p>
-                </div>
-              )}
-
-              {official_hazard.tsunami_krb && (
-                <div className="rounded border border-blue-300 bg-blue-50 p-2">
-                  <div className="font-bold text-blue-950">
-                    {official_hazard.tsunami_krb.class_name}
-                  </div>
-                  <p className="mt-0.5 text-blue-900">
-                    {official_hazard.tsunami_krb.remark}
-                  </p>
-                </div>
-              )}
-            </div>
-          ) : (
-            <p className="mt-2 text-slate-600">Memuat status bahaya resmi...</p>
+              </div>
+            </details>
           )}
-        </section>
 
-        <section className="rounded-lg border border-orange-300 bg-white p-4 text-xs">
+          <div className="my-4 border-t border-[#E6E5E0]" />
+
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-orange-950">
-              Konteks Cuaca &amp; Arah Angin Abu
+            <h3 className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#5C5C57]">
+              <WindDirectionIcon size={14} />
+              <span>Cuaca &amp; Angin</span>
             </h3>
-            <span className="rounded bg-orange-700 px-2 py-0.5 text-[10px] font-bold text-white">
-              OPEN-METEO (TERPISAH)
-            </span>
+            <span className="text-[11px] text-[#5C5C57]">Terpisah</span>
           </div>
-          <p className="mt-0.5 text-[11px] text-orange-900">
-            {weather_context?.source_label ||
-              "Konteks Cuaca Open-Meteo (Terpisah dari Zona KRB/ZKGT)"}
-          </p>
 
           {weather_context ? (
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <div className="rounded border border-orange-200 bg-orange-50 p-2">
-                <div className="text-[11px] text-orange-900">Hujan Saat Ini</div>
-                <div className="text-base font-extrabold text-orange-950">
+            <div className="mt-3 grid grid-cols-3 divide-x divide-[#E6E5E0] rounded-lg border border-[#E6E5E0] bg-[#FFFFFF]">
+              <div className="p-2.5">
+                <div className="text-[11px] text-[#5C5C57]">Hujan</div>
+                <div className="genting-tabular mt-0.5 font-mono text-sm font-semibold text-[#141413]">
                   {weather_context.rain_current_mm} mm
                 </div>
-              </div>
-              <div className="rounded border border-orange-200 bg-orange-50 p-2">
-                <div className="text-[11px] text-orange-900">Akumulasi 24j / 72j</div>
-                <div className="text-base font-extrabold text-orange-950">
-                  {weather_context.rain_24h_mm} / {weather_context.rain_72h_mm} mm
+                <div className="genting-tabular font-mono text-[10px] text-[#5C5C57]">
+                  24j: {weather_context.rain_24h_mm} mm
                 </div>
               </div>
-              <div className="rounded border border-orange-200 bg-orange-50 p-2">
-                <div className="text-[11px] text-orange-900">Kecepatan Angin</div>
-                <div className="text-base font-extrabold text-orange-950">
-                  {weather_context.wind_speed_kmh} km/jam
+              <div className="p-2.5">
+                <div className="text-[11px] text-[#5C5C57]">Angin</div>
+                <div className="genting-tabular mt-0.5 font-mono text-sm font-semibold text-[#141413]">
+                  {weather_context.wind_speed_kmh} km/j
                 </div>
+                <div className="text-[10px] text-[#5C5C57]">Kecepatan</div>
               </div>
-              <div className="rounded border border-orange-200 bg-orange-50 p-2">
-                <div className="text-[11px] text-orange-900">Arah Sebaran Abu</div>
-                <div className="text-xs font-extrabold text-orange-950">
-                  {weather_context.wind_direction_label} ({weather_context.wind_direction_deg}°)
+              <div className="p-2.5">
+                <div className="text-[11px] text-[#5C5C57]">Arah Abu</div>
+                <div className="mt-0.5 text-sm font-semibold text-[#141413]">
+                  {weather_context.wind_direction_label}
+                </div>
+                <div className="genting-tabular font-mono text-[10px] text-[#5C5C57]">
+                  {weather_context.wind_direction_deg}°
                 </div>
               </div>
             </div>
           ) : (
-            <p className="mt-2 text-slate-600">Memuat konteks cuaca...</p>
+            <p className="mt-2 text-xs text-[#5C5C57]">Memuat data cuaca...</p>
           )}
         </section>
-      </div>
 
-      {/* Kontrol 7 Layer WMS + Legenda + GetFeatureInfo */}
-      <WmsLayerControlPanel
-        wms_catalog={wms_catalog}
-        active_wms_ids={active_wms_ids}
-        on_toggle_wms_layer={handle_toggle_wms_layer}
-        forecast_year={forecast_year}
-        forecast_month={forecast_month}
-        on_change_forecast_period={handle_change_forecast_period}
-        show_wind_sector={show_wind_sector}
-        on_toggle_wind_sector={set_show_wind_sector}
-        is_online={is_online}
-        feature_info_loading={feature_info_loading}
-        feature_info_result={feature_info_result}
-      />
-
-      {/* Golden Time Evakuasi & Verifikasi Elevasi */}
-      <GoldenTimePanel
-        origin_elevation_m={origin_elevation_m}
-        evacuation_points={evacuation_points}
-        selected_point_id={selected_point_id}
-        on_select_point={set_selected_point_id}
-        hazard_type={active_hazard_type}
-      />
-
-      {/* Kompas GPS Offline dari IndexedDB */}
-      <OfflineCompassWidget
-        override_points={evacuation_points}
-        override_origin={active_location}
-      />
+        {sidebar_slot}
+      </aside>
     </div>
   );
 }

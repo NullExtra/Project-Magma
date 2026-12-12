@@ -2,6 +2,7 @@ import {
   evaluate_elevation_safety,
   resolve_point_golden_time
 } from "./golden_time_utils.js";
+import { ClockGoldenIcon, ElevationSlopeIcon } from "../../shared_ui/design_system/index.js";
 
 export default function GoldenTimePanel({
   origin_elevation_m,
@@ -12,14 +13,14 @@ export default function GoldenTimePanel({
 }) {
   if (!Array.isArray(evacuation_points) || evacuation_points.length === 0) {
     return (
-      <div className="rounded-lg border border-slate-300 bg-white p-4">
-        <h3 className="text-sm font-bold text-slate-900">
-          Golden Time Evakuasi &amp; Akses Faskes (06/MED ACCESS)
+      <section className="rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-5">
+        <h3 className="text-base font-bold text-[#141413]">
+          Waktu Tempuh Evakuasi
         </h3>
-        <p className="mt-1 text-xs text-slate-600">
-          Belum ada titik evakuasi termuat untuk koordinat ini.
+        <p className="mt-1 text-xs text-[#5C5C57]">
+          Belum ada titik aman atau fasilitas kesehatan termuat untuk lokasi ini.
         </p>
-      </div>
+      </section>
     );
   }
 
@@ -44,27 +45,46 @@ export default function GoldenTimePanel({
   const max_sample = Math.max(...profile_samples);
   const sample_span = Math.max(1, max_sample - min_sample);
 
+  const walking_profiles = [
+    {
+      profile_id: "fast",
+      label: "Jalan Cepat",
+      minutes: golden_time.fast_adult,
+      hint: "Kondisi fisik bugar",
+      accent_border: "border-l-[#15803D]"
+    },
+    {
+      profile_id: "elderly",
+      label: "Lansia & Anak",
+      minutes: golden_time.with_elderly_child,
+      hint: "Ritme keluarga aman",
+      accent_border: "border-l-[#B45309]"
+    },
+    {
+      profile_id: "night",
+      label: "Malam Hari",
+      minutes: golden_time.night_mode,
+      hint: "Penerangan terbatas",
+      accent_border: "border-l-[#5C5C57]"
+    }
+  ];
+
   return (
-    <section className="rounded-lg border border-slate-300 bg-white p-4">
+    <section className="rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">
-            Golden Time Evakuasi &amp; Faskes Terdekat (06/MED ACCESS)
+          <h3 className="inline-flex items-center gap-2 text-base font-bold text-[#141413]">
+            <ClockGoldenIcon size={18} />
+            <span>Waktu Tempuh Evakuasi</span>
           </h3>
-          <p className="text-xs text-slate-600">
-            Estimasi 3 profil jalan kaki + verifikasi ketinggian lokasi rumah vs titik aman (mdpl).
+          <p className="mt-0.5 text-xs text-[#5C5C57]">
+            Pilih titik aman atau fasilitas kesehatan terdekat.
           </p>
         </div>
-        <span className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-slate-800">
-          Rute:{" "}
-          {selected_point.routing_source === "compass_fallback"
-            ? "Fallback Garis Kompas"
-            : "OSRM Vektor"}
-        </span>
       </div>
 
-      {/* Daftar titik aman & faskes yang bisa dipilih */}
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
+      {/* Pilihan Titik Aman & Faskes */}
+      <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
         {evacuation_points.map((point) => {
           const is_active = point.point_id === selected_point.point_id;
           const is_health = point.category === "health_facility";
@@ -73,32 +93,30 @@ export default function GoldenTimePanel({
               key={point.point_id}
               type="button"
               onClick={() => on_select_point(point.point_id)}
-              className={`rounded-md border p-2.5 text-left text-xs transition-colors ${
+              className={`genting-btn-tactile rounded-lg border border-l-[3px] p-3 text-left text-xs ${
+                is_health ? "border-l-[#C81E1E]" : "border-l-[#15803D]"
+              } ${
                 is_active
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100"
+                  ? "border-[#141413] bg-[#F7F7F5]"
+                  : "border-[#E6E5E0] bg-[#FFFFFF] hover:bg-[#F7F7F5]"
               }`}
             >
               <div className="flex items-center justify-between gap-1">
                 <span
-                  className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                    is_health
-                      ? "bg-red-700 text-white"
-                      : "bg-emerald-700 text-white"
+                  className={`text-[10px] font-semibold uppercase tracking-wider ${
+                    is_health ? "text-[#C81E1E]" : "text-[#15803D]"
                   }`}
                 >
                   {is_health ? "Faskes" : "Titik Aman"}
                 </span>
-                <span className="font-semibold">
+                <span className="genting-tabular font-mono text-[11px] font-medium text-[#5C5C57]">
                   {(point.distance_m / 1000).toFixed(2)} km
                 </span>
               </div>
-              <div className="mt-1.5 font-bold leading-snug">{point.name}</div>
-              <div
-                className={`mt-1 text-[11px] ${
-                  is_active ? "text-slate-200" : "text-slate-600"
-                }`}
-              >
+              <div className="mt-1.5 font-semibold leading-snug text-[#141413]">
+                {point.name}
+              </div>
+              <div className="genting-tabular mt-1 font-mono text-[11px] text-[#5C5C57]">
                 {point.elevation_m} mdpl (
                 {point.elevation_delta_m > 0
                   ? `+${point.elevation_delta_m} m`
@@ -110,108 +128,86 @@ export default function GoldenTimePanel({
         })}
       </div>
 
-      {/* 3 Profil Golden Time */}
-      <div className="mt-4 grid gap-2 sm:grid-cols-3">
-        <div className="rounded-md border border-emerald-700 bg-emerald-50 p-3">
-          <div className="text-xs font-semibold text-emerald-950">Dewasa Cepat</div>
-          <div className="mt-1 text-2xl font-extrabold text-emerald-900">
-            {golden_time.fast_adult} <span className="text-xs font-semibold">menit</span>
+      {/* 3 Profil Waktu Tempuh */}
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        {walking_profiles.map((profile) => (
+          <div
+            key={profile.profile_id}
+            className={`rounded-lg border border-[#E6E5E0] border-l-[3px] bg-[#FFFFFF] p-3.5 ${profile.accent_border}`}
+          >
+            <div className="text-xs font-semibold text-[#141413]">
+              {profile.label}
+            </div>
+            <div className="genting-tabular mt-1 font-mono text-2xl font-semibold text-[#141413]">
+              {profile.minutes}{" "}
+              <span className="font-sans text-xs font-medium text-[#5C5C57]">
+                menit
+              </span>
+            </div>
+            <div className="mt-0.5 text-[11px] text-[#5C5C57]">{profile.hint}</div>
           </div>
-          <div className="mt-0.5 text-[11px] text-emerald-900">
-            Kecepatan jalan cepat + koreksi tanjakan
-          </div>
-        </div>
-
-        <div className="rounded-md border border-amber-700 bg-amber-50 p-3">
-          <div className="text-xs font-semibold text-amber-950">
-            Bersama Lansia / Anak
-          </div>
-          <div className="mt-1 text-2xl font-extrabold text-amber-900">
-            {golden_time.with_elderly_child}{" "}
-            <span className="text-xs font-semibold">menit</span>
-          </div>
-          <div className="mt-0.5 text-[11px] text-amber-900">
-            Langkah aman keluarga &amp; kelompok rentan
-          </div>
-        </div>
-
-        <div className="rounded-md border border-slate-700 bg-slate-100 p-3">
-          <div className="text-xs font-semibold text-slate-900">Malam Hari / Gelap</div>
-          <div className="mt-1 text-2xl font-extrabold text-slate-900">
-            {golden_time.night_mode} <span className="text-xs font-semibold">menit</span>
-          </div>
-          <div className="mt-0.5 text-[11px] text-slate-700">
-            Visibilitas terbatas / listrik padam
-          </div>
-        </div>
+        ))}
       </div>
 
-      {/* Perbandingan Elevasi Rumah vs Titik Aman */}
-      <div className="mt-4 rounded-md border border-slate-300 bg-slate-50 p-3 text-xs">
+      {/* Perbandingan Ketinggian */}
+      <div className="mt-4 rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-3.5 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="font-bold text-slate-900">
-            Perbandingan Elevasi (Open-Meteo Elevation)
-          </div>
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[#141413]">
+            <ElevationSlopeIcon size={15} />
+            <span>Ketinggian Rute</span>
+          </span>
           <span
-            className={`rounded px-2 py-0.5 text-xs font-bold ${
-              elevation_eval.is_higher_ground
-                ? "bg-emerald-700 text-white"
-                : "bg-amber-700 text-white"
+            className={`font-semibold ${
+              elevation_eval.is_higher_ground ? "text-[#15803D]" : "text-[#B45309]"
             }`}
           >
             {elevation_eval.badge_text}
           </span>
         </div>
 
-        <div className="mt-2 grid grid-cols-2 gap-3">
-          <div className="rounded border border-slate-200 bg-white p-2">
-            <div className="text-[11px] text-slate-600">Lokasi Rumah / Aktif</div>
-            <div className="text-base font-extrabold text-slate-900">
+        <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+          <div className="rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] p-2.5">
+            <div className="text-[11px] text-[#5C5C57]">Lokasi Anda</div>
+            <div className="genting-tabular mt-0.5 font-mono text-base font-semibold text-[#141413]">
               {elevation_eval.origin_elevation_m} mdpl
             </div>
           </div>
-          <div className="rounded border border-slate-200 bg-white p-2">
-            <div className="text-[11px] text-slate-600">
-              Tujuan: {selected_point.name}
+          <div className="rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] p-2.5">
+            <div className="truncate text-[11px] text-[#5C5C57]">
+              {selected_point.name}
             </div>
-            <div className="text-base font-extrabold text-slate-900">
+            <div className="genting-tabular mt-0.5 font-mono text-base font-semibold text-[#141413]">
               {elevation_eval.target_elevation_m} mdpl
             </div>
           </div>
         </div>
 
-        <p className="mt-2 text-[11px] text-slate-700">
+        <p className="mt-2 text-[11px] text-[#5C5C57]">
           {elevation_eval.recommendation_id}
         </p>
 
-        {/* Profil Sampel Elevasi Sepanjang Rute */}
-        <div className="mt-3">
-          <div className="mb-1 text-[11px] font-semibold text-slate-700">
-            Profil Sampel Ketinggian Sepanjang Rute (mdpl):
-          </div>
-          <div className="flex h-16 items-end gap-1.5 rounded border border-slate-200 bg-white p-2">
-            {profile_samples.map((sample_val, idx) => {
-              const height_pct = Math.round(
-                25 + ((sample_val - min_sample) / sample_span) * 75
-              );
-              return (
+        <div className="mt-2.5 flex h-14 items-end gap-1.5 rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] p-2">
+          {profile_samples.map((sample_val, idx) => {
+            const height_pct = Math.round(
+              25 + ((sample_val - min_sample) / sample_span) * 75
+            );
+            return (
+              <div
+                key={`${selected_point.point_id}_elev_${idx}`}
+                className="flex flex-1 flex-col items-center justify-end"
+              >
+                <span className="genting-tabular mb-0.5 font-mono text-[10px] font-medium text-[#5C5C57]">
+                  {Math.round(sample_val)}
+                </span>
                 <div
-                  key={`${selected_point.point_id}_elev_${idx}`}
-                  className="flex flex-1 flex-col items-center justify-end"
-                >
-                  <span className="mb-0.5 text-[10px] font-semibold text-slate-700">
-                    {Math.round(sample_val)}
-                  </span>
-                  <div
-                    className={`w-full rounded-t ${
-                      elevation_eval.is_higher_ground ? "bg-emerald-700" : "bg-slate-600"
-                    }`}
-                    style={{ height: `${height_pct}%`, minHeight: "8px" }}
-                  />
-                </div>
-              );
-            })}
-          </div>
+                  className={`w-full rounded-t ${
+                    elevation_eval.is_higher_ground ? "bg-[#15803D]" : "bg-[#5C5C57]"
+                  }`}
+                  style={{ height: `${height_pct}%`, minHeight: "6px" }}
+                />
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

@@ -3,6 +3,7 @@ import { api_get } from "../../shared_api_client.js";
 import { describe_official_hazard } from "../../shared_ui/pack_summary.js";
 import { is_valid_coordinate } from "../../shared_ui/geo_math.js";
 import CopyButton from "../../shared_ui/CopyButton.jsx";
+import { FamilyBeaconIcon } from "../../shared_ui/design_system/index.js";
 import FamilyLinkWelcome from "./FamilyLinkWelcome.jsx";
 import { draw_qr_on_canvas } from "./qr_encoder.js";
 import {
@@ -14,8 +15,12 @@ import {
   save_family_location
 } from "./family_link.js";
 
-const INPUT_CLASS = "w-full rounded border border-slate-400 px-2 py-1.5 text-sm";
-const SMALL_BUTTON = "rounded border border-slate-900 px-2.5 py-1.5 text-xs font-bold disabled:opacity-40";
+const QUICK_CITY_DIRECTORY = [
+  { label: "Cangkringan, Sleman", lat: -7.542, lng: 110.446 },
+  { label: "Pronojiwo, Lumajang", lat: -8.209, lng: 112.948 },
+  { label: "Kota Padang", lat: -0.949, lng: 100.354 },
+  { label: "Lembang, Bandung Barat", lat: -6.812, lng: 107.617 }
+];
 
 function FamilyLinkShare({ location_record }) {
   const canvas_ref = useRef(null);
@@ -26,33 +31,88 @@ function FamilyLinkShare({ location_record }) {
   }, [family_link]);
 
   return (
-    <div className="mt-2 space-y-2 rounded border border-dashed border-slate-400 p-2">
-      <p className="break-all font-mono text-xs">{family_link}</p>
-      <CopyButton text={family_link} label="Salin Tautan" class_name={SMALL_BUTTON} />
-      <canvas ref={canvas_ref} className="h-auto w-40" aria-label="QR tautan siaga keluarga" />
+    <div className="mt-3 space-y-2 rounded-lg border border-dashed border-[#CFCDC6] bg-[#F7F7F5] p-3">
+      <p className="break-all font-mono text-[11px] text-[#5C5C57]">{family_link}</p>
+      <CopyButton
+        text={family_link}
+        label="Salin Tautan"
+        class_name="genting-btn-tactile rounded-md border border-[#E6E5E0] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold text-[#141413] hover:bg-[#F7F7F5]"
+      />
+      <canvas
+        ref={canvas_ref}
+        className="h-auto w-36 rounded border border-[#E6E5E0] bg-[#FFFFFF] p-1"
+        aria-label="QR tautan siaga keluarga"
+      />
     </div>
   );
 }
 
-function FamilySlotEditor({ slot, stored_record, on_saved }) {
+function FamilySlotItem({ slot, stored_record, on_saved }) {
+  const [is_editing, set_is_editing] = useState(false);
+  const [is_sharing, set_is_sharing] = useState(false);
+
   const [draft, set_draft] = useState({
     label: stored_record?.label || slot.default_label,
     lat: stored_record?.lat?.toString() || "",
     lng: stored_record?.lng?.toString() || ""
   });
+  const [address_query, set_address_query] = useState("");
+  const [address_results, set_address_results] = useState([]);
+  const [is_searching_addr, set_is_searching_addr] = useState(false);
   const [slot_message, set_slot_message] = useState(null);
   const [is_busy, set_is_busy] = useState(false);
-  const [is_sharing, set_is_sharing] = useState(false);
 
   const update_draft = (field_name) => (event) =>
     set_draft((prev) => ({ ...prev, [field_name]: event.target.value }));
+
+  async function handle_search_address() {
+    const trimmed = address_query.trim();
+    if (trimmed.length < 3) {
+      set_slot_message("Masukkan minimal 3 huruf nama desa atau kota.");
+      return;
+    }
+    set_is_searching_addr(true);
+    set_slot_message(null);
+    try {
+      const response = await api_get(
+        `/api/geo/search?q=${encodeURIComponent(trimmed)}`,
+        { allow_mock_fallback: false }
+      );
+      const list = Array.isArray(response)
+        ? response
+        : Array.isArray(response?.results)
+          ? response.results
+          : [];
+      if (list.length > 0) {
+        set_address_results(
+          list.slice(0, 4).map((item) => ({
+            label: item.label || item.display_name || trimmed,
+            lat: Number(item.lat),
+            lng: Number(item.lng ?? item.lon)
+          }))
+        );
+      } else {
+        const local_hits = QUICK_CITY_DIRECTORY.filter((item) =>
+          item.label.toLowerCase().includes(trimmed.toLowerCase())
+        );
+        set_address_results(local_hits.length > 0 ? local_hits : QUICK_CITY_DIRECTORY.slice(0, 3));
+      }
+    } catch {
+      const local_hits = QUICK_CITY_DIRECTORY.filter((item) =>
+        item.label.toLowerCase().includes(trimmed.toLowerCase())
+      );
+      set_address_results(local_hits.length > 0 ? local_hits : QUICK_CITY_DIRECTORY.slice(0, 3));
+    } finally {
+      set_is_searching_addr(false);
+    }
+  }
 
   function fill_from_gps() {
     if (!("geolocation" in navigator)) {
       set_slot_message("GPS tidak tersedia di perangkat ini.");
       return;
     }
-    set_slot_message("Mencari posisi GPS…");
+    set_slot_message("Mencari lokasi GPS...");
     navigator.geolocation.getCurrentPosition(
       (position) => {
         set_draft((prev) => ({
@@ -60,10 +120,10 @@ function FamilySlotEditor({ slot, stored_record, on_saved }) {
           lat: position.coords.latitude.toFixed(5),
           lng: position.coords.longitude.toFixed(5)
         }));
-        set_slot_message(null);
+        set_slot_message("Lokasi GPS siap disimpan.");
       },
-      () => set_slot_message("Izin GPS ditolak atau sinyal GPS lemah."),
-      { enableHighAccuracy: true, timeout: 20000 }
+      () => set_slot_message("Izin GPS ditolak atau sinyal lemah."),
+      { enableHighAccuracy: true, timeout: 15000 }
     );
   }
 
@@ -71,7 +131,7 @@ function FamilySlotEditor({ slot, stored_record, on_saved }) {
     const lat = Number(draft.lat);
     const lng = Number(draft.lng);
     if (!draft.lat || !draft.lng || !is_valid_coordinate(lat, lng)) {
-      set_slot_message("Koordinat tidak valid. Contoh: -7.54200 dan 110.44600");
+      set_slot_message("Pilih alamat, gunakan GPS, atau isi koordinat yang valid.");
       return;
     }
     set_is_busy(true);
@@ -88,60 +148,213 @@ function FamilySlotEditor({ slot, stored_record, on_saved }) {
       });
       const hazard_lines = describe_official_hazard(risk.official_hazard);
       record.last_risk_summary = {
-        text: hazard_lines.join(" · ") || "Tidak tercatat di zona bahaya resmi PVMBG",
+        text: hazard_lines.join(" · ") || "Zona risiko rendah",
         checked_at_iso: new Date().toISOString()
       };
       set_slot_message(null);
     } catch {
-      set_slot_message("Lokasi disimpan, tapi status bahaya belum bisa dicek (tidak ada sinyal/server).");
+      set_slot_message("Lokasi disimpan (cek status butuh koneksi).");
     }
     try {
       await save_family_location(record);
+      set_is_editing(false);
       on_saved();
     } catch {
-      set_slot_message("Penyimpanan lokal tidak tersedia di browser ini.");
+      set_slot_message("Penyimpanan browser tidak tersedia.");
     }
     set_is_busy(false);
   }
 
+  const display_title = stored_record?.label || slot.default_label;
+  const status_text = stored_record
+    ? stored_record.last_risk_summary?.text || "Lokasi tersimpan"
+    : "Belum diatur";
+
   return (
-    <li className="rounded border border-slate-300 p-3">
-      <input value={draft.label} onChange={update_draft("label")} maxLength={60} className={`${INPUT_CLASS} font-bold`} aria-label="Nama titik" />
-      <div className="mt-2 grid grid-cols-2 gap-2">
-        <input value={draft.lat} onChange={update_draft("lat")} inputMode="decimal" placeholder="Lintang (lat)" className={INPUT_CLASS} aria-label="Lintang" />
-        <input value={draft.lng} onChange={update_draft("lng")} inputMode="decimal" placeholder="Bujur (lng)" className={INPUT_CLASS} aria-label="Bujur" />
+    <li className="rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] p-3.5">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className={`h-2 w-2 shrink-0 rounded-full ${
+                stored_record ? "bg-[#15803D]" : "bg-[#CFCDC6]"
+              }`}
+            />
+            <span className="truncate text-sm font-semibold text-[#141413]">
+              {display_title}
+            </span>
+          </div>
+          <p className="mt-1 pl-4 text-xs text-[#5C5C57]">{status_text}</p>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5">
+          {stored_record ? (
+            <button
+              type="button"
+              onClick={() => set_is_sharing((prev) => !prev)}
+              className="genting-btn-tactile rounded-md border border-[#E6E5E0] bg-[#FFFFFF] px-2.5 py-1 text-xs font-semibold text-[#141413] hover:bg-[#F7F7F5]"
+            >
+              {is_sharing ? "Tutup QR" : "QR"}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => {
+              set_is_editing((prev) => !prev);
+              set_slot_message(null);
+            }}
+            className={`genting-btn-tactile rounded-md border px-2.5 py-1 text-xs font-semibold ${
+              stored_record
+                ? "border-[#E6E5E0] bg-[#FFFFFF] text-[#141413] hover:bg-[#F7F7F5]"
+                : "border-[#141413] bg-[#F7F7F5] text-[#141413] hover:bg-[#ECEBE6]"
+            }`}
+          >
+            {is_editing ? "Tutup" : stored_record ? "Ubah" : "+ Atur Lokasi"}
+          </button>
+        </div>
       </div>
 
-      {stored_record?.last_risk_summary && (
-        <p className="mt-2 rounded bg-slate-100 p-2 text-xs">
-          <span className="font-bold">Status resmi PVMBG: </span>
-          {stored_record.last_risk_summary.text}
-          <span className="block text-slate-500">
-            Dicek {new Date(stored_record.last_risk_summary.checked_at_iso).toLocaleString("id-ID")}
-          </span>
-        </p>
+      {is_editing && (
+        <div className="mt-3 space-y-2.5 border-t border-[#E6E5E0] pt-3 text-xs">
+          <div>
+            <label className="mb-1 block font-medium text-[#5C5C57]">
+              Nama Lokasi
+            </label>
+            <input
+              value={draft.label}
+              onChange={update_draft("label")}
+              maxLength={60}
+              className="w-full rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-2.5 py-1.5 text-sm font-medium text-[#141413] focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
+              aria-label="Nama titik"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block font-medium text-[#5C5C57]">
+              Cari Alamat atau Gunakan GPS
+            </label>
+            <div className="flex gap-1.5">
+              <input
+                type="text"
+                value={address_query}
+                onChange={(event) => set_address_query(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    handle_search_address();
+                  }
+                }}
+                placeholder="Ketik nama desa / kota..."
+                className="min-w-0 flex-1 rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-2.5 py-1.5 text-xs text-[#141413] focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={handle_search_address}
+                disabled={is_searching_addr}
+                className="genting-btn-tactile rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-2.5 py-1.5 font-semibold text-[#141413] hover:bg-[#F7F7F5]"
+              >
+                {is_searching_addr ? "..." : "Cari"}
+              </button>
+              <button
+                type="button"
+                onClick={fill_from_gps}
+                className="genting-btn-tactile rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-2.5 py-1.5 font-semibold text-[#141413] hover:bg-[#F7F7F5]"
+              >
+                GPS
+              </button>
+            </div>
+          </div>
+
+          {address_results.length > 0 && (
+            <ul className="divide-y divide-[#E6E5E0] rounded-lg border border-[#E6E5E0] bg-[#FFFFFF]">
+              {address_results.map((item, idx) => (
+                <li key={`${item.lat}_${item.lng}_${idx}`}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      set_draft((prev) => ({
+                        ...prev,
+                        label: prev.label === slot.default_label ? item.label : prev.label,
+                        lat: item.lat.toFixed(5),
+                        lng: item.lng.toFixed(5)
+                      }));
+                      set_address_results([]);
+                      set_slot_message(`Titik dipilih: ${item.label}`);
+                    }}
+                    className="w-full px-2.5 py-1.5 text-left text-xs text-[#141413] hover:bg-[#F7F7F5]"
+                  >
+                    {item.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <details className="text-[11px] text-[#5C5C57]">
+            <summary className="cursor-pointer select-none font-medium hover:text-[#141413]">
+              Isi koordinat manual
+            </summary>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <input
+                value={draft.lat}
+                onChange={update_draft("lat")}
+                inputMode="decimal"
+                placeholder="Lintang"
+                className="genting-tabular w-full rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-2 py-1.5 font-mono text-xs text-[#141413]"
+                aria-label="Lintang"
+              />
+              <input
+                value={draft.lng}
+                onChange={update_draft("lng")}
+                inputMode="decimal"
+                placeholder="Bujur"
+                className="genting-tabular w-full rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-2 py-1.5 font-mono text-xs text-[#141413]"
+                aria-label="Bujur"
+              />
+            </div>
+          </details>
+
+          {slot_message ? (
+            <p className="text-xs font-medium text-[#B45309]">{slot_message}</p>
+          ) : null}
+
+          <div className="flex items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={save_and_check}
+              disabled={is_busy}
+              className="genting-btn-tactile rounded-lg bg-[#15803D] px-3 py-1.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#116932] disabled:opacity-50"
+            >
+              {is_busy ? "Menyimpan..." : "Simpan Lokasi"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                set_is_editing(false);
+                set_slot_message(null);
+              }}
+              className="genting-btn-tactile rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#5C5C57] hover:bg-[#F7F7F5]"
+            >
+              Batal
+            </button>
+          </div>
+        </div>
       )}
-      {slot_message && <p className="mt-2 text-xs font-semibold text-amber-800">{slot_message}</p>}
 
-      <div className="mt-2 flex flex-wrap gap-2">
-        <button type="button" onClick={fill_from_gps} className={SMALL_BUTTON}>Pakai GPS Saya</button>
-        <button type="button" onClick={save_and_check} disabled={is_busy} className={SMALL_BUTTON}>
-          {is_busy ? "Menyimpan…" : "Simpan & Cek Bahaya"}
-        </button>
-        <button type="button" onClick={() => set_is_sharing((prev) => !prev)} disabled={!stored_record} className={SMALL_BUTTON}>
-          {is_sharing ? "Tutup Tautan" : "Tautan Siaga / QR"}
-        </button>
-      </div>
-      {is_sharing && stored_record && <FamilyLinkShare location_record={stored_record} />}
+      {is_sharing && stored_record ? (
+        <FamilyLinkShare location_record={stored_record} />
+      ) : null}
     </li>
   );
 }
 
 export default function FamilyTrackerCard() {
   const [location_records, set_location_records] = useState([]);
-  // Editor di-mount ulang setiap data dimuat dari luar editor (awal & dari tautan orang tua).
   const [editor_generation, set_editor_generation] = useState(0);
-  const [family_link, set_family_link] = useState(() => parse_family_link(window.location.search));
+  const [family_link, set_family_link] = useState(() =>
+    parse_family_link(window.location.search)
+  );
 
   const reload_locations = useCallback(async () => {
     set_location_records(await list_family_locations());
@@ -157,14 +370,22 @@ export default function FamilyTrackerCard() {
   }, [reload_and_remount]);
 
   return (
-    <div className="rounded-lg border border-slate-300 bg-white p-4">
-      <h2 className="text-base font-bold text-slate-900">Pantau 3 Titik Keluarga</h2>
-      <p className="text-xs text-slate-600">Tersimpan di HP ini saja. Bagikan tautan agar orang tua bisa menyimpan panduan rumahnya.</p>
-      <ul className="mt-3 space-y-3">
+    <section className="rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-5">
+      <div className="flex items-center gap-2">
+        <FamilyBeaconIcon size={18} className="text-[#141413]" />
+        <h2 className="text-base font-bold text-[#141413]">Titik Keluarga</h2>
+      </div>
+      <p className="mt-1 text-xs text-[#5C5C57]">
+        Pantau 3 lokasi penting dan bagikan tautan siaga ke keluarga.
+      </p>
+
+      <ul className="mt-4 space-y-2.5">
         {FAMILY_SLOTS.map((slot) => {
-          const stored_record = location_records.find((record) => record.slot_id === slot.slot_id);
+          const stored_record = location_records.find(
+            (record) => record.slot_id === slot.slot_id
+          );
           return (
-            <FamilySlotEditor
+            <FamilySlotItem
               key={`${slot.slot_id}_${editor_generation}`}
               slot={slot}
               stored_record={stored_record}
@@ -183,6 +404,6 @@ export default function FamilyTrackerCard() {
           }}
         />
       )}
-    </div>
+    </section>
   );
 }

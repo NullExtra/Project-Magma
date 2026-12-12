@@ -13,11 +13,11 @@ export default defineConfig({
         "assets/geo_relief_dark.svg"
       ],
       manifest: {
-        name: "GENTING — Navigasi Geologi Offline-First",
+        name: "GENTING — Navigasi Geologi Siaga",
         short_name: "GENTING",
-        description: "Panduan siaga bencana geologi offline-first berbasis data resmi PVMBG",
-        theme_color: "#121311",
-        background_color: "#F6F5F0",
+        description: "Panduan siaga bencana geologi dan rute evakuasi offline-first berbasis data resmi PVMBG",
+        theme_color: "#141413",
+        background_color: "#F7F7F5",
         display: "standalone",
         start_url: "/",
         icons: [
