@@ -2,6 +2,7 @@ import { useState } from "react";
 import { use_wifi_auto_sync } from "./use_wifi_auto_sync.js";
 import { use_forum_outbox } from "./use_forum_outbox.js";
 import { MAX_PACK_SIZE_BYTES } from "./offline_db.js";
+import { OfflineShieldIcon } from "../../shared_ui/design_system/index.js";
 
 export default function OfflineStatusBar() {
   const [is_drawer_open, set_is_drawer_open] = useState(false);
@@ -29,19 +30,22 @@ export default function OfflineStatusBar() {
 
   const [test_outbox_feedback, set_test_outbox_feedback] = useState("");
 
-  let badge_style =
-    "border-slate-400 bg-slate-100 text-slate-900 hover:bg-slate-200";
+  let pill_label = "Belum Disimpan";
+  let dot_color = "bg-[#5C5C57]";
   if (latest_pack) {
     if (!is_online) {
-      badge_style =
-        "border-amber-700 bg-amber-100 text-amber-950 hover:bg-amber-200";
+      pill_label = "Mode Offline";
+      dot_color = "bg-[#B45309]";
     } else if (is_stale) {
-      badge_style =
-        "border-orange-700 bg-orange-100 text-orange-950 hover:bg-orange-200";
+      pill_label = "Perlu Pembaruan";
+      dot_color = "bg-[#B45309]";
     } else {
-      badge_style =
-        "border-emerald-700 bg-emerald-50 text-emerald-950 hover:bg-emerald-100";
+      pill_label = "Offline Siap";
+      dot_color = "bg-[#15803D]";
     }
+  } else if (!is_online) {
+    pill_label = "Tanpa Sinyal";
+    dot_color = "bg-[#B45309]";
   }
 
   const size_kb = latest_pack?.size_bytes
@@ -62,151 +66,146 @@ export default function OfflineStatusBar() {
       });
       set_test_outbox_feedback(
         result.status === "synced"
-          ? "Laporan contoh langsung terkirim ke backend."
-          : "Tersimpan di Offline Outbox (IndexedDB) — akan terkirim otomatis saat sinyal/Wi-Fi kembali."
+          ? "Kabar contoh langsung terkirim."
+          : "Masuk antrean kirim saat sinyal kembali."
       );
     } catch (error) {
-      set_test_outbox_feedback(`Gagal antre: ${error.message}`);
+      set_test_outbox_feedback(`Gagal mengantre: ${error.message}`);
     }
   };
 
   return (
     <div className="relative inline-block">
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => set_is_drawer_open((prev) => !prev)}
-          className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-left text-xs font-semibold transition-colors ${badge_style}`}
           aria-expanded={is_drawer_open}
-          title="Klik untuk pengaturan Auto-Update Wi-Fi & status Paket Offline (08/GEO MESH)"
+          title={freshness_status_text}
+          className="genting-btn-tactile inline-flex h-8 items-center gap-1.5 rounded-full border border-[#E6E5E0] bg-[#F7F7F5] px-2.5 text-xs font-medium text-[#141413] hover:bg-[#ECEBE6]"
         >
           <span
-            className={`inline-block h-2 w-2 rounded-full ${
-              !is_online
-                ? "bg-amber-600"
-                : latest_pack
-                  ? "bg-emerald-600"
-                  : "bg-slate-500"
-            }`}
+            aria-hidden="true"
+            className={`inline-block h-2 w-2 rounded-full ${dot_color}`}
           />
-          <span>{freshness_status_text}</span>
+          <OfflineShieldIcon size={13} className="hidden text-[#5C5C57] sm:inline-block" />
+          <span className="truncate">{pill_label}</span>
         </button>
 
         {pending_count > 0 && (
           <button
             type="button"
             onClick={() => set_is_drawer_open(true)}
-            className="rounded border border-amber-700 bg-amber-50 px-2 py-1 text-xs font-bold text-amber-950"
+            className="genting-tabular rounded-full border border-[#B45309] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#B45309]"
           >
-            Outbox: {pending_count} tertunda
+            {pending_count} tertunda
           </button>
         )}
       </div>
 
       {is_drawer_open && (
-        <div className="absolute left-0 top-full z-[1100] mt-2 w-80 max-w-[92vw] rounded-lg border border-slate-300 bg-white p-3 text-xs text-slate-900 shadow-lg">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-            <span className="font-bold text-slate-900">
-              Status Engine Offline (08/GEO MESH)
-            </span>
+        <div className="absolute left-0 top-full z-[60] mt-2 w-80 max-w-[92vw] rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-4 text-xs text-[#141413] shadow-lg">
+          <div className="flex items-center justify-between border-b border-[#E6E5E0] pb-2.5">
+            <span className="font-bold text-[#141413]">Panduan Offline</span>
             <button
               type="button"
               onClick={() => set_is_drawer_open(false)}
-              className="rounded border border-slate-300 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+              className="rounded-md border border-[#E6E5E0] px-2 py-0.5 text-[11px] font-semibold text-[#5C5C57] hover:bg-[#F7F7F5]"
             >
               Tutup
             </button>
           </div>
 
-          <div className="mt-2 space-y-1.5">
-            <div className="flex justify-between">
-              <span className="text-slate-600">Status Jaringan:</span>
-              <strong className={is_online ? "text-emerald-800" : "text-amber-800"}>
-                {is_online
-                  ? `Online (${network_profile.connection_type})`
-                  : "Offline / Airplane Mode"}
-              </strong>
-            </div>
-
-            <div className="flex justify-between">
-              <span className="text-slate-600">Mode Hemat Data:</span>
-              <strong>{network_profile.save_data ? "Aktif (Tunda Auto-Sync)" : "Tidak"}</strong>
-            </div>
+          <div className="mt-3 space-y-2.5">
+            <p className="text-xs leading-relaxed text-[#5C5C57]">
+              {freshness_status_text}
+            </p>
 
             {latest_pack ? (
-              <div className="rounded border border-slate-200 bg-slate-50 p-2">
-                <div className="font-bold text-slate-900">{latest_pack.label}</div>
-                <div className="mt-0.5 text-[11px] text-slate-700">
-                  Ukuran: <strong>{size_kb} KB</strong> / batas {max_mb} MB (tanpa tile WMS)
-                </div>
-                <div className="text-[11px] text-slate-600">
-                  Hash: <code>{latest_pack.pack_hash}</code> | TTL:{" "}
-                  {Math.round((latest_pack.ttl_seconds || 7200) / 3600)} jam
-                </div>
-                <div className="text-[11px] text-slate-600">
-                  Titik Evakuasi Tersimpan:{" "}
-                  <strong>{latest_pack.evacuation_points?.length || 0} titik</strong>
+              <div className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-2.5">
+                <div className="font-semibold text-[#141413]">{latest_pack.label}</div>
+                <div className="genting-tabular mt-0.5 font-mono text-[11px] text-[#5C5C57]">
+                  {size_kb} KB · {latest_pack.evacuation_points?.length || 0} titik aman
                 </div>
               </div>
             ) : (
-              <p className="rounded border border-slate-200 bg-slate-50 p-2 text-slate-700">
-                Belum ada paket offline tersimpan. Gunakan tombol{" "}
-                <strong>Amankan Wilayah Ini (Offline)</strong> di panel peta.
+              <p className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-2.5 text-[#5C5C57]">
+                Belum ada panduan tersimpan. Tekan <strong>Amankan Offline</strong> di atas peta.
               </p>
             )}
 
-            <label className="mt-2 flex cursor-pointer items-center justify-between rounded border border-slate-200 px-2 py-1.5">
-              <span className="font-semibold text-slate-800">
-                Auto-Update Saat Ada Wi-Fi
+            <label className="flex cursor-pointer items-center justify-between rounded-lg border border-[#E6E5E0] px-3 py-2">
+              <span className="font-medium text-[#141413]">
+                Perbarui otomatis via Wi-Fi
               </span>
               <input
                 type="checkbox"
                 checked={is_auto_sync_enabled}
                 onChange={(event) => toggle_auto_sync(event.target.checked)}
-                className="h-4 w-4 accent-slate-900"
+                className="h-4 w-4 accent-[#141413]"
               />
             </label>
 
-            <div className="flex flex-wrap gap-2 pt-1">
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 disabled={!is_online || is_syncing || !latest_pack}
                 onClick={() => run_wifi_sync_check({ force_manual: true })}
-                className="flex-1 rounded bg-slate-900 px-2.5 py-1.5 font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+                className="genting-btn-tactile flex-1 rounded-lg bg-[#141413] px-3 py-2 font-semibold text-[#FFFFFF] hover:bg-[#2E2E2B] disabled:cursor-not-allowed disabled:opacity-45"
               >
-                {is_syncing ? "Menyinkronkan..." : "Perbarui Paket Sekarang"}
+                {is_syncing ? "Memperbarui..." : "Perbarui Sekarang"}
               </button>
-              <button
-                type="button"
-                disabled={!is_online || is_syncing_outbox || pending_count === 0}
-                onClick={sync_outbox_now}
-                className="rounded border border-slate-400 bg-white px-2.5 py-1.5 font-semibold text-slate-900 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {is_syncing_outbox ? "Kirim..." : `Sync Outbox (${pending_count})`}
-              </button>
-            </div>
-
-            {last_sync_message && (
-              <p className="text-[11px] text-slate-700">{last_sync_message}</p>
-            )}
-
-            <div className="border-t border-slate-200 pt-2">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-slate-800">
-                  Antrean Outbox Forum ({outbox_items.length})
-                </span>
+              {pending_count > 0 && (
                 <button
                   type="button"
-                  onClick={handle_queue_sample_outbox}
-                  className="text-[11px] font-semibold text-blue-800 underline hover:text-blue-950"
+                  disabled={!is_online || is_syncing_outbox}
+                  onClick={sync_outbox_now}
+                  className="genting-btn-tactile rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3 py-2 font-semibold text-[#141413] hover:bg-[#F7F7F5]"
                 >
-                  + Uji Antre Kabar
+                  {is_syncing_outbox ? "Mengirim..." : `Kirim (${pending_count})`}
                 </button>
-              </div>
-              {test_outbox_feedback && (
-                <p className="mt-1 text-[11px] text-slate-700">{test_outbox_feedback}</p>
               )}
             </div>
+
+            {last_sync_message ? (
+              <p className="text-[11px] text-[#5C5C57]">{last_sync_message}</p>
+            ) : null}
+
+            <details className="border-t border-[#E6E5E0] pt-2 text-[11px] text-[#5C5C57]">
+              <summary className="cursor-pointer select-none font-medium text-[#141413]">
+                Info Teknis
+              </summary>
+              <div className="mt-2 space-y-1">
+                <div>
+                  Jaringan:{" "}
+                  <strong className="text-[#141413]">
+                    {is_online ? network_profile.connection_type : "Offline"}
+                  </strong>
+                </div>
+                <div>
+                  Hemat Data:{" "}
+                  <strong>{network_profile.save_data ? "Aktif" : "Tidak"}</strong>
+                </div>
+                {latest_pack && (
+                  <div className="genting-tabular font-mono">
+                    Hash: {latest_pack.pack_hash} · Maks {max_mb} MB
+                  </div>
+                )}
+                <div className="flex items-center justify-between pt-1">
+                  <span>Antrean kabar: {outbox_items.length}</span>
+                  <button
+                    type="button"
+                    onClick={handle_queue_sample_outbox}
+                    className="font-semibold text-[#141413] underline"
+                  >
+                    + Uji Antre Kabar
+                  </button>
+                </div>
+                {test_outbox_feedback ? (
+                  <p className="text-[#141413]">{test_outbox_feedback}</p>
+                ) : null}
+              </div>
+            </details>
           </div>
         </div>
       )}

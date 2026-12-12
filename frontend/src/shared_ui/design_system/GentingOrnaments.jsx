@@ -6,17 +6,10 @@ function HazardShapeGlyph({ level }) {
       </svg>
     );
   }
-  if (level === "siaga") {
+  if (level === "siaga" || level === "waspada") {
     return (
       <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
         <path d="M6 1.2L11 10.5H1L6 1.2Z" fill="currentColor" />
-      </svg>
-    );
-  }
-  if (level === "waspada") {
-    return (
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-        <path d="M6 1L11 6L6 11L1 6L6 1Z" fill="currentColor" />
       </svg>
     );
   }
@@ -65,19 +58,13 @@ export function MapScaleDivider({ label = "", scale_text = "", className = "" })
   return (
     <div className={`flex items-center gap-2 py-1 ${className}`.trim()}>
       {label ? (
-        <span className="shrink-0 text-[11px] font-bold uppercase tracking-[0.08em] text-[#3D403A]">
+        <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-[#5C5C57]">
           {label}
         </span>
       ) : null}
-      <div className="relative flex flex-1 items-center" aria-hidden="true">
-        <span className="h-2.5 w-[1.5px] bg-[#9E9A8E]" />
-        <span className="h-[1.5px] flex-1 bg-[#D4D0C5]" />
-        <span className="h-1.5 w-[1px] bg-[#9E9A8E]" />
-        <span className="h-[1.5px] flex-1 bg-[#D4D0C5]" />
-        <span className="h-2.5 w-[1.5px] bg-[#9E9A8E]" />
-      </div>
+      <div className="h-px flex-1 bg-[#E6E5E0]" aria-hidden="true" />
       {scale_text ? (
-        <span className="genting-tabular shrink-0 font-mono text-[11px] font-semibold uppercase tracking-wide text-[#3D403A]">
+        <span className="genting-tabular shrink-0 font-mono text-[11px] font-medium text-[#5C5C57]">
           {scale_text}
         </span>
       ) : null}
@@ -86,21 +73,21 @@ export function MapScaleDivider({ label = "", scale_text = "", className = "" })
 }
 
 const BADGE_STYLE_MAP = {
-  awas: "border-[#991515] bg-[#C81E1E] text-[#FFFFFF]",
-  siaga: "border-[#A63F00] bg-[#D95300] text-[#FFFFFF]",
-  waspada: "border-[#A16207] bg-[#EAB308] text-[#121311]",
-  normal: "border-[#095434] bg-[#0F764A] text-[#FFFFFF]",
-  unverified: "border-dashed border-[#0B6E8A] bg-[#E8F4F8] text-[#121311]",
-  context: "border-[#0B6E8A] bg-[#0B6E8A] text-[#FFFFFF]"
+  awas: "border-[#C81E1E] bg-[#FFFFFF] text-[#C81E1E]",
+  siaga: "border-[#B45309] bg-[#FFFFFF] text-[#B45309]",
+  waspada: "border-[#B45309] bg-[#FFFFFF] text-[#B45309]",
+  normal: "border-[#15803D] bg-[#FFFFFF] text-[#15803D]",
+  unverified: "border-dashed border-[#5C5C57] bg-[#FFFFFF] text-[#141413]",
+  context: "border-[#E6E5E0] bg-[#FFFFFF] text-[#141413]"
 };
 
 const DEFAULT_BADGE_LABEL = {
-  awas: "LEVEL IV • AWAS",
-  siaga: "LEVEL III • SIAGA",
-  waspada: "LEVEL II • WASPADA",
-  normal: "LEVEL I • NORMAL",
-  unverified: "LAPORAN WARGA • BELUM TERVERIFIKASI",
-  context: "KONTEKS LAPANGAN"
+  awas: "AWAS",
+  siaga: "SIAGA",
+  waspada: "WASPADA",
+  normal: "AMAN",
+  unverified: "LAPORAN WARGA",
+  context: "DATA TAMBAHAN"
 };
 
 export function HazardStatusBadge({
@@ -117,7 +104,7 @@ export function HazardStatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center rounded border-[1.5px] font-bold uppercase tracking-wide ${size_classes} ${BADGE_STYLE_MAP[safe_level]} ${className}`.trim()}
+      className={`inline-flex items-center rounded-md border font-semibold ${size_classes} ${BADGE_STYLE_MAP[safe_level]} ${className}`.trim()}
     >
       <HazardShapeGlyph level={safe_level} />
       <span>{resolved_label}</span>
@@ -127,19 +114,19 @@ export function HazardStatusBadge({
 
 const BUTTON_VARIANT_MAP = {
   primary_emergency:
-    "border-[#991515] border-b-[#7A1010] bg-[#C81E1E] text-[#FFFFFF] hover:bg-[#B01818]",
+    "border-[#C81E1E] bg-[#C81E1E] text-[#FFFFFF] hover:bg-[#A61717]",
   primary_safe:
-    "border-[#095434] border-b-[#073E26] bg-[#0F764A] text-[#FFFFFF] hover:bg-[#0B613C]",
+    "border-[#15803D] bg-[#15803D] text-[#FFFFFF] hover:bg-[#116932]",
   secondary_instrument:
-    "border-[#9E9A8E] border-b-[#737067] bg-[#FFFFFF] text-[#121311] hover:bg-[#EFEDE6]",
+    "border-[#E6E5E0] bg-[#FFFFFF] text-[#141413] hover:bg-[#F7F7F5]",
   ghost_precision:
-    "border-[#D4D0C5] border-b-[#9E9A8E] bg-[#EFEDE6] text-[#121311] hover:bg-[#E4E0D4]"
+    "border-[#E6E5E0] bg-[#F7F7F5] text-[#141413] hover:bg-[#ECEBE6]"
 };
 
 const BUTTON_SIZE_MAP = {
-  md: "min-h-[44px] px-3.5 py-2 text-sm",
-  lg: "min-h-[48px] px-4 py-2.5 text-sm sm:text-base",
-  emergency: "min-h-[56px] px-5 py-3 text-base tracking-wide"
+  md: "min-h-[40px] px-3.5 py-2 text-sm",
+  lg: "min-h-[44px] px-4 py-2 text-sm",
+  emergency: "min-h-[56px] px-5 py-3 text-base"
 };
 
 export function TactileButton({
@@ -147,7 +134,7 @@ export function TactileButton({
   size = "md",
   icon_left = null,
   icon_right = null,
-  show_notch = true,
+  show_notch = false,
   type = "button",
   disabled = false,
   onClick,
@@ -164,13 +151,13 @@ export function TactileButton({
       type={type}
       disabled={disabled}
       onClick={onClick}
-      className={`genting-btn-tactile relative inline-flex items-center justify-center gap-2 rounded-md border-[1.5px] border-b-[3px] font-bold disabled:cursor-not-allowed disabled:opacity-55 ${variant_class} ${size_class} ${className}`.trim()}
+      className={`genting-btn-tactile relative inline-flex items-center justify-center gap-2 rounded-lg border font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${variant_class} ${size_class} ${className}`.trim()}
       {...rest_props}
     >
       {show_notch ? (
         <span
           aria-hidden="true"
-          className="absolute left-1.5 top-1.5 h-1.5 w-1.5 rounded-[1px] bg-current opacity-40"
+          className="h-1.5 w-1.5 rounded-full bg-current opacity-50"
         />
       ) : null}
       {icon_left ? <span className="inline-flex shrink-0">{icon_left}</span> : null}
@@ -181,17 +168,17 @@ export function TactileButton({
 }
 
 const CARD_TONE_BORDER = {
-  awas: "border-l-4 border-l-[#C81E1E]",
-  siaga: "border-l-4 border-l-[#D95300]",
-  waspada: "border-l-4 border-l-[#EAB308]",
-  aman: "border-l-4 border-l-[#0F764A]",
-  context: "border-l-4 border-l-[#0B6E8A]",
-  neutral: "border-l-4 border-l-[#3D403A]"
+  awas: "border-l-[3px] border-l-[#C81E1E]",
+  siaga: "border-l-[3px] border-l-[#B45309]",
+  waspada: "border-l-[3px] border-l-[#B45309]",
+  aman: "border-l-[3px] border-l-[#15803D]",
+  context: "border-l-[3px] border-l-[#141413]",
+  neutral: "border-l-[3px] border-l-[#5C5C57]"
 };
 
 const CARD_PADDING_MAP = {
-  compact: "p-3",
-  normal: "p-4",
+  compact: "p-3.5",
+  normal: "p-5",
   none: "p-0"
 };
 
@@ -211,23 +198,23 @@ export function CivicCard({
 
   return (
     <section
-      className={`genting-surface-card rounded-lg text-[#121311] ${tone_class} ${pad_class} ${className}`.trim()}
+      className={`genting-surface-card rounded-xl text-[#141413] ${tone_class} ${pad_class} ${className}`.trim()}
     >
       {has_header ? (
         <div
           className={`flex flex-wrap items-start justify-between gap-2 ${
-            children ? "mb-3 border-b border-[#D4D0C5] pb-2.5" : ""
+            children ? "mb-3.5 border-b border-[#E6E5E0] pb-3" : ""
           }`}
         >
           <div className="min-w-0 flex-1 space-y-1">
             {badge ? <div>{badge}</div> : null}
             {title ? (
-              <h2 className="text-base font-extrabold tracking-tight text-[#121311]">
+              <h2 className="text-base font-bold tracking-tight text-[#141413]">
                 {title}
               </h2>
             ) : null}
             {subtitle ? (
-              <p className="text-xs font-medium text-[#3D403A]">{subtitle}</p>
+              <p className="text-xs text-[#5C5C57]">{subtitle}</p>
             ) : null}
           </div>
           {header_rail ? <div className="shrink-0">{header_rail}</div> : null}
@@ -240,11 +227,11 @@ export function CivicCard({
 
 const RAIL_COLOR_MAP = {
   awas: "bg-[#C81E1E]",
-  siaga: "bg-[#D95300]",
-  waspada: "bg-[#EAB308]",
-  aman: "bg-[#0F764A]",
-  context: "bg-[#0B6E8A]",
-  neutral: "bg-[#3D403A]"
+  siaga: "bg-[#B45309]",
+  waspada: "bg-[#B45309]",
+  aman: "bg-[#15803D]",
+  context: "bg-[#141413]",
+  neutral: "bg-[#5C5C57]"
 };
 
 export function ListRowRail({
@@ -265,25 +252,23 @@ export function ListRowRail({
       type={onClick ? "button" : undefined}
       onClick={onClick || undefined}
       style={{ "--stagger-index": stagger_index }}
-      className={`genting-stagger-item group relative flex min-h-[52px] w-full items-center gap-3 rounded-md border-[1.5px] border-[#D4D0C5] bg-[#FFFFFF] py-2.5 pl-4 pr-3 text-left transition-colors duration-100 ${
-        onClick ? "hover:border-[#9E9A8E] hover:bg-[#F6F5F0] active:translate-y-[1px]" : ""
+      className={`genting-stagger-item group relative flex min-h-[52px] w-full items-center gap-3 rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] py-2.5 pl-4 pr-3 text-left transition-colors duration-100 ${
+        onClick ? "hover:border-[#CFCDC6] hover:bg-[#F7F7F5]" : ""
       } ${className}`.trim()}
     >
       <span
         aria-hidden="true"
-        className={`absolute inset-y-1.5 left-1.5 w-1 rounded-sm ${rail_color}`}
+        className={`absolute inset-y-2 left-1.5 w-[3px] rounded-full ${rail_color}`}
       />
       {icon ? (
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded border border-[#D4D0C5] bg-[#F6F5F0] text-[#121311]">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] text-[#141413]">
           {icon}
         </span>
       ) : null}
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-bold text-[#121311] group-hover:translate-x-[1px] transition-transform duration-100">
-          {title}
-        </div>
+        <div className="truncate text-sm font-semibold text-[#141413]">{title}</div>
         {subtitle ? (
-          <div className="truncate text-xs font-medium text-[#3D403A]">{subtitle}</div>
+          <div className="truncate text-xs text-[#5C5C57]">{subtitle}</div>
         ) : null}
       </div>
       {meta_right ? <div className="shrink-0 text-right">{meta_right}</div> : null}
