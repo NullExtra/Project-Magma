@@ -9,7 +9,8 @@ import {
 export default function OfflineCompassWidget({
   override_points = null,
   override_origin = null,
-  dark_mode = false
+  dark_mode = false,
+  embedded = false
 }) {
   const [is_simulation_open, set_is_simulation_open] = useState(false);
 
@@ -34,9 +35,11 @@ export default function OfflineCompassWidget({
 
   const container_class = dark_mode
     ? "rounded-xl border-2 border-[#FFD60A] bg-[#000000] p-4 text-[#F5F5F2] sm:p-5"
-    : "rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-4 text-[#141413] sm:p-5";
+    : embedded
+      ? "p-4 text-[#161513] sm:p-5"
+      : "rounded-xl border border-[#E2DDD2] bg-[#FFFFFF] p-4 text-[#161513] sm:p-5";
 
-  const muted_text_class = dark_mode ? "text-[#C7C7BE]" : "text-[#5C5C57]";
+  const muted_text_class = dark_mode ? "text-[#C7C7BE]" : "text-[#59564F]";
 
   if (!target_point || !user_coords) {
     return (

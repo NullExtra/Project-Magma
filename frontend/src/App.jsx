@@ -15,6 +15,7 @@ import {
   LayerStackIcon,
   MegaphoneIcon,
   SafeAssemblyIcon,
+  SceneryHeaderBanner,
   VolcanoIcon
 } from "./shared_ui/design_system/index.js";
 
@@ -81,8 +82,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] pb-24 text-[#141413] lg:pb-12">
-      <header className="sticky top-0 z-50 border-b border-[#E6E5E0] bg-[#FFFFFF]">
+    <div className="min-h-screen bg-[#F4F1EA] pb-24 text-[#161513] lg:pb-12">
+      <header className="sticky top-0 z-50 border-b border-[#E2DDD2] bg-[#FFFFFF]">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
@@ -91,10 +92,10 @@ export default function App() {
               className="genting-btn-tactile flex shrink-0 items-center gap-2 rounded-lg px-1 py-1 text-left"
               aria-label="Kembali ke Beranda GENTING"
             >
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#141413] text-[#FFFFFF]">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#161513] text-[#FFFFFF]">
                 <VolcanoIcon size={18} />
               </span>
-              <span className="text-base font-bold tracking-tight text-[#141413] sm:text-lg">
+              <span className="text-base font-bold tracking-tight text-[#161513] sm:text-lg">
                 GENTING
               </span>
             </button>
@@ -118,19 +119,19 @@ export default function App() {
                   aria-current={is_active ? "page" : undefined}
                   className={`genting-btn-tactile relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold ${
                     is_active
-                      ? "bg-[#F7F7F5] text-[#141413]"
-                      : "text-[#5C5C57] hover:bg-[#F7F7F5] hover:text-[#141413]"
+                      ? "bg-[#FAF8F3] text-[#161513]"
+                      : "text-[#59564F] hover:bg-[#FAF8F3] hover:text-[#161513]"
                   }`}
                 >
                   <TabIcon
                     size={16}
-                    className={is_active ? "text-[#141413]" : "text-[#5C5C57]"}
+                    className={is_active ? "text-[#161513]" : "text-[#59564F]"}
                   />
                   <span>{tab_item.label}</span>
                   {is_active ? (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-2.5 bottom-0 h-[2px] rounded-full bg-[#141413]"
+                      className="absolute inset-x-2.5 bottom-0 h-[2px] rounded-full bg-[#161513]"
                     />
                   ) : null}
                 </button>
@@ -166,9 +167,15 @@ export default function App() {
           {active_tab === "posko" && <FamilyForumView />}
           {active_tab === "sebar" && <CommunityShareView />}
           {active_tab === "analitik" && (
-            <div className="grid gap-6 md:grid-cols-2">
-              <AnalyticsViewPanel />
-              <FactCheckPanel />
+            <div className="space-y-6">
+              <SceneryHeaderBanner
+                title="Analitik &amp; Cek Fakta"
+                subtitle="Lihat catatan riwayat kejadian resmi PVMBG dan periksa kebenaran pesan berantai."
+              />
+              <div className="grid items-start gap-6 md:grid-cols-2">
+                <AnalyticsViewPanel />
+                <FactCheckPanel />
+              </div>
             </div>
           )}
         </div>
@@ -176,7 +183,7 @@ export default function App() {
 
       <nav
         aria-label="Navigasi bawah seluler"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-[#E6E5E0] bg-[#FFFFFF] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-[#E2DDD2] bg-[#FFFFFF] lg:hidden"
       >
         <div className="mx-auto grid max-w-xl grid-cols-5">
           {SIAGA_TABS.map((tab_item) => {
@@ -189,18 +196,18 @@ export default function App() {
                 onClick={() => handle_switch_tab(tab_item.tab_id)}
                 aria-current={is_active ? "page" : undefined}
                 className={`genting-btn-tactile relative flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-semibold ${
-                  is_active ? "text-[#141413]" : "text-[#5C5C57] hover:text-[#141413]"
+                  is_active ? "text-[#161513]" : "text-[#59564F] hover:text-[#161513]"
                 }`}
               >
                 {is_active ? (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-3 top-0 h-[2px] rounded-full bg-[#141413]"
+                    className="absolute inset-x-3 top-0 h-[2px] rounded-full bg-[#161513]"
                   />
                 ) : null}
                 <TabIcon
                   size={19}
-                  className={is_active ? "text-[#C81E1E]" : "text-[#5C5C57]"}
+                  className={is_active ? "text-[#C81E1E]" : "text-[#59564F]"}
                 />
                 <span className="max-w-full truncate">{tab_item.mobile_label}</span>
               </button>

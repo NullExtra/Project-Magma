@@ -296,8 +296,8 @@ export default function AnalyticsViewPanel() {
   return (
     <CivicCard
       title="Riwayat Kejadian Resmi PVMBG"
-      subtitle="Ringkasan tren bulanan dan wilayah yang sering mencatat kejadian geologi."
-      badge={
+      subtitle="Tren bulanan dan wilayah dengan kejadian berulang."
+      header_rail={
         <button
           type="button"
           onClick={trigger_reload}
@@ -308,20 +308,20 @@ export default function AnalyticsViewPanel() {
         </button>
       }
     >
-      <section aria-label="Riwayat Kejadian Resmi PVMBG" className="space-y-5">
+      <section aria-label="Riwayat Kejadian Resmi PVMBG" className="space-y-4">
         {/* Banner pemisahan tegas KRB/ZKGT resmi PVMBG */}
         <div
           role="note"
           aria-label="Penafian pemisahan peta resmi PVMBG"
-          className="rounded-lg border border-[#E6E5E0] border-l-[3px] border-l-[#B45309] bg-[#F7F7F5] p-3.5"
+          className="rounded-lg border border-[#E2DDD2] border-l-[3px] border-l-[#B45309] bg-[#FAF8F3] p-3.5"
         >
           <div className="flex items-start gap-2.5">
-            <AlertOctagonIcon size={18} className="mt-0.5 text-[#B45309]" />
-            <div className="space-y-1">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#141413]">
-                Catatan Penting: Bukan Peta Bahaya &amp; Bukan Prediksi
+            <AlertOctagonIcon size={17} className="mt-0.5 text-[#B45309]" />
+            <div className="space-y-0.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#161513]">
+                Bukan Peta Bahaya &amp; Bukan Prediksi
               </p>
-              <p className="text-xs leading-relaxed text-[#5C5C57]">{disclaimer_copy}</p>
+              <p className="text-xs leading-relaxed text-[#59564F]">{disclaimer_copy}</p>
             </div>
           </div>
         </div>
@@ -352,23 +352,26 @@ export default function AnalyticsViewPanel() {
           <div
             role="status"
             aria-live="polite"
-            className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-6 text-center text-sm font-medium text-[#5C5C57]"
+            className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F3] p-6 text-center text-sm font-medium text-[#59564F]"
           >
-            Memuat catatan riwayat kejadian resmi PVMBG...
+            Memuat catatan riwayat kejadian...
           </div>
         )}
 
         {!is_loading && error_message && (
-          <div role="alert" className={`${NOTICE_BASE} ${NOTICE_TONE.error} space-y-3 p-4`}>
-            <p className="text-sm font-semibold text-[#141413]">{error_message}</p>
-            <button type="button" onClick={trigger_reload} className={INK_BUTTON}>
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2DDD2] border-l-[3px] border-l-[#C81E1E] bg-[#FAF8F3] p-4"
+          >
+            <p className="text-xs font-medium text-[#161513]">{error_message}</p>
+            <button type="button" onClick={trigger_reload} className={OUTLINE_BUTTON}>
               Muat Ulang
             </button>
           </div>
         )}
 
         {!is_loading && !error_message && trends.length === 0 && clusters.length === 0 && (
-          <div className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-6 text-center text-sm text-[#5C5C57]">
+          <div className="rounded-lg border border-[#E2DDD2] bg-[#FAF8F3] p-6 text-center text-sm text-[#59564F]">
             Belum ada catatan riwayat kejadian untuk kategori yang dipilih.
           </div>
         )}

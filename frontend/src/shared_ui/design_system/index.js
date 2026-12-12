@@ -31,5 +31,6 @@ export {
   HazardStatusBadge,
   TactileButton,
   CivicCard,
+  SceneryHeaderBanner,
   ListRowRail
 } from "./GentingOrnaments.jsx";

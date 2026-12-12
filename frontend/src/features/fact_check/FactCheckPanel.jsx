@@ -158,12 +158,12 @@ export default function FactCheckPanel() {
   return (
     <CivicCard
       title="Cek Fakta Pesan Berantai"
-      subtitle="Cocokkan kabar atau pesan berantai kebencanaan dengan catatan dan siaran pers resmi PVMBG."
+      subtitle="Cocokkan pesan atau kabar bencana dengan catatan resmi PVMBG."
     >
-      <section aria-label="Cek Fakta Pesan Berantai" className="space-y-5">
+      <section aria-label="Cek Fakta Pesan Berantai" className="space-y-4">
         {/* Contoh klaim cepat 1-klik */}
-        <div className="space-y-2">
-          <p className="text-xs font-semibold text-[#5C5C57]">
+        <div className="space-y-2 rounded-lg border border-[#E2DDD2] bg-[#FAF8F3] p-3">
+          <p className="text-xs font-semibold text-[#59564F]">
             Coba contoh klaim cepat (1 klik):
           </p>
           <div className="flex flex-wrap gap-2">
@@ -175,7 +175,7 @@ export default function FactCheckPanel() {
                 onClick={() => handle_quick_claim(sample)}
                 className={`${CHIP_IDLE} text-xs disabled:opacity-50`}
               >
-                <FactVerifySealIcon size={14} className="text-[#5C5C57]" />
+                <FactVerifySealIcon size={14} className="text-[#59564F]" />
                 {sample.chip_label}
               </button>
             ))}

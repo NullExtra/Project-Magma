@@ -6,6 +6,8 @@ import {
   use_wifi_auto_sync
 } from "../offline_engine/index.js";
 import {
+  ClockGoldenIcon,
+  CompassArrowIcon,
   ElevationSlopeIcon,
   GpsTargetIcon,
   LayerStackIcon,
@@ -112,6 +114,7 @@ export default function MapViewPanel({ sidebar_slot = null }) {
   const [location_risk, set_location_risk] = useState(null);
   const [evacuation_data, set_evacuation_data] = useState(null);
   const [selected_point_id, set_selected_point_id] = useState(null);
+  const [active_evac_tool, set_active_evac_tool] = useState("rute");
   const [data_origin, set_data_origin] = useState("loading");
   const [is_loading_location, set_is_loading_location] = useState(false);
 
@@ -500,28 +503,72 @@ export default function MapViewPanel({ sidebar_slot = null }) {
             )}
           </div>
 
-          <div className="border-t border-[#E6E5E0] px-4 py-2 text-xs text-[#5C5C57]">
-            Ketuk lokasi di peta untuk mengecek zona bahaya atau klik titik hijau/merah untuk melihat rute evakuasi.
+          <div className="border-t border-[#E2DDD2] bg-[#FAF8F3] px-4 py-2 text-xs text-[#59564F]">
+            Ketuk peta untuk cek zona di titik tersebut, atau klik penanda titik aman untuk rute.
           </div>
         </section>
 
-        {/* Waktu Tempuh Evakuasi */}
-        <GoldenTimePanel
-          origin_elevation_m={origin_elevation_m}
-          evacuation_points={evacuation_points}
-          selected_point_id={selected_point_id}
-          on_select_point={set_selected_point_id}
-          hazard_type={active_hazard_type}
-        />
+        {/* Panel Instrumen Evakuasi Terpadu (Rute & Waktu | Kompas Offline) */}
+        <section className="overflow-hidden rounded-xl border border-[#E2DDD2] bg-[#FFFFFF]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2DDD2] bg-[#FAF8F3] px-4 py-2.5">
+            <div role="tablist" aria-label="Alat bantu evakuasi" className="flex items-center gap-1.5">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={active_evac_tool === "rute"}
+                onClick={() => set_active_evac_tool("rute")}
+                className={`genting-btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                  active_evac_tool === "rute"
+                    ? "border-[#161513] bg-[#161513] text-[#FFFFFF]"
+                    : "border-[#E2DDD2] bg-[#FFFFFF] text-[#59564F] hover:text-[#161513]"
+                }`}
+              >
+                <ClockGoldenIcon size={15} />
+                <span>Rute &amp; Waktu</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={active_evac_tool === "kompas"}
+                onClick={() => set_active_evac_tool("kompas")}
+                className={`genting-btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                  active_evac_tool === "kompas"
+                    ? "border-[#161513] bg-[#161513] text-[#FFFFFF]"
+                    : "border-[#E2DDD2] bg-[#FFFFFF] text-[#59564F] hover:text-[#161513]"
+                }`}
+              >
+                <CompassArrowIcon size={15} />
+                <span>Kompas Offline</span>
+              </button>
+            </div>
 
-        {/* Kompas GPS Offline */}
-        <OfflineCompassWidget
-          override_points={evacuation_points}
-          override_origin={active_location}
-        />
+            {evacuation_points.length > 0 && (
+              <span className="genting-tabular font-mono text-[11px] font-medium text-[#59564F]">
+                {evacuation_points.length} titik terdekat siap
+              </span>
+            )}
+          </div>
+
+          {active_evac_tool === "rute" ? (
+            <GoldenTimePanel
+              origin_elevation_m={origin_elevation_m}
+              evacuation_points={evacuation_points}
+              selected_point_id={selected_point_id}
+              on_select_point={set_selected_point_id}
+              hazard_type={active_hazard_type}
+              embedded
+            />
+          ) : (
+            <OfflineCompassWidget
+              override_points={evacuation_points}
+              override_origin={active_location}
+              embedded
+            />
+          )}
+        </section>
 
         {/* Accordion Teknis Tertutup Default */}
-        <details className="rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] px-4 py-3 text-xs text-[#5C5C57]">
+        <details className="rounded-xl border border-[#E2DDD2] bg-[#FFFFFF] px-4 py-3 text-xs text-[#59564F]">
           <summary className="cursor-pointer select-none font-semibold text-[#141413]">
             Info Sumber &amp; Teknis
           </summary>

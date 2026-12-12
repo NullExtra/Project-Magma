@@ -6,6 +6,7 @@ import CopyButton from "../../shared_ui/CopyButton.jsx";
 import {
   CivicCard,
   MegaphoneIcon,
+  SceneryHeaderBanner,
   SmsSignalIcon,
   VoiceSpeakerIcon
 } from "../../shared_ui/design_system/index.js";
@@ -48,17 +49,22 @@ export default function CommunityShareView() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-[#141413]">Sebar ke Warga</h1>
-        <p className="text-sm text-[#5C5C57]">
-          {is_mock
-            ? "Contoh untuk wilayah Merapi. Simpan wilayah Anda agar isinya menyesuaikan."
-            : `Untuk wilayah: ${summary.label}`}
-        </p>
-      </div>
+      <SceneryHeaderBanner
+        title="Sebar ke Warga"
+        subtitle="Siap dipakai Ketua RT, pengurus masjid, atau keluarga untuk ditempel di pintu rumah dan dibagikan ke grup WA."
+        meta_right={
+          <span className="inline-flex items-center rounded-md border border-[#E2DDD2] bg-[#FFFFFF] px-2.5 py-1 text-xs font-semibold text-[#161513]">
+            {is_mock ? "Contoh: Merapi" : summary.label}
+          </span>
+        }
+      />
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <CivicCard className="lg:col-span-7" title="Pesan Siap Kirim">
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <CivicCard
+          className="lg:col-span-6"
+          title="Naskah &amp; Pesan Warga"
+          subtitle="Pilih format pengumuman suara RT atau pesan singkat WhatsApp."
+        >
           <div role="tablist" aria-label="Format pesan" className="flex flex-wrap gap-2">
             {TEXT_FORMATS.map((format_item) => {
               const FormatIcon = format_item.icon_component;
@@ -132,13 +138,13 @@ export default function CommunityShareView() {
         </CivicCard>
 
         <CivicCard
-          className="lg:col-span-5"
-          title="Poster Siaga Keluarga"
-          subtitle="Ukuran A4, siap dicetak atau dibagikan."
+          className="lg:col-span-6"
+          title="Poster Siaga Keluarga (A4)"
+          subtitle="Tempel di pintu rumah atau bagikan ke grup RT."
         >
           <canvas
             ref={poster_ref}
-            className="h-auto w-full rounded-lg border border-[#E6E5E0]"
+            className="h-auto w-full rounded-lg border border-[#E2DDD2]"
             aria-label="Pratinjau poster siaga keluarga"
           />
           <button
@@ -146,7 +152,7 @@ export default function CommunityShareView() {
             onClick={() => download_canvas_png(poster_ref.current, poster_file_name)}
             className={`${INK_BUTTON} mt-3 w-full`}
           >
-            Unduh PNG
+            Unduh Poster (PNG)
           </button>
         </CivicCard>
       </div>

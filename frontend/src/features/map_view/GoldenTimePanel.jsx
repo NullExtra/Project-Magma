@@ -15,16 +15,21 @@ export default function GoldenTimePanel({
   evacuation_points = [],
   selected_point_id,
   on_select_point,
-  hazard_type = "volcano"
+  hazard_type = "volcano",
+  embedded = false
 }) {
+  const wrapper_class = embedded
+    ? "p-4 sm:p-5"
+    : "rounded-xl border border-[#E2DDD2] bg-[#FFFFFF] p-4 sm:p-5";
+
   if (!Array.isArray(evacuation_points) || evacuation_points.length === 0) {
     return (
-      <section className="rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-4 sm:p-5">
-        <h3 className="inline-flex items-center gap-2 text-base font-bold text-[#141413]">
+      <section className={wrapper_class}>
+        <h3 className="inline-flex items-center gap-2 text-base font-bold text-[#161513]">
           <ClockGoldenIcon size={18} />
           <span>Waktu Tempuh Evakuasi</span>
         </h3>
-        <p className="mt-1 text-xs text-[#5C5C57]">
+        <p className="mt-1 text-xs text-[#59564F]">
           Belum ada titik aman atau fasilitas kesehatan termuat untuk lokasi ini.
         </p>
       </section>
@@ -82,10 +87,10 @@ export default function GoldenTimePanel({
       : `${elevation_eval.elevation_delta_m} m`;
 
   return (
-    <section className="rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-4 sm:p-5">
+    <section className={wrapper_class}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="inline-flex items-center gap-2 text-base font-bold text-[#141413]">
+          <h3 className="inline-flex items-center gap-2 text-base font-bold text-[#161513]">
             <ClockGoldenIcon size={18} />
             <span>Waktu Tempuh Evakuasi</span>
           </h3>

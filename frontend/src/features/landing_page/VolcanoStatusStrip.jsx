@@ -34,7 +34,7 @@ export default function VolcanoStatusStrip() {
     is_loading: true,
     is_live_reachable: false,
     counts: null,
-    source_note: "Memuat ringkasan gunung api nasional..."
+    source_note: "Memuat status gunung api..."
   });
 
   useEffect(() => {
@@ -61,13 +61,13 @@ export default function VolcanoStatusStrip() {
   }, []);
 
   return (
-    <div className="min-h-[116px] border-t border-[#E6E5E0] bg-[#FFFFFF] px-4 py-4 sm:px-8 sm:py-5">
+    <div className="min-h-[116px] border-t border-[#E2DDD2] bg-[#FAF8F3] px-4 py-4 sm:px-8 sm:py-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-[#141413]">
-          <VolcanoIcon size={15} className="text-[#141413]" />
+        <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-[#161513]">
+          <VolcanoIcon size={15} className="text-[#161513]" />
           <span>Status Gunung Api Nasional</span>
         </div>
-        <span className="text-xs text-[#5C5C57]">{summary_state.source_note}</span>
+        <span className="text-xs text-[#59564F]">{summary_state.source_note}</span>
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
@@ -78,16 +78,16 @@ export default function VolcanoStatusStrip() {
           return (
             <div
               key={tier.key}
-              className={`rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3.5 py-2.5 ${tier.accent_bar}`}
+              className={`rounded-lg border border-[#E2DDD2] bg-[#FFFFFF] px-3.5 py-2.5 ${tier.accent_bar}`}
             >
-              <div className="flex items-center gap-1.5 text-xs font-medium text-[#5C5C57]">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[#59564F]">
                 <span
                   aria-hidden="true"
                   className={`inline-block h-2 w-2 shrink-0 rounded-full ${tier.dot_color}`}
                 />
                 <span className="truncate">{tier.label}</span>
               </div>
-              <div className="genting-tabular mt-1 font-mono text-2xl font-semibold leading-tight text-[#141413]">
+              <div className="genting-tabular mt-1 font-mono text-2xl font-semibold leading-tight text-[#161513]">
                 {summary_state.is_loading
                   ? "--"
                   : metric_value !== null
