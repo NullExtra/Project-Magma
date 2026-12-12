@@ -28,6 +28,7 @@ export {
   OFFLINE_PACK_UPDATED_EVENT,
   FORUM_OUTBOX_UPDATED_EVENT,
   SAVED_LOCATIONS_UPDATED_EVENT,
+  normalize_epoch_seconds,
   open_offline_db,
   save_offline_pack,
   get_offline_pack,

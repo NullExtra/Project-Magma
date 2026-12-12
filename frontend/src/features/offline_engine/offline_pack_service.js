@@ -2,7 +2,8 @@ import { api_get } from "../../shared_api_client.js";
 import {
   save_offline_pack,
   save_location_slot,
-  get_latest_offline_pack
+  get_latest_offline_pack,
+  normalize_epoch_seconds
 } from "./offline_db.js";
 import { normalize_offline_pack_payload } from "./mock_offline_data.js";
 
@@ -47,7 +48,7 @@ export async function download_and_save_offline_pack({
       : "Tersimpan Offline";
 
   await save_location_slot({
-    slot_id: "slot_primary",
+    slot_id: "my_location",
     lat: saved_pack.lat,
     lng: saved_pack.lng,
     label: saved_pack.label,
@@ -88,7 +89,11 @@ export async function check_offline_pack_update({ lat, lng, current_hash }) {
   } catch {
     const latest_local = await get_latest_offline_pack();
     const age_seconds = latest_local
-      ? Math.floor((Date.now() - (latest_local.fetched_at_epoch || 0)) / 1000)
+      ? Math.max(
+          0,
+          Math.floor(Date.now() / 1000) -
+            normalize_epoch_seconds(latest_local.fetched_at_epoch)
+        )
       : Number.POSITIVE_INFINITY;
     const ttl_seconds = Math.max(latest_local?.ttl_seconds || 7200, 3600);
 

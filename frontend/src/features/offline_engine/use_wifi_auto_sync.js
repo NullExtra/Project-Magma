@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   get_latest_offline_pack,
+  normalize_epoch_seconds,
   OFFLINE_PACK_UPDATED_EVENT
 } from "./offline_db.js";
 import {
@@ -69,10 +70,12 @@ export function detect_network_profile() {
 }
 
 export function format_relative_age_id(fetched_at_epoch, now_epoch = Date.now()) {
-  if (!fetched_at_epoch) {
+  const fetched_seconds = normalize_epoch_seconds(fetched_at_epoch);
+  if (!fetched_seconds) {
     return "belum tersimpan";
   }
-  const diff_seconds = Math.max(0, Math.floor((now_epoch - fetched_at_epoch) / 1000));
+  const now_seconds = normalize_epoch_seconds(now_epoch);
+  const diff_seconds = Math.max(0, now_seconds - fetched_seconds);
   if (diff_seconds < 60) {
     return "baru saja";
   }
@@ -142,8 +145,10 @@ export function use_wifi_auto_sync() {
         return { updated: false, reason: "no_saved_pack" };
       }
 
-      const age_seconds = Math.floor(
-        (Date.now() - (existing_pack.fetched_at_epoch || 0)) / 1000
+      const age_seconds = Math.max(
+        0,
+        Math.floor(Date.now() / 1000) -
+          normalize_epoch_seconds(existing_pack.fetched_at_epoch)
       );
       const effective_ttl_seconds = Math.max(
         Number(existing_pack.ttl_seconds || 7200),
@@ -259,8 +264,11 @@ export function use_wifi_auto_sync() {
     : null;
 
   const is_stale = latest_pack
-    ? (clock_epoch - (latest_pack.fetched_at_epoch || 0)) / 1000 >=
-      Math.max(Number(latest_pack.ttl_seconds || 7200), MIN_AUTO_SYNC_TTL_SECONDS)
+    ? Math.max(
+        0,
+        normalize_epoch_seconds(clock_epoch) -
+          normalize_epoch_seconds(latest_pack.fetched_at_epoch)
+      ) >= Math.max(Number(latest_pack.ttl_seconds || 7200), MIN_AUTO_SYNC_TTL_SECONDS)
     : false;
 
   let freshness_status_text = "Belum Ada Paket Offline — Simpan wilayah di peta";
