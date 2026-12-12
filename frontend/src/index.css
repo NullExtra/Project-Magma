@@ -7,11 +7,18 @@ html {
   overflow-y: scroll;
   background-color: #f7f7f5;
   color: #141413;
+  scroll-behavior: smooth;
 }
 
 body {
   line-height: 1.55;
   letter-spacing: -0.005em;
+  caret-color: #141413;
+}
+
+::selection {
+  background-color: #141413;
+  color: #ffffff;
 }
 
 :root {
@@ -26,9 +33,13 @@ body {
   --signal-siaga: #b45309;
   --signal-waspada: #b45309;
   --signal-aman: #15803d;
-  --signal-context: #141413;
+  --signal-context: #0b6e8a;
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.2, 0.8, 0.2, 1);
   --surface-specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   --surface-shadow: 0 1px 2px rgba(20, 20, 19, 0.04);
+  --surface-shadow-hover: 0 6px 18px -4px rgba(20, 20, 19, 0.08), 0 2px 6px rgba(20, 20, 19, 0.04);
 }
 
 .genting-emergency-mode {
@@ -48,6 +59,7 @@ body {
   --surface-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
+  caret-color: #f5f5f2;
 }
 
 /* Mengurung stacking context Leaflet agar kontrol & layer peta tidak pernah menimpa sticky header. */
@@ -61,28 +73,63 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.genting-balance {
+  text-wrap: balance;
+}
+
+.genting-pretty {
+  text-wrap: pretty;
+}
+
 .genting-surface-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-precision);
   box-shadow: var(--surface-shadow);
 }
 
-.genting-btn-tactile {
+.genting-card-interactive {
   transition:
-    transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 90ms ease,
-    border-color 90ms ease,
-    box-shadow 90ms ease;
+    transform 160ms var(--ease-out-quart),
+    border-color 160ms var(--ease-out-quart),
+    box-shadow 180ms var(--ease-out-quart);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .genting-card-interactive:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--surface-shadow-hover);
+  }
+}
+
+.genting-card-interactive:active {
+  transform: scale(0.992);
+  transition-duration: 80ms;
+}
+
+.genting-btn-tactile {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 140ms var(--ease-out-quart),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.genting-btn-tactile:focus-visible {
+  outline: 2px solid #141413;
+  outline-offset: 2px;
 }
 
 .genting-btn-tactile:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.975) translateY(0.5px);
+  transition-duration: 75ms;
 }
 
 @keyframes genting_panel_enter {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -91,7 +138,7 @@ body {
 }
 
 .genting-panel-enter {
-  animation: genting_panel_enter 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: genting_panel_enter 200ms var(--ease-out-quint) both;
 }
 
 @keyframes genting_stagger_in {
@@ -106,7 +153,7 @@ body {
 }
 
 .genting-stagger-item {
-  animation: genting_stagger_in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: genting_stagger_in 180ms var(--ease-out-quint) both;
   animation-delay: calc(var(--stagger-index, 0) * 35ms);
 }
 
@@ -123,7 +170,7 @@ body {
 }
 
 .genting-radar-pulse {
-  animation: genting_radar_pulse 2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  animation: genting_radar_pulse 2s var(--ease-out-quart) infinite;
 }
 
 .genting-hazard-stripe-emergency {
@@ -154,13 +201,18 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .genting-panel-enter,
   .genting-stagger-item,
   .genting-radar-pulse {
     animation: none !important;
   }
 
-  .genting-btn-tactile {
+  .genting-btn-tactile,
+  .genting-card-interactive {
     transition: none !important;
   }
 }

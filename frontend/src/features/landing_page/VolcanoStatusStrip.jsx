@@ -6,25 +6,25 @@ const STATUS_TIERS = [
   {
     key: "awas",
     label: "Awas (Lv. IV)",
-    accent_bar: "border-t-[3px] border-t-[#C81E1E]",
+    accent_bar: "border-t-2 border-t-[#C81E1E]",
     dot_color: "bg-[#C81E1E]"
   },
   {
     key: "siaga",
     label: "Siaga (Lv. III)",
-    accent_bar: "border-t-[3px] border-t-[#B45309]",
+    accent_bar: "border-t-2 border-t-[#B45309]",
     dot_color: "bg-[#B45309]"
   },
   {
     key: "waspada",
     label: "Waspada (Lv. II)",
-    accent_bar: "border-t-[3px] border-t-[#B45309]",
+    accent_bar: "border-t-2 border-t-[#B45309]",
     dot_color: "bg-[#B45309]"
   },
   {
     key: "normal",
     label: "Normal (Lv. I)",
-    accent_bar: "border-t-[3px] border-t-[#15803D]",
+    accent_bar: "border-t-2 border-t-[#15803D]",
     dot_color: "bg-[#15803D]"
   }
 ];
@@ -61,9 +61,9 @@ export default function VolcanoStatusStrip() {
   }, []);
 
   return (
-    <div className="min-h-[112px] border-t border-[#E6E5E0] bg-[#FFFFFF] px-4 py-4 sm:px-8 sm:py-5">
+    <div className="min-h-[116px] border-t border-[#E6E5E0] bg-[#FFFFFF] px-4 py-4 sm:px-8 sm:py-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#5C5C57]">
+        <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-[#141413]">
           <VolcanoIcon size={15} className="text-[#141413]" />
           <span>Status Gunung Api Nasional</span>
         </div>
@@ -78,7 +78,7 @@ export default function VolcanoStatusStrip() {
           return (
             <div
               key={tier.key}
-              className={`rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3 py-2.5 ${tier.accent_bar}`}
+              className={`rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3.5 py-2.5 ${tier.accent_bar}`}
             >
               <div className="flex items-center gap-1.5 text-xs font-medium text-[#5C5C57]">
                 <span
@@ -87,7 +87,7 @@ export default function VolcanoStatusStrip() {
                 />
                 <span className="truncate">{tier.label}</span>
               </div>
-              <div className="genting-tabular mt-1 font-mono text-2xl font-semibold text-[#141413]">
+              <div className="genting-tabular mt-1 font-mono text-2xl font-semibold leading-tight text-[#141413]">
                 {summary_state.is_loading
                   ? "--"
                   : metric_value !== null

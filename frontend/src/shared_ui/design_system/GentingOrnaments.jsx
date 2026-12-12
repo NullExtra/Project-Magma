@@ -56,9 +56,9 @@ export function HazardStripeAccent({
 
 export function MapScaleDivider({ label = "", scale_text = "", className = "" }) {
   return (
-    <div className={`flex items-center gap-2 py-1 ${className}`.trim()}>
+    <div className={`flex items-center gap-3 py-1 ${className}`.trim()}>
       {label ? (
-        <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-[#5C5C57]">
+        <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5C5C57]">
           {label}
         </span>
       ) : null}
@@ -77,8 +77,8 @@ const BADGE_STYLE_MAP = {
   siaga: "border-[#B45309] bg-[#FFFFFF] text-[#B45309]",
   waspada: "border-[#B45309] bg-[#FFFFFF] text-[#B45309]",
   normal: "border-[#15803D] bg-[#FFFFFF] text-[#15803D]",
-  unverified: "border-dashed border-[#5C5C57] bg-[#FFFFFF] text-[#141413]",
-  context: "border-[#E6E5E0] bg-[#FFFFFF] text-[#141413]"
+  unverified: "border-dashed border-[#0B6E8A] bg-[#FFFFFF] text-[#141413]",
+  context: "border-[#E6E5E0] bg-[#FFFFFF] text-[#0B6E8A]"
 };
 
 const DEFAULT_BADGE_LABEL = {
@@ -118,14 +118,14 @@ const BUTTON_VARIANT_MAP = {
   primary_safe:
     "border-[#15803D] bg-[#15803D] text-[#FFFFFF] hover:bg-[#116932]",
   secondary_instrument:
-    "border-[#E6E5E0] bg-[#FFFFFF] text-[#141413] hover:bg-[#F7F7F5]",
+    "border-[#CFCDC6] bg-[#FFFFFF] text-[#141413] hover:border-[#9E9A8E] hover:bg-[#F7F7F5]",
   ghost_precision:
-    "border-[#E6E5E0] bg-[#F7F7F5] text-[#141413] hover:bg-[#ECEBE6]"
+    "border-[#E6E5E0] bg-[#F7F7F5] text-[#141413] hover:border-[#CFCDC6] hover:bg-[#ECEBE6]"
 };
 
 const BUTTON_SIZE_MAP = {
-  md: "min-h-[40px] px-3.5 py-2 text-sm",
-  lg: "min-h-[44px] px-4 py-2 text-sm",
+  md: "min-h-[42px] px-3.5 py-2 text-sm",
+  lg: "min-h-[46px] px-4.5 py-2.5 text-sm",
   emergency: "min-h-[56px] px-5 py-3 text-base"
 };
 
@@ -157,7 +157,7 @@ export function TactileButton({
       {show_notch ? (
         <span
           aria-hidden="true"
-          className="h-1.5 w-1.5 rounded-full bg-current opacity-50"
+          className="h-1.5 w-1.5 rounded-full bg-current opacity-45"
         />
       ) : null}
       {icon_left ? <span className="inline-flex shrink-0">{icon_left}</span> : null}
@@ -167,18 +167,18 @@ export function TactileButton({
   );
 }
 
-const CARD_TONE_BORDER = {
-  awas: "border-l-[3px] border-l-[#C81E1E]",
-  siaga: "border-l-[3px] border-l-[#B45309]",
-  waspada: "border-l-[3px] border-l-[#B45309]",
-  aman: "border-l-[3px] border-l-[#15803D]",
-  context: "border-l-[3px] border-l-[#141413]",
-  neutral: "border-l-[3px] border-l-[#5C5C57]"
+const CARD_TONE_TOP = {
+  awas: "border-t-2 border-t-[#C81E1E]",
+  siaga: "border-t-2 border-t-[#B45309]",
+  waspada: "border-t-2 border-t-[#B45309]",
+  aman: "border-t-2 border-t-[#15803D]",
+  context: "border-t-2 border-t-[#0B6E8A]",
+  neutral: "border-t-2 border-t-[#5C5C57]"
 };
 
 const CARD_PADDING_MAP = {
-  compact: "p-3.5",
-  normal: "p-5",
+  compact: "p-4",
+  normal: "p-5 sm:p-6",
   none: "p-0"
 };
 
@@ -189,32 +189,36 @@ export function CivicCard({
   status_tone = null,
   badge = null,
   padding = "normal",
+  interactive = false,
   className = "",
   children
 }) {
-  const tone_class = status_tone ? CARD_TONE_BORDER[status_tone] || "" : "";
+  const tone_class = status_tone ? CARD_TONE_TOP[status_tone] || "" : "";
   const pad_class = CARD_PADDING_MAP[padding] || CARD_PADDING_MAP.normal;
+  const interactive_class = interactive ? "genting-card-interactive" : "";
   const has_header = Boolean(title || subtitle || badge || header_rail);
 
   return (
     <section
-      className={`genting-surface-card rounded-xl text-[#141413] ${tone_class} ${pad_class} ${className}`.trim()}
+      className={`genting-surface-card rounded-xl text-[#141413] ${tone_class} ${pad_class} ${interactive_class} ${className}`.trim()}
     >
       {has_header ? (
         <div
-          className={`flex flex-wrap items-start justify-between gap-2 ${
-            children ? "mb-3.5 border-b border-[#E6E5E0] pb-3" : ""
+          className={`flex items-start justify-between gap-3 ${
+            children ? "mb-4 border-b border-[#E6E5E0] pb-3.5" : ""
           }`}
         >
-          <div className="min-w-0 flex-1 space-y-1">
+          <div className="min-w-0 flex-1 space-y-1.5">
             {badge ? <div>{badge}</div> : null}
             {title ? (
-              <h2 className="text-base font-bold tracking-tight text-[#141413]">
+              <h2 className="text-base font-bold leading-snug tracking-tight text-[#141413]">
                 {title}
               </h2>
             ) : null}
             {subtitle ? (
-              <p className="text-xs text-[#5C5C57]">{subtitle}</p>
+              <p className="genting-pretty text-sm leading-relaxed text-[#5C5C57]">
+                {subtitle}
+              </p>
             ) : null}
           </div>
           {header_rail ? <div className="shrink-0">{header_rail}</div> : null}
@@ -230,7 +234,7 @@ const RAIL_COLOR_MAP = {
   siaga: "bg-[#B45309]",
   waspada: "bg-[#B45309]",
   aman: "bg-[#15803D]",
-  context: "bg-[#141413]",
+  context: "bg-[#0B6E8A]",
   neutral: "bg-[#5C5C57]"
 };
 
@@ -252,13 +256,15 @@ export function ListRowRail({
       type={onClick ? "button" : undefined}
       onClick={onClick || undefined}
       style={{ "--stagger-index": stagger_index }}
-      className={`genting-stagger-item group relative flex min-h-[52px] w-full items-center gap-3 rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] py-2.5 pl-4 pr-3 text-left transition-colors duration-100 ${
-        onClick ? "hover:border-[#CFCDC6] hover:bg-[#F7F7F5]" : ""
+      className={`genting-stagger-item group relative flex min-h-[52px] w-full items-center gap-3 rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] py-2.5 pl-4 pr-3 text-left transition-colors duration-150 ${
+        onClick
+          ? "genting-btn-tactile hover:border-[#CFCDC6] hover:bg-[#F7F7F5]"
+          : ""
       } ${className}`.trim()}
     >
       <span
         aria-hidden="true"
-        className={`absolute inset-y-2 left-1.5 w-[3px] rounded-full ${rail_color}`}
+        className={`h-2 w-2 shrink-0 rounded-full ${rail_color}`}
       />
       {icon ? (
         <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] text-[#141413]">

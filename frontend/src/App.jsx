@@ -65,6 +65,13 @@ export default function App() {
   const [is_genting_mode, set_is_genting_mode] = useState(false);
   const [active_tab, set_active_tab] = useState(resolve_initial_tab);
 
+  const handle_switch_tab = (next_tab_id) => {
+    set_active_tab(next_tab_id);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  };
+
   if (is_genting_mode) {
     return (
       <div className="genting-emergency-mode genting-instant-mode min-h-screen bg-[#000000] text-[#F5F5F2]">
@@ -74,14 +81,14 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] pb-24 text-[#141413] lg:pb-10">
+    <div className="min-h-screen bg-[#F7F7F5] pb-24 text-[#141413] lg:pb-12">
       <header className="sticky top-0 z-50 border-b border-[#E6E5E0] bg-[#FFFFFF]">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
-              onClick={() => set_active_tab("beranda")}
-              className="flex shrink-0 items-center gap-2 rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#141413]"
+              onClick={() => handle_switch_tab("beranda")}
+              className="genting-btn-tactile flex shrink-0 items-center gap-2 rounded-lg px-1 py-1 text-left"
               aria-label="Kembali ke Beranda GENTING"
             >
               <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#141413] text-[#FFFFFF]">
@@ -107,7 +114,7 @@ export default function App() {
                 <button
                   key={tab_item.tab_id}
                   type="button"
-                  onClick={() => set_active_tab(tab_item.tab_id)}
+                  onClick={() => handle_switch_tab(tab_item.tab_id)}
                   aria-current={is_active ? "page" : undefined}
                   className={`genting-btn-tactile relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold ${
                     is_active
@@ -147,7 +154,7 @@ export default function App() {
         <div key={active_tab} className="genting-panel-enter space-y-6">
           {active_tab === "beranda" && (
             <LandingPageView
-              on_navigate_tab={set_active_tab}
+              on_navigate_tab={handle_switch_tab}
               on_enter_genting={() => set_is_genting_mode(true)}
             />
           )}
@@ -179,7 +186,7 @@ export default function App() {
               <button
                 key={tab_item.tab_id}
                 type="button"
-                onClick={() => set_active_tab(tab_item.tab_id)}
+                onClick={() => handle_switch_tab(tab_item.tab_id)}
                 aria-current={is_active ? "page" : undefined}
                 className={`genting-btn-tactile relative flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-semibold ${
                   is_active ? "text-[#141413]" : "text-[#5C5C57] hover:text-[#141413]"
