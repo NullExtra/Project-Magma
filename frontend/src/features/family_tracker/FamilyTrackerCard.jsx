@@ -193,7 +193,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
             <button
               type="button"
               onClick={() => set_is_sharing((prev) => !prev)}
-              className="genting-btn-tactile rounded-md border border-[#E6E5E0] bg-[#FFFFFF] px-2.5 py-1 text-xs font-semibold text-[#141413] hover:bg-[#F7F7F5]"
+              className="genting-btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#E6E5E0] bg-[#FFFFFF] px-3 text-sm font-semibold text-[#141413] hover:bg-[#F7F7F5]"
             >
               {is_sharing ? "Tutup QR" : "QR"}
             </button>
@@ -204,7 +204,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
               set_is_editing((prev) => !prev);
               set_slot_message(null);
             }}
-            className={`genting-btn-tactile rounded-md border px-2.5 py-1 text-xs font-semibold ${
+            className={`genting-btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-md border px-3 text-sm font-semibold ${
               stored_record
                 ? "border-[#E6E5E0] bg-[#FFFFFF] text-[#141413] hover:bg-[#F7F7F5]"
                 : "border-[#141413] bg-[#F7F7F5] text-[#141413] hover:bg-[#ECEBE6]"
@@ -225,7 +225,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
               value={draft.label}
               onChange={update_draft("label")}
               maxLength={60}
-              className="w-full rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-2.5 py-1.5 text-sm font-medium text-[#141413] focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
+              className="min-h-[44px] w-full rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-3 py-2 text-sm font-medium text-[#141413] focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
               aria-label="Nama titik"
             />
           </div>
@@ -246,20 +246,20 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
                   }
                 }}
                 placeholder="Ketik nama desa / kota..."
-                className="min-w-0 flex-1 rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-2.5 py-1.5 text-xs text-[#141413] focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
+                className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-3 py-2 text-sm text-[#141413] focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handle_search_address}
                 disabled={is_searching_addr}
-                className="genting-btn-tactile rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-2.5 py-1.5 font-semibold text-[#141413] hover:bg-[#F7F7F5]"
+                className="genting-btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3 text-sm font-semibold text-[#141413] hover:bg-[#F7F7F5]"
               >
                 {is_searching_addr ? "..." : "Cari"}
               </button>
               <button
                 type="button"
                 onClick={fill_from_gps}
-                className="genting-btn-tactile rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-2.5 py-1.5 font-semibold text-[#141413] hover:bg-[#F7F7F5]"
+                className="genting-btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3 text-sm font-semibold text-[#141413] hover:bg-[#F7F7F5]"
               >
                 GPS
               </button>
@@ -282,7 +282,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
                       set_address_results([]);
                       set_slot_message(`Titik dipilih: ${item.label}`);
                     }}
-                    className="w-full px-2.5 py-1.5 text-left text-xs text-[#141413] hover:bg-[#F7F7F5]"
+                    className="min-h-[44px] w-full px-3 py-2 text-left text-sm text-[#141413] hover:bg-[#F7F7F5]"
                   >
                     {item.label}
                   </button>
@@ -301,7 +301,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
                 onChange={update_draft("lat")}
                 inputMode="decimal"
                 placeholder="Lintang"
-                className="genting-tabular w-full rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-2 py-1.5 font-mono text-xs text-[#141413]"
+                className="genting-tabular min-h-[44px] w-full rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-3 py-2 font-mono text-sm text-[#141413]"
                 aria-label="Lintang"
               />
               <input
@@ -309,7 +309,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
                 onChange={update_draft("lng")}
                 inputMode="decimal"
                 placeholder="Bujur"
-                className="genting-tabular w-full rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-2 py-1.5 font-mono text-xs text-[#141413]"
+                className="genting-tabular min-h-[44px] w-full rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-3 py-2 font-mono text-sm text-[#141413]"
                 aria-label="Bujur"
               />
             </div>
@@ -324,7 +324,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
               type="button"
               onClick={save_and_check}
               disabled={is_busy}
-              className="genting-btn-tactile rounded-lg bg-[#15803D] px-3 py-1.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#116932] disabled:opacity-50"
+              className="genting-btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#15803D] px-4 text-sm font-semibold text-[#FFFFFF] hover:bg-[#116932] disabled:opacity-50"
             >
               {is_busy ? "Menyimpan..." : "Simpan Lokasi"}
             </button>
@@ -334,7 +334,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
                 set_is_editing(false);
                 set_slot_message(null);
               }}
-              className="genting-btn-tactile rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#5C5C57] hover:bg-[#F7F7F5]"
+              className="genting-btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-4 text-sm font-semibold text-[#5C5C57] hover:bg-[#F7F7F5]"
             >
               Batal
             </button>
