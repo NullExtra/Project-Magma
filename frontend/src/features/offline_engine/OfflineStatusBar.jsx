@@ -2,7 +2,10 @@ import { useState } from "react";
 import { use_wifi_auto_sync } from "./use_wifi_auto_sync.js";
 import { use_forum_outbox } from "./use_forum_outbox.js";
 import { MAX_PACK_SIZE_BYTES } from "./offline_db.js";
-import { OfflineShieldIcon } from "../../shared_ui/design_system/index.js";
+import {
+  OfflineShieldIcon,
+  WifiSyncIcon
+} from "../../shared_ui/design_system/index.js";
 
 export default function OfflineStatusBar() {
   const [is_drawer_open, set_is_drawer_open] = useState(false);
@@ -31,21 +34,28 @@ export default function OfflineStatusBar() {
   const [test_outbox_feedback, set_test_outbox_feedback] = useState("");
 
   let pill_label = "Belum Disimpan";
-  let dot_color = "bg-[#5C5C57]";
-  if (latest_pack) {
+  let icon_color = "text-[#5C5C57]";
+  let use_wifi_icon = false;
+
+  if (is_syncing) {
+    pill_label = "Memperbarui...";
+    icon_color = "text-[#141413]";
+    use_wifi_icon = true;
+  } else if (latest_pack) {
     if (!is_online) {
       pill_label = "Mode Offline";
-      dot_color = "bg-[#B45309]";
+      icon_color = "text-[#B45309]";
     } else if (is_stale) {
       pill_label = "Perlu Pembaruan";
-      dot_color = "bg-[#B45309]";
+      icon_color = "text-[#B45309]";
+      use_wifi_icon = true;
     } else {
-      pill_label = "Offline Siap";
-      dot_color = "bg-[#15803D]";
+      pill_label = "Siap Offline";
+      icon_color = "text-[#15803D]";
     }
   } else if (!is_online) {
     pill_label = "Tanpa Sinyal";
-    dot_color = "bg-[#B45309]";
+    icon_color = "text-[#B45309]";
   }
 
   const size_kb = latest_pack?.size_bytes
@@ -75,20 +85,20 @@ export default function OfflineStatusBar() {
   };
 
   return (
-    <div className="relative inline-block">
+    <div className="relative inline-block min-w-0">
       <div className="flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => set_is_drawer_open((prev) => !prev)}
           aria-expanded={is_drawer_open}
           title={freshness_status_text}
-          className="genting-btn-tactile inline-flex h-8 items-center gap-1.5 rounded-full border border-[#E6E5E0] bg-[#F7F7F5] px-2.5 text-xs font-medium text-[#141413] hover:bg-[#ECEBE6]"
+          className="genting-btn-tactile inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-[#E6E5E0] bg-[#F7F7F5] px-2.5 text-xs font-semibold text-[#141413] hover:bg-[#ECEBE6]"
         >
-          <span
-            aria-hidden="true"
-            className={`inline-block h-2 w-2 rounded-full ${dot_color}`}
-          />
-          <OfflineShieldIcon size={13} className="hidden text-[#5C5C57] sm:inline-block" />
+          {use_wifi_icon ? (
+            <WifiSyncIcon size={14} className={`shrink-0 ${icon_color}`} />
+          ) : (
+            <OfflineShieldIcon size={14} className={`shrink-0 ${icon_color}`} />
+          )}
           <span className="truncate">{pill_label}</span>
         </button>
 
@@ -96,7 +106,7 @@ export default function OfflineStatusBar() {
           <button
             type="button"
             onClick={() => set_is_drawer_open(true)}
-            className="genting-tabular rounded-full border border-[#B45309] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#B45309]"
+            className="genting-tabular shrink-0 rounded-full border border-[#B45309] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#B45309]"
           >
             {pending_count} tertunda
           </button>
@@ -104,9 +114,12 @@ export default function OfflineStatusBar() {
       </div>
 
       {is_drawer_open && (
-        <div className="absolute left-0 top-full z-[60] mt-2 w-80 max-w-[92vw] rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-4 text-xs text-[#141413] shadow-lg">
+        <div className="fixed inset-x-3 top-[68px] z-[60] rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-4 text-xs text-[#141413] shadow-lg sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-2 sm:w-80">
           <div className="flex items-center justify-between border-b border-[#E6E5E0] pb-2.5">
-            <span className="font-bold text-[#141413]">Panduan Offline</span>
+            <span className="inline-flex items-center gap-1.5 font-bold text-[#141413]">
+              <OfflineShieldIcon size={15} className={icon_color} />
+              <span>Panduan Offline</span>
+            </span>
             <button
               type="button"
               onClick={() => set_is_drawer_open(false)}
@@ -130,7 +143,8 @@ export default function OfflineStatusBar() {
               </div>
             ) : (
               <p className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-2.5 text-[#5C5C57]">
-                Belum ada panduan tersimpan. Tekan <strong>Amankan Offline</strong> di atas peta.
+                Belum ada panduan tersimpan. Tekan <strong>Amankan Offline</strong> di
+                atas peta.
               </p>
             )}
 

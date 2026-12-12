@@ -353,19 +353,19 @@ export default function MapViewPanel({ sidebar_slot = null }) {
                 onChange={(event) => set_search_input(event.target.value)}
                 placeholder="Cari desa, kecamatan, atau kota..."
                 aria-label="Cari alamat atau wilayah"
-                className="min-w-[200px] flex-1 rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-3 py-2 text-sm text-[#141413] placeholder:text-[#5C5C57] focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
+                className="min-w-[140px] flex-1 rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-3 py-2 text-sm text-[#141413] placeholder:text-[#5C5C57] focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={is_searching}
-                className="genting-btn-tactile rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#141413] hover:bg-[#F7F7F5] disabled:opacity-50"
+                className="genting-btn-tactile min-h-[40px] shrink-0 rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#141413] hover:bg-[#F7F7F5] disabled:opacity-50"
               >
                 {is_searching ? "Mencari..." : "Cari"}
               </button>
               <button
                 type="button"
                 onClick={handle_use_gps_location}
-                className="genting-btn-tactile inline-flex items-center gap-1.5 rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#141413] hover:bg-[#F7F7F5]"
+                className="genting-btn-tactile inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#141413] hover:bg-[#F7F7F5]"
               >
                 <GpsTargetIcon size={14} />
                 <span>GPS</span>
@@ -420,8 +420,8 @@ export default function MapViewPanel({ sidebar_slot = null }) {
               aria-label="Peta interaktif wilayah dan rute evakuasi"
             />
 
-            {/* Tombol & Popover Layer Peta (Tertutup Default) */}
-            <div className="absolute right-3 top-3 z-[1000] flex flex-col items-end gap-2">
+            {/* Tombol Layer Peta Mengambang (Tertutup Default) */}
+            <div className="absolute right-3 top-3 z-[1000]">
               <button
                 type="button"
                 onClick={() => set_is_layer_popover_open((prev) => !prev)}
@@ -434,24 +434,25 @@ export default function MapViewPanel({ sidebar_slot = null }) {
                   {active_wms_ids.length}
                 </span>
               </button>
-
-              {is_layer_popover_open && (
-                <div className="max-h-[380px] w-80 max-w-[calc(100vw-3rem)] overflow-y-auto">
-                  <WmsLayerControlPanel
-                    wms_catalog={wms_catalog}
-                    active_wms_ids={active_wms_ids}
-                    on_toggle_wms_layer={handle_toggle_wms_layer}
-                    forecast_year={forecast_year}
-                    forecast_month={forecast_month}
-                    on_change_forecast_period={handle_change_forecast_period}
-                    show_wind_sector={show_wind_sector}
-                    on_toggle_wind_sector={set_show_wind_sector}
-                    is_online={is_online}
-                    on_close={() => set_is_layer_popover_open(false)}
-                  />
-                </div>
-              )}
             </div>
+
+            {/* Popover Layer & Legenda Responsif (Pas di layar 360px maupun desktop) */}
+            {is_layer_popover_open && (
+              <div className="absolute inset-x-3 top-14 z-[1000] max-h-[calc(100%-4.25rem)] overflow-y-auto sm:left-auto sm:right-3 sm:w-80">
+                <WmsLayerControlPanel
+                  wms_catalog={wms_catalog}
+                  active_wms_ids={active_wms_ids}
+                  on_toggle_wms_layer={handle_toggle_wms_layer}
+                  forecast_year={forecast_year}
+                  forecast_month={forecast_month}
+                  on_change_forecast_period={handle_change_forecast_period}
+                  show_wind_sector={show_wind_sector}
+                  on_toggle_wind_sector={set_show_wind_sector}
+                  is_online={is_online}
+                  on_close={() => set_is_layer_popover_open(false)}
+                />
+              </div>
+            )}
 
             {/* Info Ringkas Titik yang Diketuk */}
             {(feature_info_loading || feature_info_result) && (
@@ -649,8 +650,8 @@ export default function MapViewPanel({ sidebar_slot = null }) {
           </div>
 
           {weather_context ? (
-            <div className="mt-3 grid grid-cols-3 divide-x divide-[#E6E5E0] rounded-lg border border-[#E6E5E0] bg-[#FFFFFF]">
-              <div className="p-2.5">
+            <div className="mt-3 grid grid-cols-2 divide-y divide-[#E6E5E0] rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              <div className="min-w-0 p-2.5">
                 <div className="text-[11px] text-[#5C5C57]">Hujan</div>
                 <div className="genting-tabular mt-0.5 font-mono text-sm font-semibold text-[#141413]">
                   {weather_context.rain_current_mm} mm
@@ -659,16 +660,16 @@ export default function MapViewPanel({ sidebar_slot = null }) {
                   24j: {weather_context.rain_24h_mm} mm
                 </div>
               </div>
-              <div className="p-2.5">
+              <div className="min-w-0 border-l border-[#E6E5E0] p-2.5 sm:border-l-0">
                 <div className="text-[11px] text-[#5C5C57]">Angin</div>
                 <div className="genting-tabular mt-0.5 font-mono text-sm font-semibold text-[#141413]">
                   {weather_context.wind_speed_kmh} km/j
                 </div>
                 <div className="text-[10px] text-[#5C5C57]">Kecepatan</div>
               </div>
-              <div className="p-2.5">
+              <div className="col-span-2 min-w-0 p-2.5 sm:col-span-1">
                 <div className="text-[11px] text-[#5C5C57]">Arah Abu</div>
-                <div className="mt-0.5 text-sm font-semibold text-[#141413]">
+                <div className="mt-0.5 break-words text-sm font-semibold text-[#141413]">
                   {weather_context.wind_direction_label}
                 </div>
                 <div className="genting-tabular font-mono text-[10px] text-[#5C5C57]">
