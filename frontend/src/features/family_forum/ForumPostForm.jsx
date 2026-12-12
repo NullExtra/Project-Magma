@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { FORUM_CATEGORIES, VULNERABLE_TAGS } from "./forum_validation.js";
+import { CHIP_ACTIVE, CHIP_IDLE, INK_BUTTON, INPUT_FIELD } from "../../shared_ui/ui_classes.js";
 
 const EMPTY_FORM = {
   category: "safe",
@@ -11,7 +12,7 @@ const EMPTY_FORM = {
   contact_hint: ""
 };
 
-const INPUT_CLASS = "mt-1 w-full rounded border border-slate-400 px-3 py-2 text-base";
+const LABEL_CLASS = "text-sm font-semibold text-[#141413]";
 
 export default function ForumPostForm({ on_submit_post, is_sending }) {
   const [form_values, set_form_values] = useState(EMPTY_FORM);
@@ -35,18 +36,14 @@ export default function ForumPostForm({ on_submit_post, is_sending }) {
   }
 
   return (
-    <form onSubmit={handle_submit} className="space-y-3">
+    <form onSubmit={handle_submit} className="space-y-4">
       <fieldset>
-        <legend className="text-sm font-bold">Jenis kabar</legend>
-        <div className="mt-1 flex flex-wrap gap-2">
+        <legend className={LABEL_CLASS}>Jenis kabar</legend>
+        <div className="mt-1.5 flex flex-wrap gap-2">
           {FORUM_CATEGORIES.map((item) => (
             <label
               key={item.category}
-              className={`cursor-pointer rounded border px-3 py-2 text-sm font-semibold ${
-                form_values.category === item.category
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-slate-400 bg-white"
-              }`}
+              className={`cursor-pointer ${form_values.category === item.category ? CHIP_ACTIVE : CHIP_IDLE}`}
             >
               <input
                 type="radio"
@@ -64,15 +61,15 @@ export default function ForumPostForm({ on_submit_post, is_sending }) {
 
       {form_values.category === "need_help" && (
         <fieldset>
-          <legend className="text-sm font-bold">Kelompok rentan (centang bila ada)</legend>
-          <div className="mt-1 flex flex-wrap gap-3">
+          <legend className={LABEL_CLASS}>Kelompok rentan (centang bila ada)</legend>
+          <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-2">
             {VULNERABLE_TAGS.map((item) => (
-              <label key={item.tag} className="flex items-center gap-2 text-sm">
+              <label key={item.tag} className="flex min-h-[40px] items-center gap-2 text-sm text-[#141413]">
                 <input
                   type="checkbox"
                   checked={form_values.vulnerable_tags.includes(item.tag)}
                   onChange={() => toggle_tag(item.tag)}
-                  className="h-5 w-5"
+                  className="h-5 w-5 accent-[#141413]"
                 />
                 {item.label}
               </label>
@@ -82,36 +79,38 @@ export default function ForumPostForm({ on_submit_post, is_sending }) {
       )}
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="text-sm font-bold">
-          Nama orang / keluarga yang dikabarkan *
-          <input value={form_values.person_name} onChange={update_field("person_name")} maxLength={80} className={INPUT_CLASS} />
+        <label className={LABEL_CLASS}>
+          Nama orang / keluarga *
+          <input value={form_values.person_name} onChange={update_field("person_name")} maxLength={80} className={INPUT_FIELD} />
         </label>
-        <label className="text-sm font-bold">
+        <label className={LABEL_CLASS}>
           Nama pelapor
-          <input value={form_values.reporter_name} onChange={update_field("reporter_name")} maxLength={60} className={INPUT_CLASS} />
+          <input value={form_values.reporter_name} onChange={update_field("reporter_name")} maxLength={60} className={INPUT_FIELD} />
         </label>
-        <label className="text-sm font-bold">
+        <label className={LABEL_CLASS}>
           Lokasi / patokan
-          <input value={form_values.location_note} onChange={update_field("location_note")} maxLength={120} className={INPUT_CLASS} />
+          <input value={form_values.location_note} onChange={update_field("location_note")} maxLength={120} className={INPUT_FIELD} />
         </label>
-        <label className="text-sm font-bold">
-          Petunjuk kontak (mis. HP Ketua RT)
-          <input value={form_values.contact_hint} onChange={update_field("contact_hint")} maxLength={60} className={INPUT_CLASS} />
+        <label className={LABEL_CLASS}>
+          Petunjuk kontak
+          <input
+            value={form_values.contact_hint}
+            onChange={update_field("contact_hint")}
+            maxLength={60}
+            placeholder="mis. HP Ketua RT"
+            className={INPUT_FIELD}
+          />
         </label>
       </div>
 
-      <label className="block text-sm font-bold">
+      <label className={`block ${LABEL_CLASS}`}>
         Pesan *
-        <textarea value={form_values.message} onChange={update_field("message")} maxLength={500} rows={3} className={INPUT_CLASS} />
+        <textarea value={form_values.message} onChange={update_field("message")} maxLength={500} rows={3} className={INPUT_FIELD} />
       </label>
 
-      <p className="text-xs text-slate-600">Jangan menulis NIK, nomor KK, atau data KTP.</p>
+      <p className="text-xs text-[#5C5C57]">Jangan menulis NIK, nomor KK, atau data KTP.</p>
 
-      <button
-        type="submit"
-        disabled={is_sending}
-        className="w-full rounded-md bg-slate-900 px-4 py-3 text-base font-bold text-white disabled:opacity-50"
-      >
+      <button type="submit" disabled={is_sending} className={`${INK_BUTTON} min-h-[48px] w-full text-base`}>
         {is_sending ? "Mengirim…" : "Kirim Kabar"}
       </button>
     </form>

@@ -1,7 +1,25 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
+import { FamilyBeaconIcon, OfflineShieldIcon } from "../../shared_ui/design_system/index.js";
+import { INK_BUTTON } from "../../shared_ui/ui_classes.js";
 import { clear_family_link_params, save_location_with_pack } from "./family_link.js";
 
-// Layar penyambut untuk orang tua: satu tombol besar, tanpa login.
+const RESULT_DISPLAY = {
+  saved_full: {
+    rail: "border-l-[#15803D]",
+    text: "Tersimpan! Panduan darurat bisa dibuka walau tanpa sinyal."
+  },
+  saved_location_only: {
+    rail: "border-l-[#B45309]",
+    text: "Lokasi rumah tersimpan. Panduan lengkap akan diunduh saat ada sinyal."
+  },
+  failed: {
+    rail: "border-l-[#C81E1E]",
+    text: "Gagal menyimpan di HP ini. Coba lagi atau minta bantuan keluarga."
+  }
+};
+
+// Layar penyambut untuk orang tua: huruf besar, satu tombol besar, tanpa login.
 export default function FamilyLinkWelcome({ family_link, on_close }) {
   const [save_status, set_save_status] = useState("idle");
 
@@ -20,43 +38,52 @@ export default function FamilyLinkWelcome({ family_link, on_close }) {
     on_close();
   }
 
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 overflow-y-auto bg-white p-6 text-center text-slate-900">
-      <p className="text-lg font-semibold">Anak Anda membagikan panduan darurat untuk:</p>
-      <p className="text-3xl font-extrabold">{family_link.label}</p>
+  const result_display = RESULT_DISPLAY[save_status];
 
-      {save_status === "idle" || save_status === "saving" ? (
-        <button
-          type="button"
-          onClick={handle_save}
-          disabled={save_status === "saving"}
-          className="w-full max-w-md rounded-2xl bg-red-700 px-6 py-8 text-2xl font-extrabold leading-snug text-white disabled:opacity-60"
-        >
-          {save_status === "saving"
-            ? "Menyimpan…"
-            : "Simpan Panduan Darurat Rumah Kita (Bisa Tanpa Sinyal)"}
-        </button>
-      ) : (
-        <div className="w-full max-w-md space-y-4">
-          <p
-            className={`rounded-xl p-4 text-xl font-bold ${
-              save_status === "saved_full" ? "bg-emerald-100 text-emerald-900" : "bg-amber-100 text-amber-900"
-            }`}
-          >
-            {save_status === "saved_full" && "Tersimpan! Panduan darurat bisa dibuka walau tanpa sinyal."}
-            {save_status === "saved_location_only" &&
-              "Lokasi rumah tersimpan. Panduan lengkap akan diunduh saat ada sinyal."}
-            {save_status === "failed" && "Gagal menyimpan di HP ini. Coba lagi atau minta bantuan keluarga."}
-          </p>
+  // Dirender langsung ke body: panel tab memakai animasi transform yang
+  // membuat posisi fixed terkurung di dalam panel, bukan menutupi layar.
+  return createPortal(
+    <div className="fixed inset-0 z-[60] overflow-y-auto bg-[#F7F7F5] text-[#141413]">
+      <div className="mx-auto flex min-h-full max-w-lg flex-col justify-center gap-8 px-6 py-10 text-center">
+        <div className="space-y-3">
+          <span className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-[#E6E5E0] bg-[#FFFFFF]">
+            <FamilyBeaconIcon size={36} />
+          </span>
+          <p className="text-xl text-[#5C5C57]">Keluarga Anda membagikan panduan darurat untuk:</p>
+          <p className="text-4xl font-bold leading-tight tracking-tight">{family_link.label}</p>
+        </div>
+
+        {result_display ? (
+          <div className="space-y-4">
+            <p
+              role="status"
+              className={`rounded-xl border border-[#E6E5E0] border-l-4 bg-[#FFFFFF] p-5 text-left text-xl font-semibold leading-snug ${result_display.rail}`}
+            >
+              {result_display.text}
+            </p>
+            <button type="button" onClick={handle_close} className={`${INK_BUTTON} min-h-[64px] w-full text-xl`}>
+              Buka Aplikasi
+            </button>
+          </div>
+        ) : (
           <button
             type="button"
-            onClick={handle_close}
-            className="w-full rounded-2xl bg-slate-900 px-6 py-5 text-xl font-bold text-white"
+            onClick={handle_save}
+            disabled={save_status === "saving"}
+            className="genting-btn-tactile flex min-h-[96px] w-full items-center justify-center gap-4 rounded-2xl bg-[#15803D] px-6 py-6 text-left text-2xl font-bold leading-snug text-[#FFFFFF] hover:bg-[#116932] disabled:opacity-60"
           >
-            Buka Aplikasi
+            <OfflineShieldIcon size={40} />
+            <span>
+              {save_status === "saving"
+                ? "Menyimpan…"
+                : "Simpan Panduan Darurat Rumah Kita (Bisa Tanpa Sinyal)"}
+            </span>
           </button>
-        </div>
-      )}
-    </div>
+        )}
+
+        <p className="text-base text-[#5C5C57]">Tidak perlu daftar atau login.</p>
+      </div>
+    </div>,
+    document.body
   );
 }
