@@ -89,9 +89,9 @@ async def build_offline_survival_pack(
     validate_indonesia_coordinates(lat, lng)
     settings = get_settings()
 
-    hazard_data, _h_src, _h_age = await fetch_my_location_official(lat, lng)
-    weather_data, _w_src, _w_age = await fetch_open_meteo_weather(lat, lng)
-    elevations, _e_src, _e_age = await fetch_open_meteo_elevation([(lat, lng)])
+    hazard_data, h_src, _h_age = await fetch_my_location_official(lat, lng)
+    weather_data, w_src, _w_age = await fetch_open_meteo_weather(lat, lng)
+    elevations, e_src, _e_age = await fetch_open_meteo_elevation([(lat, lng)])
     origin_elev = elevations[0] if elevations else None
 
     var_raw, _v_src, _v_age = await fetch_magma_resource(
@@ -136,8 +136,12 @@ async def build_offline_survival_pack(
     cap_entries = (cap_raw.get("entries") or [])[:5] if isinstance(cap_raw, dict) else []
 
     volcano_krb = hazard_data["official_hazard"].get("volcano_krb")
-    hazard_type = "volcano" if volcano_krb else ("tsunami" if hazard_data["official_hazard"].get("tsunami_krb") else "landslide")
-    evac_plan, _ev_src = await build_evacuation_points_plan(
+    hazard_type = (
+        "volcano"
+        if volcano_krb
+        else ("tsunami" if hazard_data["official_hazard"].get("tsunami_krb") else "landslide")
+    )
+    evac_plan, ev_src = await build_evacuation_points_plan(
         lat=lat,
         lng=lng,
         radius_m=radius_m,
@@ -174,6 +178,16 @@ async def build_offline_survival_pack(
         "generated_at_iso": now_iso,
         "updated_at": now_iso,
         "ttl_seconds": settings.OFFLINE_PACK_TTL_SECONDS,
+        "source_status": {
+            "official_hazard": h_src,
+            "weather": w_src,
+            "elevation": e_src,
+            "evacuation_points": ev_src,
+            "routing_sources": [
+                pt.get("source_status") or pt.get("routing_source", "mock")
+                for pt in evacuation_points
+            ],
+        },
         "location_risk": location_risk_block,
         "latest_alerts": latest_alerts_block,
         "evacuation_points": evacuation_points,

@@ -9,8 +9,10 @@ from app.core.cache_manager import get_cache_manager
 from app.core.config import get_settings
 from app.core.snapshot_loader import load_snapshot_json
 
-HTTP_TIMEOUT_SECONDS = 8.0
-OSRM_TIMEOUT_SECONDS = 5.0
+OPEN_METEO_TIMEOUT = httpx.Timeout(connect=3.0, read=6.0, write=4.0, pool=4.0)
+NOMINATIM_TIMEOUT = httpx.Timeout(connect=3.0, read=6.0, write=4.0, pool=4.0)
+OVERPASS_TIMEOUT = httpx.Timeout(connect=3.0, read=10.0, write=4.0, pool=4.0)
+OSRM_TIMEOUT = httpx.Timeout(connect=2.5, read=4.5, write=3.0, pool=3.0)
 
 COMPASS_LABELS = [
     "Utara",
@@ -22,6 +24,19 @@ COMPASS_LABELS = [
     "Barat",
     "Barat Laut",
 ]
+
+
+def build_osrm_rate_group(
+    origin_lat: float,
+    origin_lng: float,
+    dest_lat: float,
+    dest_lng: float,
+) -> str:
+    """Membuat kunci anti-polling OSRM per pasangan koordinat asal-tujuan terbulatkan."""
+    return (
+        f"osrm:foot:{round(origin_lat, 4)},{round(origin_lng, 4)}"
+        f"->{round(dest_lat, 4)},{round(dest_lng, 4)}"
+    )
 
 
 def format_wind_direction_label(degrees: Optional[float]) -> str:
@@ -72,6 +87,7 @@ def build_compass_fallback_route(
     return {
         "distance_m": int(distance_m),
         "routing_source": "compass_fallback",
+        "source_status": "compass_fallback",
         "route_geojson": {
             "type": "LineString",
             "coordinates": [
@@ -98,7 +114,7 @@ async def fetch_open_meteo_weather(lat: float, lng: float) -> Tuple[Dict[str, An
     cache_mgr = get_cache_manager()
 
     async def _fetcher() -> Dict[str, Any]:
-        async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS) as client:
+        async with httpx.AsyncClient(timeout=OPEN_METEO_TIMEOUT) as client:
             resp = await client.get(
                 settings.OPEN_METEO_WEATHER_URL,
                 params={
@@ -136,6 +152,7 @@ async def fetch_open_meteo_weather(lat: float, lng: float) -> Tuple[Dict[str, An
         fetcher=_fetcher,
         params={"lat": rounded_lat, "lng": rounded_lng},
         fallback_loader=_mock_weather,
+        fallback_source_label="fallback",
     )
 
 
@@ -160,7 +177,7 @@ async def fetch_open_meteo_elevation(
     lng_str = ",".join(str(p[1]) for p in rounded_points)
 
     async def _fetcher() -> List[float]:
-        async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS) as client:
+        async with httpx.AsyncClient(timeout=OPEN_METEO_TIMEOUT) as client:
             resp = await client.get(
                 settings.OPEN_METEO_ELEVATION_URL,
                 params={"latitude": lat_str, "longitude": lng_str},
@@ -168,7 +185,9 @@ async def fetch_open_meteo_elevation(
             resp.raise_for_status()
             data = resp.json()
             elevations = data.get("elevation") or []
-            return [round(float(val), 1) for val in elevations]
+            if len(elevations) < len(rounded_points):
+                raise ValueError("Respons elevasi Open-Meteo tidak lengkap.")
+            return [round(float(val), 1) for val in elevations[: len(rounded_points)]]
 
     return await cache_mgr.get_or_fetch(
         namespace="open_meteo_elevation",
@@ -177,6 +196,7 @@ async def fetch_open_meteo_elevation(
         fetcher=_fetcher,
         params={"lat": lat_str, "lng": lng_str},
         fallback_loader=_mock_elevation,
+        fallback_source_label="fallback",
     )
 
 
@@ -205,7 +225,7 @@ async def search_nominatim_address(query_text: str) -> Tuple[List[Dict[str, Any]
 
     async def _fetcher() -> List[Dict[str, Any]]:
         url = f"{settings.NOMINATIM_BASE_URL.rstrip('/')}/search"
-        async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS) as client:
+        async with httpx.AsyncClient(timeout=NOMINATIM_TIMEOUT) as client:
             resp = await client.get(
                 url,
                 params={"q": cleaned, "format": "jsonv2", "countrycodes": "id", "limit": 5},
@@ -231,6 +251,7 @@ async def search_nominatim_address(query_text: str) -> Tuple[List[Dict[str, Any]
         fetcher=_fetcher,
         params={"q": cleaned.lower()},
         fallback_loader=_mock_search,
+        fallback_source_label="fallback",
     )
 
 
@@ -271,7 +292,7 @@ async def fetch_overpass_facilities(
             f'way["leisure"~"pitch|park"](around:{clamped_radius},{rounded_lat},{rounded_lng});'
             f");out center 15;"
         )
-        async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS + 4.0) as client:
+        async with httpx.AsyncClient(timeout=OVERPASS_TIMEOUT) as client:
             resp = await client.post(
                 settings.OVERPASS_BASE_URL,
                 data={"data": overpass_ql},
@@ -312,6 +333,7 @@ async def fetch_overpass_facilities(
         fetcher=_fetcher,
         params={"lat": rounded_lat, "lng": rounded_lng, "radius_m": clamped_radius},
         fallback_loader=_mock_overpass,
+        fallback_source_label="fallback",
     )
 
 
@@ -321,7 +343,7 @@ async def fetch_osrm_foot_route(
     dest_lat: float,
     dest_lng: float,
 ) -> Dict[str, Any]:
-    """Mengambil rute jalan kaki GeoJSON dari OSRM dengan fallback garis kompas otomatis."""
+    """Mengambil rute jalan kaki GeoJSON dari OSRM dengan anti-polling per rute dan compass fallback."""
     settings = get_settings()
     if settings.DATA_MODE.lower() != "live":
         return build_compass_fallback_route(origin_lat, origin_lng, dest_lat, dest_lng)
@@ -333,13 +355,14 @@ async def fetch_osrm_foot_route(
         "d_lat": round(dest_lat, 4),
         "d_lng": round(dest_lng, 4),
     }
+    rate_group = build_osrm_rate_group(origin_lat, origin_lng, dest_lat, dest_lng)
 
     async def _fetcher() -> Dict[str, Any]:
         route_url = (
             f"{settings.OSRM_BASE_URL.rstrip('/')}/route/v1/foot/"
             f"{params['o_lng']},{params['o_lat']};{params['d_lng']},{params['d_lat']}"
         )
-        async with httpx.AsyncClient(timeout=OSRM_TIMEOUT_SECONDS) as client:
+        async with httpx.AsyncClient(timeout=OSRM_TIMEOUT) as client:
             resp = await client.get(
                 route_url,
                 params={"overview": "full", "geometries": "geojson"},
@@ -356,7 +379,7 @@ async def fetch_osrm_foot_route(
             "route_geojson": first_route.get("geometry"),
         }
 
-    result, _source, _age = await cache_mgr.get_or_fetch(
+    result, route_source, _age = await cache_mgr.get_or_fetch(
         namespace="osrm",
         endpoint="/route/v1/foot",
         ttl_seconds=21600,
@@ -365,8 +388,16 @@ async def fetch_osrm_foot_route(
         fallback_loader=lambda: build_compass_fallback_route(
             origin_lat, origin_lng, dest_lat, dest_lng
         ),
+        rate_group=rate_group,
+        fallback_source_label="compass_fallback",
     )
-    return result
+    normalized = dict(result)
+    normalized["source_status"] = (
+        "compass_fallback"
+        if normalized.get("routing_source") == "compass_fallback"
+        else route_source
+    )
+    return normalized
 
 
 async def build_evacuation_points_plan(
@@ -380,17 +411,24 @@ async def build_evacuation_points_plan(
     settings = get_settings()
     if settings.DATA_MODE.lower() != "live":
         sample = load_snapshot_json("evacuation_points_sample.json")
+        points = sample["points"][:max_points]
         return {
             "success": True,
             "hazard_type": hazard_type,
+            "source_status": {
+                "facilities": "mock",
+                "elevation": "mock",
+                "routing": "mock",
+                "routing_sources": [p.get("routing_source", "mock") for p in points],
+            },
             "origin": sample["origin"],
-            "points": sample["points"][:max_points],
+            "points": points,
         }, "mock"
 
     facilities, fac_source, _age = await fetch_overpass_facilities(lat, lng, radius_m=radius_m)
     selected = facilities[:max_points]
     coord_pairs = [(lat, lng)] + [(f["lat"], f["lng"]) for f in selected]
-    elevations, _e_src, _e_age = await fetch_open_meteo_elevation(coord_pairs)
+    elevations, elev_source, _e_age = await fetch_open_meteo_elevation(coord_pairs)
     origin_elev = elevations[0] if elevations else None
 
     enriched_points: List[Dict[str, Any]] = []
@@ -421,6 +459,7 @@ async def build_evacuation_points_plan(
                 "is_higher_ground": (elev_delta > 0) if elev_delta is not None else None,
                 "distance_m": route_info["distance_m"],
                 "routing_source": route_info["routing_source"],
+                "source_status": route_info.get("source_status", route_info["routing_source"]),
                 "route_geojson": route_info["route_geojson"],
                 "golden_time_minutes": golden_time,
                 "elevation_profile_samples": profile_samples,
@@ -432,9 +471,23 @@ async def build_evacuation_points_plan(
             key=lambda item: (not bool(item.get("is_higher_ground")), item["distance_m"])
         )
 
+    routing_sources = [pt["source_status"] for pt in enriched_points]
+    unique_routing = set(routing_sources)
+    routing_summary = (
+        next(iter(unique_routing))
+        if len(unique_routing) == 1
+        else ("mixed" if unique_routing else "none")
+    )
+
     return {
         "success": True,
         "hazard_type": hazard_type,
+        "source_status": {
+            "facilities": fac_source,
+            "elevation": elev_source,
+            "routing": routing_summary,
+            "routing_sources": routing_sources,
+        },
         "origin": {"lat": lat, "lng": lng, "elevation_m": origin_elev},
         "points": enriched_points,
     }, fac_source

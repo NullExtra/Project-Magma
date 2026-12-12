@@ -16,6 +16,10 @@ class ResponseCacheManager:
     def __init__(self) -> None:
         self._last_upstream_call_by_group: Dict[str, float] = {}
 
+    def reset_rate_guards(self) -> None:
+        """Mengosongkan histori jeda upstream untuk kebutuhan pengujian terisolasi."""
+        self._last_upstream_call_by_group.clear()
+
     @staticmethod
     def make_cache_key(namespace: str, endpoint: str, params: Optional[dict] = None) -> str:
         """Membuat kunci cache deterministik berformat snake_case."""
@@ -92,19 +96,22 @@ class ResponseCacheManager:
         fetcher: Callable[[], Awaitable[Any]],
         params: Optional[dict] = None,
         fallback_loader: Optional[Callable[[], Any]] = None,
+        rate_group: Optional[str] = None,
+        fallback_source_label: str = "fallback",
     ) -> Tuple[Any, str, int]:
-        """Mengambil data dari cache segar, atau fetch upstream dengan stale/mock fallback."""
+        """Mengambil data dari cache segar, atau fetch upstream dengan stale/fallback."""
         cache_key = self.make_cache_key(namespace, endpoint, params)
         cached = self.get_entry(cache_key, allow_stale=False)
         if cached is not None:
             return cached
 
         stale = self.get_entry(cache_key, allow_stale=True)
-        if not self.can_call_upstream(f"{namespace}:{endpoint}"):
+        effective_rate_group = rate_group or f"{namespace}:{endpoint}"
+        if not self.can_call_upstream(effective_rate_group):
             if stale is not None:
                 return stale
             if fallback_loader is not None:
-                return fallback_loader(), "mock", 0
+                return fallback_loader(), fallback_source_label, 0
 
         try:
             fresh_payload = await fetcher()
@@ -114,7 +121,7 @@ class ResponseCacheManager:
             if stale is not None:
                 return stale
             if fallback_loader is not None:
-                return fallback_loader(), "mock", 0
+                return fallback_loader(), fallback_source_label, 0
             raise
 
 
