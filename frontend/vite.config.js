@@ -7,13 +7,17 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icon.svg"],
+      includeAssets: [
+        "icon.svg",
+        "assets/geo_relief_backdrop.svg",
+        "assets/geo_relief_dark.svg"
+      ],
       manifest: {
         name: "GENTING — Navigasi Geologi Offline-First",
         short_name: "GENTING",
         description: "Panduan siaga bencana geologi offline-first berbasis data resmi PVMBG",
-        theme_color: "#0f172a",
-        background_color: "#0f172a",
+        theme_color: "#121311",
+        background_color: "#F6F5F0",
         display: "standalone",
         start_url: "/",
         icons: [
