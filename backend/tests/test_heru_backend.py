@@ -205,3 +205,25 @@ def test_family_forum_auto_seed_idempotency_and_anti_nik(isolated_client: TestCl
     )
     assert posts_list.status_code == 200
     assert len(posts_list.json()["posts"]) == 1
+
+    # Uji payload tepat seperti form Amirul (reporter_name kosong & seluruh 4 vulnerable_tags)
+    amirul_resp = isolated_client.post(
+        f"/api/family-forum/incidents/{target_incident_id}/posts",
+        json={
+            "client_temp_id": "amirul_form_uuid_001",
+            "category": "need_help",
+            "reporter_name": "",
+            "person_name": "Ibu Marni & Bayi",
+            "location_note": "SDN Cangkringan",
+            "vulnerable_tags": ["elderly", "toddler", "pregnant", "disability"],
+            "message": "Membutuhkan bantuan logistik dasar segera.",
+            "contact_hint": "Posko RT 01",
+        },
+    )
+    assert amirul_resp.status_code == 201
+    created_post = amirul_resp.json()["post"]
+    assert created_post["vulnerable_tags"] == ["elderly", "toddler", "pregnant", "disability"]
+
+    pack_resp = isolated_client.get("/api/offline-pack?lat=-7.542&lng=110.446")
+    assert pack_resp.status_code == 200
+    assert pack_resp.json()["latest_alerts"]["var_summary"][0]["status_label"] == "Level III (Siaga)"

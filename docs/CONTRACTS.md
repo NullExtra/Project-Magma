@@ -170,7 +170,7 @@ Setiap endpoint backend mengembalikan struktur konsisten serta header diagnostik
 
 ### 2.6 Posko Kabar & Forum Pencarian Keluarga
 - `GET /api/family-forum/incidents` — Daftar ruang posko otomatis dari insiden terbaru (`ven/latest`, `earthquake-tsunami/latest`, `ground-movement/latest`) + jumlah post per kategori.
-- `GET /api/family-forum/incidents/{incident_id}/posts?category=&q=`
+- `GET /api/family-forum/incidents/{incident_id}/posts?category=&q=` — Mengembalikan `{ "success": true, "incident_id": "...", "unverified_disclaimer": "...", "posts": [...] }`.
 - `POST /api/family-forum/incidents/{incident_id}/posts`
   ```json
   {
@@ -185,7 +185,7 @@ Setiap endpoint backend mengembalikan struktur konsisten serta header diagnostik
   }
   ```
   - **Validasi Keras Backend:**
-    - `category` hanya boleh `safe | missing | need_help`.
+    - `category` hanya boleh `safe | missing | need_help`; `reporter_name` bersifat opsional (boleh string kosong `""`); `vulnerable_tags` menerima `["elderly", "toddler", "pregnant", "disability"]`.
     - Tolak request (`400 Bad Request`) bila teks mengandung pola 16 digit NIK / kata kunci sensitif KTP.
     - Deduplikasi idempotent berdasarkan `client_temp_id` saat Offline Outbox melakukan sinkronisasi.
     - Response selalu menyertakan `"unverified_disclaimer": "Laporan Warga (Belum Terverifikasi Petugas) — Terpisah dari Data Resmi PVMBG"`.
@@ -230,8 +230,8 @@ Setiap endpoint backend mengembalikan struktur konsisten serta header diagnostik
 
 ---
 
-## 4. Skema IndexedDB Frontend (`genting_offline_db`)
+## 4. Skema IndexedDB Frontend (`genting_offline_db` v1)
 
-1. **`offline_packs`**: Key `pack_id` — Menyimpan JSON paket offline (`< 2 MB`), `pack_hash`, `fetched_at_epoch`, `ttl_seconds`, `sync_source` (`manual` | `wifi_auto`).
+1. **`offline_packs`**: Key `pack_id` — Menyimpan **objek datar (flat)** berisi seluruh field respons `GET /api/offline-pack` ditambah `fetched_at_epoch`, `ttl_seconds`, dan `sync_source` (`manual` | `wifi_auto`).
 2. **`family_locations`**: Key `slot_id` (maksimal 3 "Titik Keluarga": `lat`, `lng`, `label`, `last_risk_summary`).
 3. **`forum_outbox`**: Key `client_temp_id` — Antrean kiriman Posko Forum saat offline (`incident_id`, `payload`, `queued_at_iso`, `sync_status`: `pending|synced|failed`).

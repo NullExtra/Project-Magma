@@ -11,7 +11,7 @@ class CreateForumPostRequest(BaseModel):
     client_temp_id: str = Field(..., min_length=3, max_length=100)
     category: Optional[PostCategoryLiteral] = None
     post_type: Optional[PostCategoryLiteral] = None
-    reporter_name: str = Field(..., min_length=2, max_length=80)
+    reporter_name: str = Field(default="", max_length=80)
     person_name: Optional[str] = Field(default=None, max_length=100)
     location_note: Optional[str] = Field(default=None, max_length=200)
     vulnerable_tags: Optional[List[str]] = None

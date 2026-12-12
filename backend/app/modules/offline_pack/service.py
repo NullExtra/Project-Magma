@@ -112,12 +112,22 @@ async def build_offline_survival_pack(
         is_xml=True,
     )
 
+    status_label_map = {
+        1: "Level I (Normal)",
+        2: "Level II (Waspada)",
+        3: "Level III (Siaga)",
+        4: "Level IV (Awas)",
+    }
     var_items = var_raw if isinstance(var_raw, list) else []
     var_summary = [
         {
             "volcano_code": (item.get("gunung_api") or {}).get("code"),
             "volcano_name": (item.get("gunung_api") or {}).get("nama"),
             "status_level": (item.get("gunung_api") or {}).get("status"),
+            "status_label": status_label_map.get(
+                (item.get("gunung_api") or {}).get("status"),
+                "Status Resmi PVMBG",
+            ),
             "recommendation": (item.get("laporan_terakhir") or {}).get("rekomendasi"),
         }
         for item in var_items[:5]
