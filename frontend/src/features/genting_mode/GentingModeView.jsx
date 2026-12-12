@@ -9,11 +9,20 @@ import {
   format_distance
 } from "../../shared_ui/geo_math.js";
 import CopyButton from "../../shared_ui/CopyButton.jsx";
+import {
+  AlertOctagonIcon,
+  CompassArrowIcon,
+  SmsSignalIcon,
+  SosWhistleIcon,
+  VoiceSpeakerIcon
+} from "../../shared_ui/design_system/index.js";
 import { use_sos_whistle } from "./use_sos_whistle.js";
 import { build_emergency_sms, build_sms_uri } from "./sms_builder.js";
 
-const BIG_BUTTON =
-  "w-full rounded-lg border-2 px-4 py-4 text-lg font-extrabold disabled:opacity-40";
+// Palet OLED docs/DESIGN_SYSTEM.md 2B; semua tombol kritis minimal 56px.
+const OLED_CARD = "rounded-xl border border-[#383B35] bg-[#141513]";
+const CRITICAL_BUTTON =
+  "flex min-h-[56px] w-full items-center justify-center gap-3 rounded-xl border-2 px-4 py-3 text-lg font-bold disabled:opacity-40";
 
 // Pilih titik aman terdekat dari posisi sekarang (GPS) atau titik asal paket.
 function pick_route_info(summary, gps_position) {
@@ -74,15 +83,16 @@ export default function GentingModeView({ on_exit_genting }) {
   ];
 
   return (
-    <section className="min-h-screen bg-black p-4 text-white">
+    <section className="genting-emergency-mode genting-instant-mode min-h-screen bg-[#000000] px-4 py-4 text-[#F5F5F2]">
       <div className="mx-auto max-w-xl space-y-4">
-        <header className="flex items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-extrabold text-amber-400">MODE GENTING</h1>
-            <p className="text-sm text-slate-300">
-              {is_mock
-                ? "Data contoh — belum ada paket offline tersimpan"
-                : `Paket offline: ${summary.label}`}
+        <header className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+              <AlertOctagonIcon size={26} className="shrink-0 text-[#FF3B30]" />
+              MODE GENTING
+            </h1>
+            <p className="text-sm text-[#C7C7BE]">
+              {is_mock ? "Panduan umum — wilayah Anda belum disimpan" : `Wilayah: ${summary.label}`}
             </p>
           </div>
           <button
@@ -92,59 +102,59 @@ export default function GentingModeView({ on_exit_genting }) {
               sos_whistle.stop_whistle();
               on_exit_genting();
             }}
-            className="rounded border-2 border-white px-3 py-2 text-sm font-bold"
+            className="min-h-[56px] min-w-[56px] shrink-0 rounded-xl border-2 border-[#383B35] bg-[#141513] px-4 text-base font-bold text-[#F5F5F2]"
           >
             Keluar
           </button>
         </header>
 
         {summary.hazard_lines.length > 0 && (
-          <p className="rounded border border-amber-400 p-3 text-base font-bold text-amber-300">
-            {summary.hazard_lines[0]}
-            <span className="block text-xs font-normal text-slate-300">
-              {summary.hazard_source_label}
-            </span>
-          </p>
+          <div className={`${OLED_CARD} border-l-4 border-l-[#FF3B30] px-4 py-3`}>
+            <p className="text-lg font-bold">{summary.hazard_lines[0]}</p>
+            <p className="text-xs text-[#C7C7BE]">Sumber resmi: PVMBG</p>
+          </div>
         )}
 
         <ol className="space-y-3">
-          {summary.action_steps.map((step_text) => (
-            <li
-              key={step_text}
-              className="rounded-lg border-2 border-white p-4 text-xl font-bold leading-snug"
-            >
-              {step_text}
+          {summary.action_steps.map((step_text, step_index) => (
+            <li key={step_text} className={`${OLED_CARD} flex gap-3 p-4`}>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFD60A] font-mono text-lg font-bold text-[#000000]">
+                {step_index + 1}
+              </span>
+              <span className="text-xl font-bold leading-snug">{step_text.replace(/^\d+\.\s*/, "")}</span>
             </li>
           ))}
         </ol>
 
         {route_info && (
-          <div className="rounded-lg border-2 border-emerald-400 p-4">
-            <p className="text-sm text-emerald-300">Titik aman terdekat</p>
-            <p className="text-xl font-extrabold">{target_point.name}</p>
+          <div className={`${OLED_CARD} border-l-4 border-l-[#22C55E] p-4`}>
+            <p className="text-sm font-semibold text-[#22C55E]">Titik aman terdekat</p>
+            <p className="text-xl font-bold">{target_point.name}</p>
             <div className="mt-3 flex items-center gap-4">
               <span
-                aria-hidden="true"
-                className="inline-block text-5xl text-emerald-400"
+                className="inline-flex shrink-0 text-[#22C55E]"
                 style={{ transform: `rotate(${route_info.heading}deg)` }}
               >
-                ↑
+                <CompassArrowIcon size={64} title={`Arah ${route_info.direction_text}`} />
               </span>
-              <div className="text-lg font-bold">
+              <div className="genting-tabular space-y-0.5 text-lg font-bold">
                 <p>
-                  Arah {route_info.direction_text} ({Math.round(route_info.heading)}°)
+                  Arah {route_info.direction_text}{" "}
+                  <span className="font-mono">({Math.round(route_info.heading)}°)</span>
                 </p>
-                <p>Jarak {route_info.distance_text}</p>
                 <p>
-                  Elevasi {Math.round(target_point.elevation_m)} mdpl (
-                  {describe_elevation_delta(elevation_delta_m)})
+                  Jarak <span className="font-mono">{route_info.distance_text}</span>
+                </p>
+                <p>
+                  <span className="font-mono">{Math.round(target_point.elevation_m)} mdpl</span>{" "}
+                  ({describe_elevation_delta(elevation_delta_m)})
                 </p>
               </div>
             </div>
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-2 text-xs text-[#C7C7BE]">
               {gps_position
-                ? `Posisi GPS akurasi ±${Math.round(gps_position.accuracy_m)} m. Panah menunjuk arah mata angin (Utara = atas).`
-                : gps_error || "Menunggu GPS… sementara memakai titik asal paket."}
+                ? `GPS aktif (±${Math.round(gps_position.accuracy_m)} m). Utara = atas.`
+                : gps_error || "Menunggu GPS… sementara memakai lokasi tersimpan."}
             </p>
           </div>
         )}
@@ -158,46 +168,57 @@ export default function GentingModeView({ on_exit_genting }) {
                 ? voice_guide.stop_speaking()
                 : voice_guide.start_speaking(voice_lines)
             }
-            className={`${BIG_BUTTON} border-sky-400 text-sky-300`}
+            className={`${CRITICAL_BUTTON} ${
+              voice_guide.is_speaking
+                ? "border-[#F5F5F2] bg-[#F5F5F2] text-[#000000]"
+                : "border-[#F5F5F2] bg-[#141513] text-[#F5F5F2]"
+            }`}
           >
+            <VoiceSpeakerIcon size={24} />
             {!voice_guide.is_supported
               ? "Suara tidak didukung browser ini"
               : voice_guide.is_speaking
-                ? "■ Hentikan Panduan Suara"
-                : "▶ Putar Panduan Suara"}
+                ? "Hentikan Panduan Suara"
+                : "Putar Panduan Suara"}
           </button>
-
           {voice_guide.has_failed && (
-            <p className="text-sm font-semibold text-sky-300">Suara gagal diputar. Pasang suara Bahasa Indonesia di pengaturan Text-to-Speech HP.</p>
+            <p className="text-sm font-semibold text-[#FFD60A]">
+              Suara gagal diputar. Pasang suara Bahasa Indonesia di pengaturan Text-to-Speech HP.
+            </p>
           )}
+
           <button
             type="button"
             onClick={() =>
               sos_whistle.is_whistling ? sos_whistle.stop_whistle() : sos_whistle.start_whistle()
             }
-            className={`${BIG_BUTTON} ${
-              sos_whistle.is_whistling
-                ? "border-red-500 bg-red-600 text-white"
-                : "border-red-500 text-red-400"
+            aria-pressed={sos_whistle.is_whistling}
+            className={`${CRITICAL_BUTTON} border-[#FF3B30] ${
+              sos_whistle.is_whistling ? "bg-[#FF3B30] text-[#000000]" : "bg-[#141513] text-[#FF3B30]"
             }`}
           >
-            {sos_whistle.is_whistling ? "■ Matikan Peluit SOS" : "Bunyikan Peluit SOS"}
+            <SosWhistleIcon size={24} />
+            {sos_whistle.is_whistling ? "Matikan Peluit SOS" : "Bunyikan Peluit SOS"}
           </button>
 
           {sms_text && (
-            <div className="rounded-lg border-2 border-amber-400 p-3">
-              <p className="font-mono text-sm text-amber-200">{sms_text}</p>
+            <div className={`${OLED_CARD} p-4`}>
+              <p className="flex items-center gap-2 text-sm font-semibold text-[#FFD60A]">
+                <SmsSignalIcon size={18} />
+                SMS darurat (sinyal 2G)
+              </p>
+              <p className="mt-2 font-mono text-sm text-[#F5F5F2]">{sms_text}</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <a
                   href={build_sms_uri(sms_text)}
-                  className="rounded-lg bg-amber-400 px-3 py-3 text-center text-base font-extrabold text-black"
+                  className={`${CRITICAL_BUTTON} border-[#FFD60A] bg-[#FFD60A] text-[#000000]`}
                 >
                   Kirim SMS
                 </a>
                 <CopyButton
                   text={sms_text}
                   label="Salin Teks"
-                  class_name="rounded-lg border-2 border-amber-400 px-3 py-3 text-base font-extrabold text-amber-300"
+                  class_name={`${CRITICAL_BUTTON} border-[#FFD60A] bg-[#141513] text-[#FFD60A]`}
                 />
               </div>
             </div>
