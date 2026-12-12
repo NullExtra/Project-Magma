@@ -72,9 +72,9 @@ def get_health_status() -> dict:
 # app.include_router(family_forum_router, prefix="/api")
 #
 # [Basir] Modul Analitik Pola Fakta Historis (scikit-learn):
-# from app.modules.analytics.router import router as analytics_router
-# app.include_router(analytics_router, prefix="/api")
-#
+from app.modules.analytics.router import router as analytics_router
+app.include_router(analytics_router, prefix="/api")
+
 # [Basir] Modul Cek Fakta Cepat (Rule-Based Deterministik):
-# from app.modules.fact_check.router import router as fact_check_router
-# app.include_router(fact_check_router, prefix="/api")
+from app.modules.fact_check.router import router as fact_check_router
+app.include_router(fact_check_router, prefix="/api")
