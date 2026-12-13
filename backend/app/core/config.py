@@ -1,5 +1,6 @@
 """Konfigurasi terpusat backend GENTING berbasis environment variables (.env)."""
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import List
@@ -49,19 +50,30 @@ def get_settings() -> Settings:
     return Settings()
 
 
+def is_vercel_serverless() -> bool:
+    """Mendeteksi environment serverless Vercel di mana filesystem utama bersifat read-only."""
+    return os.getenv("VERCEL") == "1" or bool(os.getenv("VERCEL_ENV"))
+
+
 def get_sqlite_db_path() -> Path:
-    """Mengembalikan path absolut file SQLite WAL relatif terhadap PROJECT_ROOT."""
+    """Mengembalikan path absolut file SQLite WAL relatif terhadap PROJECT_ROOT (atau /tmp di Vercel)."""
     settings = get_settings()
-    raw_path = Path(settings.SQLITE_DB_PATH)
+    raw_str = settings.SQLITE_DB_PATH.strip()
+    if is_vercel_serverless() and not raw_str.startswith("/tmp"):
+        return Path("/tmp/.genting_store.sqlite3")
+    raw_path = Path(raw_str)
     if raw_path.is_absolute():
         return raw_path
     return (PROJECT_ROOT / raw_path).resolve()
 
 
 def get_token_cache_path() -> Path:
-    """Mengembalikan path absolut file cadangan token lokal relatif terhadap PROJECT_ROOT."""
+    """Mengembalikan path absolut file cadangan token lokal (atau /tmp di Vercel)."""
     settings = get_settings()
-    raw_path = Path(settings.TOKEN_CACHE_PATH)
+    raw_str = settings.TOKEN_CACHE_PATH.strip()
+    if is_vercel_serverless() and not raw_str.startswith("/tmp"):
+        return Path("/tmp/.token_cache.json")
+    raw_path = Path(raw_str)
     if raw_path.is_absolute():
         return raw_path
     return (PROJECT_ROOT / raw_path).resolve()

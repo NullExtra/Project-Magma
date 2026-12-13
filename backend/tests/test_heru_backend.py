@@ -449,3 +449,51 @@ def test_cors_origins_parses_comma_separated_and_trims_slashes(
         ]
     finally:
         config_module.get_settings.cache_clear()
+
+
+def test_vercel_serverless_uses_tmp_paths(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Memastikan environment Vercel (VERCEL=1) mengarahkan SQLite & token cache ke /tmp."""
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("SQLITE_DB_PATH", "./backend/.genting_store.sqlite3")
+    monkeypatch.setenv("TOKEN_CACHE_PATH", "./backend/.token_cache.json")
+    config_module.get_settings.cache_clear()
+    try:
+        assert config_module.is_vercel_serverless() is True
+        assert config_module.get_sqlite_db_path().as_posix() == "/tmp/.genting_store.sqlite3"
+        assert config_module.get_token_cache_path().as_posix() == "/tmp/.token_cache.json"
+    finally:
+        config_module.get_settings.cache_clear()
+
+
+def test_live_mode_sets_vercel_cdn_cache_control_headers(
+    isolated_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Memastikan header Cache-Control CDN aktif pada GET /api/analytics/* saat DATA_MODE=live."""
+    mock_resp = isolated_client.get("/api/analytics/historical-patterns")
+    assert mock_resp.status_code == 200
+    assert "s-maxage=900" not in (mock_resp.headers.get("cache-control") or "")
+
+    monkeypatch.setenv("DATA_MODE", "live")
+    config_module.get_settings.cache_clear()
+    try:
+        live_resp = isolated_client.get("/api/analytics/historical-patterns")
+        assert live_resp.status_code == 200
+        assert (
+            live_resp.headers.get("cache-control")
+            == "public, s-maxage=900, stale-while-revalidate=300"
+        )
+    finally:
+        config_module.get_settings.cache_clear()
+
+
+def test_vercel_api_index_exports_fastapi_app(isolated_client: TestClient) -> None:
+    """Memastikan api/index.py mengekspor objek FastAPI app yang valid."""
+    import importlib
+    from fastapi import FastAPI
+
+    vercel_entry = importlib.import_module("api.index")
+    assert isinstance(vercel_entry.app, FastAPI)
+    assert vercel_entry.app is app

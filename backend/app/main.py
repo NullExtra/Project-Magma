@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import AsyncIterator
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_cors_origins_list, get_settings
@@ -36,6 +36,20 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def add_cdn_cache_headers(request: Request, call_next):
+    """Menambahkan header Cache-Control CDN untuk endpoint GET MAGMA/analitik di mode live."""
+    response = await call_next(request)
+    if (
+        request.method == "GET"
+        and response.status_code == 200
+        and get_settings().DATA_MODE.lower() == "live"
+        and request.url.path.startswith(("/api/magma/", "/api/analytics/"))
+    ):
+        response.headers["Cache-Control"] = "public, s-maxage=900, stale-while-revalidate=300"
+    return response
 
 
 @app.get("/api/health")
