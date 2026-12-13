@@ -236,6 +236,7 @@ export function CivicCard({
 export function SceneryHeaderBanner({
   title,
   subtitle = "",
+  banner_src = "/assets/hero_scenery_brush.webp",
   meta_right = null,
   className = "",
   children = null
@@ -244,19 +245,22 @@ export function SceneryHeaderBanner({
     <section
       className={`relative overflow-hidden rounded-3xl border border-[#E4E0D6] bg-[#FAF8F4] ${className}`.trim()}
     >
-      <div
+      <img
+        src={banner_src}
+        alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-cover bg-right opacity-90"
-        style={{ backgroundImage: "url('/assets/hero_scenery_brush.webp')" }}
+        width={1600}
+        height={440}
+        className="genting-ambient-drift pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
       />
-      <div className="relative bg-gradient-to-r from-[#F4F1EA]/95 via-[#F4F1EA]/70 to-[#F4F1EA]/15 px-5 py-5 sm:px-7 sm:py-6">
+      <div className="relative z-10 bg-gradient-to-r from-[#F4F1EA]/95 via-[#F4F1EA]/65 to-[#F4F1EA]/15 px-5 py-5 sm:px-7 sm:py-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="max-w-2xl space-y-1">
             <h1 className="genting-balance text-xl font-bold tracking-tight text-[#141413] sm:text-2xl">
               {title}
             </h1>
             {subtitle ? (
-              <p className="genting-pretty text-sm text-[#59564F]">{subtitle}</p>
+              <p className="genting-pretty text-sm text-[#3D3A34]">{subtitle}</p>
             ) : null}
           </div>
           {meta_right ? <div className="shrink-0">{meta_right}</div> : null}

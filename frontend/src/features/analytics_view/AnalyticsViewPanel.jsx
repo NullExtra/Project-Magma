@@ -6,17 +6,11 @@ import {
   LandslideIcon,
   ListRowRail,
   MapScaleDivider,
+  MorphPillGroup,
   SeismicWaveIcon,
   VolcanoIcon
 } from "../../shared_ui/design_system/index.js";
-import {
-  CHIP_ACTIVE,
-  CHIP_IDLE,
-  INK_BUTTON,
-  NOTICE_BASE,
-  NOTICE_TONE,
-  OUTLINE_BUTTON
-} from "../../shared_ui/ui_classes.js";
+import { OUTLINE_BUTTON } from "../../shared_ui/ui_classes.js";
 
 const DEFAULT_SEPARATION_NOTICE =
   "Ringkasan ini hanya menampilkan catatan kejadian historis resmi PVMBG untuk edukasi. Data ini bukan prediksi bencana dan tidak menggantikan atau menghitung ulang peta resmi KRB maupun ZKGT PVMBG.";
@@ -493,27 +487,19 @@ export default function AnalyticsViewPanel() {
           </div>
         </div>
 
-        {/* Filter jenis kejadian */}
-        <div
-          className="flex flex-wrap gap-2"
-          role="group"
-          aria-label="Filter kategori riwayat kejadian"
-        >
-          {DOMAIN_FILTER_OPTIONS.map((opt) => {
-            const is_selected = selected_domain === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                aria-pressed={is_selected}
-                onClick={() => set_selected_domain(opt.value)}
-                className={is_selected ? CHIP_ACTIVE : CHIP_IDLE}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
+        {/* Filter jenis kejadian dengan morphed active pill */}
+        <MorphPillGroup
+          role_mode="group"
+          aria_label="Filter kategori riwayat kejadian"
+          size="sm"
+          active_id={selected_domain}
+          on_select={set_selected_domain}
+          tray_class="inline-flex flex-wrap items-center gap-1 rounded-full border border-[#E4E0D6] bg-[#FAF8F4] p-1"
+          options={DOMAIN_FILTER_OPTIONS.map((opt) => ({
+            id: opt.value,
+            label: opt.label
+          }))}
+        />
 
         {is_loading && (
           <div

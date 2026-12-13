@@ -7,14 +7,13 @@ import {
   CivicCard,
   HazardStatusBadge,
   LandslideIcon,
+  MorphPillGroup,
   SceneryHeaderBanner,
   SeismicWaveIcon,
   VolcanoIcon,
   WifiSyncIcon
 } from "../../shared_ui/design_system/index.js";
 import {
-  CHIP_ACTIVE,
-  CHIP_IDLE,
   NOTICE_BASE,
   NOTICE_TONE,
   OUTLINE_BUTTON
@@ -194,7 +193,8 @@ export default function FamilyForumView() {
     <div className="space-y-6">
       <SceneryHeaderBanner
         title="Posko Kabar Keluarga"
-        subtitle="Pilih kejadian untuk melihat kabar terbaru atau mengirim informasi keluarga."
+        subtitle="Pantau dan kirim kabar keluarga untuk tiap kejadian."
+        banner_src="/assets/banner_posko_brush.webp"
         meta_right={<HazardStatusBadge level="unverified" label={UNVERIFIED_DISCLAIMER} compact />}
       >
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -236,19 +236,18 @@ export default function FamilyForumView() {
       {active_incident && (
         <div className="grid items-start gap-6 lg:grid-cols-12">
           <section className="space-y-3 lg:col-span-7">
-            <div className="flex flex-wrap gap-2">
-              {[{ category: "all", label: "Semua" }, ...FORUM_CATEGORIES].map((item) => (
-                <button
-                  key={item.category}
-                  type="button"
-                  onClick={() => set_category_filter(item.category)}
-                  aria-pressed={category_filter === item.category}
-                  className={category_filter === item.category ? CHIP_ACTIVE : CHIP_IDLE}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+            <MorphPillGroup
+              role_mode="group"
+              aria_label="Filter kategori kabar warga"
+              size="sm"
+              active_id={category_filter}
+              on_select={set_category_filter}
+              tray_class="inline-flex flex-wrap items-center gap-1 rounded-full border border-[#E4E0D6] bg-[#FFFFFF] p-1"
+              options={[{ category: "all", label: "Semua" }, ...FORUM_CATEGORIES].map((item) => ({
+                id: item.category,
+                label: item.label
+              }))}
+            />
 
             {incident_outbox
               .filter((item) => matches_filter(item.payload))

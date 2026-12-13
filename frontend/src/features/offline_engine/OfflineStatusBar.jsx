@@ -114,7 +114,7 @@ export default function OfflineStatusBar() {
       </div>
 
       {is_drawer_open && (
-        <div className="fixed inset-x-3 top-[68px] z-[60] rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-4 text-xs text-[#141413] shadow-lg sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-2 sm:w-80">
+        <div className="genting-popover-morph fixed inset-x-3 top-[68px] z-[60] rounded-2xl border border-[#E4E0D6] bg-[#FFFFFF] p-4 text-xs text-[#141413] shadow-lg sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-2 sm:w-80">
           <div className="flex items-center justify-between border-b border-[#E6E5E0] pb-2.5">
             <span className="inline-flex items-center gap-1.5 font-bold text-[#141413]">
               <OfflineShieldIcon size={15} className={icon_color} />

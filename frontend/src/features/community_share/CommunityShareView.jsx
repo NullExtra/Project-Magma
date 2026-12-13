@@ -6,11 +6,12 @@ import CopyButton from "../../shared_ui/CopyButton.jsx";
 import {
   CivicCard,
   MegaphoneIcon,
+  MorphPillGroup,
   SceneryHeaderBanner,
   SmsSignalIcon,
   VoiceSpeakerIcon
 } from "../../shared_ui/design_system/index.js";
-import { CHIP_ACTIVE, CHIP_IDLE, INK_BUTTON, OUTLINE_BUTTON } from "../../shared_ui/ui_classes.js";
+import { INK_BUTTON, OUTLINE_BUTTON } from "../../shared_ui/ui_classes.js";
 import {
   WA_MAX_BYTES,
   build_loudspeaker_script,
@@ -51,7 +52,8 @@ export default function CommunityShareView() {
     <div className="space-y-6">
       <SceneryHeaderBanner
         title="Sebar ke Warga"
-        subtitle="Siap dipakai Ketua RT, pengurus masjid, atau keluarga untuk ditempel di pintu rumah dan dibagikan ke grup WA."
+        subtitle="Naskah pengeras suara, pesan WA RT, dan poster cetak A4."
+        banner_src="/assets/banner_sebar_brush.webp"
         meta_right={
           <span className="inline-flex items-center rounded-full border border-[#E4E0D6] bg-[#FFFFFF] px-3 py-1 text-xs font-semibold text-[#141413]">
             {is_mock ? "Contoh: Merapi" : summary.label}
@@ -65,25 +67,19 @@ export default function CommunityShareView() {
           title="Naskah &amp; Pesan Warga"
           subtitle="Pilih format pengumuman suara RT atau pesan singkat WhatsApp."
         >
-          <div role="tablist" aria-label="Format pesan" className="flex flex-wrap gap-2">
-            {TEXT_FORMATS.map((format_item) => {
-              const FormatIcon = format_item.icon_component;
-              const is_active = active_format === format_item.format_id;
-              return (
-                <button
-                  key={format_item.format_id}
-                  type="button"
-                  role="tab"
-                  aria-selected={is_active}
-                  onClick={() => set_active_format(format_item.format_id)}
-                  className={is_active ? CHIP_ACTIVE : CHIP_IDLE}
-                >
-                  <FormatIcon size={16} />
-                  {format_item.label}
-                </button>
-              );
-            })}
-          </div>
+          <MorphPillGroup
+            role_mode="tablist"
+            aria_label="Format pesan warga"
+            size="sm"
+            active_id={active_format}
+            on_select={set_active_format}
+            tray_class="inline-flex flex-wrap items-center gap-1 rounded-full border border-[#E4E0D6] bg-[#FAF8F4] p-1"
+            options={TEXT_FORMATS.map((format_item) => ({
+              id: format_item.format_id,
+              label: format_item.label,
+              icon_component: format_item.icon_component
+            }))}
+          />
 
           {active_format === "loudspeaker" ? (
             <div role="tabpanel" className="mt-4 space-y-3">

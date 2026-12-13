@@ -10,6 +10,7 @@ import {
   CompassArrowIcon,
   GpsTargetIcon,
   LayerStackIcon,
+  MorphPillGroup,
   OfflineShieldIcon,
   SearchPinIcon,
   WindDirectionIcon
@@ -479,7 +480,7 @@ export default function MapViewPanel({ sidebar_slot = null }) {
 
             {/* Popover Layer & Legenda Responsif (Pas di layar 360px maupun desktop) */}
             {is_layer_popover_open && (
-              <div className="absolute inset-x-3 top-16 z-[1000] max-h-[calc(100%-4.75rem)] overflow-y-auto sm:left-auto sm:right-3 sm:w-80">
+              <div className="genting-popover-morph absolute inset-x-3 top-16 z-[1000] max-h-[calc(100%-4.75rem)] overflow-y-auto sm:left-auto sm:right-3 sm:w-80">
                 <WmsLayerControlPanel
                   wms_catalog={wms_catalog}
                   active_wms_ids={active_wms_ids}
@@ -497,7 +498,7 @@ export default function MapViewPanel({ sidebar_slot = null }) {
 
             {/* Info Ringkas Titik yang Diketuk */}
             {(feature_info_loading || feature_info_result) && (
-              <div className="absolute bottom-3 left-3 right-3 z-[1000] rounded-2xl border border-[#E4E0D6] bg-[#FFFFFF] p-3.5 text-xs text-[#141413] shadow-lg sm:right-auto sm:max-w-sm">
+              <div className="genting-popover-morph absolute bottom-3 left-3 right-3 z-[1000] rounded-2xl border border-[#E4E0D6] bg-[#FFFFFF] p-3.5 text-xs text-[#141413] shadow-lg sm:right-auto sm:max-w-sm">
                 <div className="flex items-start justify-between gap-2">
                   <span className="font-semibold text-[#141413]">
                     Info Titik Peta
@@ -563,40 +564,18 @@ export default function MapViewPanel({ sidebar_slot = null }) {
         {/* Panel Instrumen Evakuasi Terpadu (Rute & Waktu | Kompas Offline) */}
         <section className="overflow-hidden rounded-3xl border border-[#E4E0D6] bg-[#FFFFFF]">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E0D6] bg-[#FAF8F4] px-4 py-3">
-            <div
-              role="tablist"
-              aria-label="Alat bantu evakuasi"
-              className="inline-flex items-center gap-1 rounded-full border border-[#E4E0D6] bg-[#FFFFFF] p-1"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={active_evac_tool === "rute"}
-                onClick={() => set_active_evac_tool("rute")}
-                className={`genting-btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold ${
-                  active_evac_tool === "rute"
-                    ? "bg-[#141413] text-[#FFFFFF]"
-                    : "text-[#59564F] hover:text-[#141413]"
-                }`}
-              >
-                <ClockGoldenIcon size={15} />
-                <span>Rute &amp; Waktu</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={active_evac_tool === "kompas"}
-                onClick={() => set_active_evac_tool("kompas")}
-                className={`genting-btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold ${
-                  active_evac_tool === "kompas"
-                    ? "bg-[#141413] text-[#FFFFFF]"
-                    : "text-[#59564F] hover:text-[#141413]"
-                }`}
-              >
-                <CompassArrowIcon size={15} />
-                <span>Kompas Offline</span>
-              </button>
-            </div>
+            <MorphPillGroup
+              role_mode="tablist"
+              aria_label="Alat bantu evakuasi"
+              size="sm"
+              active_id={active_evac_tool}
+              on_select={set_active_evac_tool}
+              tray_class="inline-flex items-center gap-1 rounded-full border border-[#E4E0D6] bg-[#FFFFFF] p-1"
+              options={[
+                { id: "rute", label: "Rute & Waktu", icon_component: ClockGoldenIcon },
+                { id: "kompas", label: "Kompas Offline", icon_component: CompassArrowIcon }
+              ]}
+            />
 
             {evacuation_points.length > 0 && (
               <span className="genting-tabular rounded-full border border-[#E4E0D6] bg-[#FFFFFF] px-3 py-1 font-mono text-[11px] font-semibold text-[#59564F]">

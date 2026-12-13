@@ -14,6 +14,7 @@ import {
   FamilyBeaconIcon,
   LayerStackIcon,
   MegaphoneIcon,
+  MorphPillGroup,
   SafeAssemblyIcon,
   SceneryHeaderBanner,
   VolcanoIcon
@@ -112,33 +113,19 @@ export default function App() {
             </div>
           </div>
 
-          <nav
-            aria-label="Navigasi utama"
-            className="hidden items-center gap-1 rounded-full border border-[#E4E0D6] bg-[#F4F1EA] p-1 lg:flex"
-          >
-            {SIAGA_TABS.map((tab_item) => {
-              const is_active = active_tab === tab_item.tab_id;
-              const TabIcon = tab_item.icon_component;
-              return (
-                <button
-                  key={tab_item.tab_id}
-                  type="button"
-                  onClick={() => handle_switch_tab(tab_item.tab_id)}
-                  aria-current={is_active ? "page" : undefined}
-                  className={`genting-btn-tactile inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ${
-                    is_active
-                      ? "bg-[#141413] text-[#FFFFFF] shadow-sm"
-                      : "text-[#59564F] hover:bg-[#FFFFFF] hover:text-[#141413]"
-                  }`}
-                >
-                  <TabIcon
-                    size={15}
-                    className={is_active ? "text-[#FFFFFF]" : "text-[#59564F]"}
-                  />
-                  <span>{tab_item.label}</span>
-                </button>
-              );
-            })}
+          <nav aria-label="Navigasi utama" className="hidden lg:block">
+            <MorphPillGroup
+              role_mode="navigation"
+              aria_label="Menu utama GENTING"
+              size="md"
+              active_id={active_tab}
+              on_select={handle_switch_tab}
+              options={SIAGA_TABS.map((tab_item) => ({
+                id: tab_item.tab_id,
+                label: tab_item.label,
+                icon_component: tab_item.icon_component
+              }))}
+            />
           </nav>
 
           <button
@@ -172,7 +159,8 @@ export default function App() {
             <div className="space-y-6">
               <SceneryHeaderBanner
                 title="Analitik &amp; Cek Fakta"
-                subtitle="Lihat catatan riwayat kejadian resmi PVMBG dan periksa kebenaran pesan berantai."
+                subtitle="Arsip kejadian resmi PVMBG dan cek kebenaran pesan."
+                banner_src="/assets/banner_analitik_brush.webp"
               />
               <div className="grid items-start gap-6 md:grid-cols-2">
                 <AnalyticsViewPanel />

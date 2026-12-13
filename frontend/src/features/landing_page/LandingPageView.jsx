@@ -33,9 +33,9 @@ const HOW_IT_WORKS_STEPS = [
 ];
 
 const READINESS_FACTS = [
-  { value: "< 2 MB", label: "Paket aman tersimpan lokal" },
-  { value: "1 Tap", label: "Layar darurat OLED hemat daya" },
-  { value: "Resmi", label: "Rujukan langsung PVMBG" }
+  { value: "< 2 MB", label: "Paket aman tersimpan lokal", value_color: "text-[#15803D]" },
+  { value: "1 Tap", label: "Layar darurat OLED hemat daya", value_color: "text-[#B45309]" },
+  { value: "Resmi", label: "Rujukan langsung PVMBG", value_color: "text-[#1F1D1A]" }
 ];
 
 export default function LandingPageView({
@@ -53,19 +53,19 @@ export default function LandingPageView({
     <div className="space-y-8 sm:space-y-10">
       {/* Seksi 1: Hero Full-Bleed Atmosferik Berbingkai Membulat */}
       <div className="space-y-4">
-        <section className="relative overflow-hidden rounded-[32px] border border-[#E4E0D6] bg-[#F4F1EA]">
+        <section className="relative overflow-hidden rounded-[32px] border border-[#E2D9C8] bg-[#F4F1EA]">
           <img
             src="/assets/hero_scenery_brush.webp"
             alt=""
             aria-hidden="true"
             width={1600}
             height={720}
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
+            className="genting-ambient-drift pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
           />
 
           <div className="relative z-10 flex min-h-[380px] flex-col justify-between bg-gradient-to-r from-[#F4F1EA]/95 via-[#F4F1EA]/60 to-transparent p-6 sm:min-h-[430px] sm:p-10">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#E4E0D6] bg-[#FFFFFF] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#141413]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#E2D9C8] bg-[#FAF7F0] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#1F1D1A]">
                 <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#15803D]" />
                 <span>Siaga Geologi · Offline-First</span>
               </span>
@@ -78,7 +78,7 @@ export default function LandingPageView({
                 </h1>
 
                 <p className="genting-pretty max-w-xl text-base leading-relaxed text-[#3D3A34] sm:text-lg">
-                  Cek zona resmi PVMBG, simpan rute evakuasi, dan buka layar darurat dalam satu sentuhan.
+                  Cek zona resmi PVMBG, simpan rute evakuasi, dan buka layar darurat kapan saja.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -105,22 +105,22 @@ export default function LandingPageView({
 
               <aside
                 aria-label="Ringkasan kesiapan aplikasi"
-                className="rounded-3xl border border-[#2C2B28] bg-[#141413] p-5 text-[#FFFFFF] shadow-[0_18px_34px_-12px_rgba(20,20,19,0.45)] lg:col-span-4"
+                className="rounded-3xl border border-[#E2D9C8] bg-[#FAF7F0] p-5 text-[#1F1D1A] shadow-[0_14px_30px_-12px_rgba(92,72,48,0.22),0_2px_8px_rgba(92,72,48,0.08)] lg:col-span-4"
               >
-                <div className="mb-3 flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.08em] text-[#D6D1C6]">
+                <div className="mb-3 flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.08em] text-[#59564F]">
                   <span>Kesiapan Perangkat</span>
-                  <span className="h-2 w-2 rounded-full bg-[#22C55E]" aria-hidden="true" />
+                  <span className="h-2 w-2 rounded-full bg-[#15803D]" aria-hidden="true" />
                 </div>
-                <dl className="divide-y divide-[#2C2B28]">
+                <dl className="divide-y divide-[#E8DFCF]">
                   {READINESS_FACTS.map((fact) => (
                     <div
                       key={fact.value}
                       className="flex items-baseline justify-between gap-4 py-2.5 first:pt-1 last:pb-0"
                     >
-                      <dt className="genting-tabular shrink-0 font-mono text-base font-bold text-[#FFFFFF]">
+                      <dt className={`genting-tabular shrink-0 font-mono text-base font-bold ${fact.value_color}`}>
                         {fact.value}
                       </dt>
-                      <dd className="text-right text-xs font-medium leading-snug text-[#D6D1C6]">
+                      <dd className="text-right text-xs font-medium leading-snug text-[#4A4741]">
                         {fact.label}
                       </dd>
                     </div>
@@ -146,10 +146,11 @@ export default function LandingPageView({
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
-          {HOW_IT_WORKS_STEPS.map((step) => (
+          {HOW_IT_WORKS_STEPS.map((step, idx) => (
             <article
               key={step.step_num}
-              className="genting-surface-card overflow-hidden rounded-3xl"
+              style={{ "--reveal-index": idx }}
+              className="genting-surface-card genting-reveal-stagger overflow-hidden rounded-3xl"
             >
               <div className="border-b border-[#E4E0D6] bg-[#FAF8F4]">
                 <img

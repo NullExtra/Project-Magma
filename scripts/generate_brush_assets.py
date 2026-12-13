@@ -16,11 +16,15 @@ from PIL import Image, ImageDraw, ImageFilter
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = REPO_ROOT / "frontend" / "public" / "assets"
 MAX_WEBP_BYTES = 148 * 1024
+MAX_BANNER_BYTES = 118 * 1024
 MAX_ICON_BYTES = 15 * 1024
 
 EXPECTED_SPECS = (
     ("page_backdrop_brush.webp", (1920, 1080), MAX_WEBP_BYTES),
-    ("hero_scenery_brush.webp", (1600, 720), MAX_WEBP_BYTES),
+    ("hero_scenery_brush.webp", (1600, 720), MAX_BANNER_BYTES),
+    ("banner_posko_brush.webp", (1600, 440), MAX_BANNER_BYTES),
+    ("banner_sebar_brush.webp", (1600, 440), MAX_BANNER_BYTES),
+    ("banner_analitik_brush.webp", (1600, 440), MAX_BANNER_BYTES),
     ("step_01_zone_brush.webp", (720, 360), MAX_WEBP_BYTES),
     ("step_02_offline_brush.webp", (720, 360), MAX_WEBP_BYTES),
     ("step_03_emergency_brush.webp", (720, 360), MAX_WEBP_BYTES),
@@ -437,49 +441,266 @@ def generate_page_backdrop_brush(output_path: Path) -> int:
     return save_webp_under_limit(canvas, output_path)
 
 
+def paint_sky_gradient(
+    width: int,
+    height: int,
+    top_rgb: tuple[int, int, int],
+    bottom_rgb: tuple[int, int, int],
+    rng: np.random.Generator,
+) -> Image.Image:
+    """Bangun kanvas langit editorial bergradasi vertikal lembut dengan tekstur kuas tipis."""
+    bristle = create_bristle_texture(width, height, -4.0, rng, scale_along=6, scale_across=95)
+    paper = create_fbm_noise(width, height, ((4, 3, 0.6), (12, 8, 0.4)), rng)
+    t_y = np.linspace(0.0, 1.0, height, dtype=np.float32)[:, None]
+
+    arr = np.zeros((height, width, 4), dtype=np.float32)
+    for idx in range(3):
+        base = top_rgb[idx] * (1.0 - t_y) + bottom_rgb[idx] * t_y
+        arr[:, :, idx] = np.clip(base + (bristle - 0.5) * 9.0 + (paper - 0.5) * 8.0, 0.0, 255.0)
+    arr[:, :, 3] = 255.0
+    return Image.fromarray(arr.astype(np.uint8), mode="RGBA")
+
+
+def draw_celestial_disc(
+    canvas: Image.Image,
+    cx: float,
+    cy: float,
+    radius: float,
+    core_rgb: tuple[int, int, int],
+    halo_rgb: tuple[int, int, int],
+    halo_radius: float,
+    halo_alpha: float = 0.55,
+) -> Image.Image:
+    """Gambar piringan matahari fajar/senja lembut beserta pendar cahayanya."""
+    width, height = canvas.size
+    yy, xx = np.mgrid[0:height, 0:width]
+    dist_sq = (xx - cx) ** 2 + (yy - cy) ** 2
+    halo = np.exp(-dist_sq / max(1.0, halo_radius ** 2)) * halo_alpha
+
+    halo_arr = np.zeros((height, width, 4), dtype=np.float32)
+    halo_arr[:, :, 0] = halo_rgb[0]
+    halo_arr[:, :, 1] = halo_rgb[1]
+    halo_arr[:, :, 2] = halo_rgb[2]
+    halo_arr[:, :, 3] = np.clip(halo * 255.0, 0.0, 255.0)
+    canvas = Image.alpha_composite(canvas, Image.fromarray(halo_arr.astype(np.uint8), mode="RGBA"))
+
+    disc_layer = Image.new("RGBA", (width, height), (*core_rgb, 0))
+    draw = ImageDraw.Draw(disc_layer, "RGBA")
+    draw.ellipse((cx - radius, cy - radius, cx + radius, cy + radius), fill=(*core_rgb, 245))
+    disc_layer = disc_layer.filter(ImageFilter.GaussianBlur(radius=1.0))
+    return Image.alpha_composite(canvas, disc_layer)
+
+
+def paint_conifer_silhouettes(
+    canvas: Image.Image,
+    ridge_y: np.ndarray,
+    x_start: int,
+    x_end: int,
+    tree_rgb: tuple[int, int, int],
+    rng: np.random.Generator,
+    count: int = 38,
+    height_range: tuple[float, float] = (34.0, 82.0),
+) -> Image.Image:
+    """Lukis siluet cemara/pinus pegunungan Nusantara berlapis bertingkat."""
+    width, height = canvas.size
+    layer = Image.new("RGBA", (width, height), (*tree_rgb, 0))
+    draw = ImageDraw.Draw(layer, "RGBA")
+
+    for _ in range(count):
+        tx = int(rng.integers(max(8, x_start), max(x_start + 1, min(width - 8, x_end))))
+        base_y = float(ridge_y[tx]) + float(rng.uniform(2.0, 18.0))
+        tree_h = float(rng.uniform(height_range[0], height_range[1]))
+        half_w = tree_h * float(rng.uniform(0.18, 0.24))
+        tone_shift = int(rng.integers(-8, 9))
+        col = tuple(int(np.clip(c + tone_shift, 0, 255)) for c in tree_rgb)
+        alpha = int(rng.integers(215, 248))
+
+        # 3 tingkat mahkota cemara berujung lancip
+        for tier_idx, (top_frac, bot_frac, width_scale) in enumerate(
+            ((1.0, 0.56, 0.56), (0.76, 0.30, 0.80), (0.50, -0.08, 1.0))
+        ):
+            y_top = base_y - tree_h * top_frac
+            y_bot = base_y - tree_h * bot_frac
+            tier_w = half_w * width_scale
+            pts = [(tx, y_top), (tx - tier_w, y_bot), (tx + tier_w, y_bot)]
+            draw.polygon(pts, fill=(*col, alpha))
+
+    layer = layer.filter(ImageFilter.GaussianBlur(radius=0.5))
+    return Image.alpha_composite(canvas, layer)
+
+
+def paint_foliage_mounds(
+    canvas: Image.Image,
+    y_base: np.ndarray,
+    x_start: int,
+    x_end: int,
+    fill_rgb: tuple[int, int, int],
+    highlight_rgb: tuple[int, int, int],
+    rng: np.random.Generator,
+    count: int = 36,
+    scale: float = 34.0,
+) -> Image.Image:
+    """Lukis semak bukit depan bergaya ilustrasi hangat berlapis."""
+    width, height = canvas.size
+    layer = Image.new("RGBA", (width, height), (*fill_rgb, 0))
+    draw = ImageDraw.Draw(layer, "RGBA")
+
+    for _ in range(count):
+        mx = int(rng.integers(max(0, x_start), max(x_start + 1, min(width, x_end))))
+        my = float(y_base[mx]) + float(rng.uniform(-4.0, 14.0))
+        rx = float(rng.uniform(scale * 0.7, scale * 1.45))
+        ry = rx * float(rng.uniform(0.55, 0.85))
+        col = highlight_rgb if rng.random() > 0.6 else fill_rgb
+        draw.ellipse((mx - rx, my - ry, mx + rx, my + ry), fill=(*col, 232))
+
+    layer = layer.filter(ImageFilter.GaussianBlur(radius=0.9))
+    return Image.alpha_composite(canvas, layer)
+
+
+def paint_mountain_lake(
+    canvas: Image.Image,
+    y_top: float,
+    y_bottom: float,
+    water_top_rgb: tuple[int, int, int],
+    water_bottom_rgb: tuple[int, int, int],
+    shimmer_rgb: tuple[int, int, int],
+    rng: np.random.Generator,
+) -> Image.Image:
+    """Lukis danau/sungai tenang pegunungan beserta pantulan riak cahaya horizontal."""
+    width, height = canvas.size
+    yy = np.arange(height, dtype=np.float32)[:, None]
+    t = np.clip((yy - y_top) / max(1.0, y_bottom - y_top), 0.0, 1.0)
+    mask = ((yy >= y_top) & (yy <= y_bottom)).astype(np.float32)
+
+    bristles = create_bristle_texture(width, height, 0.0, rng, scale_along=6, scale_across=115)
+    water_arr = np.zeros((height, width, 4), dtype=np.float32)
+    for idx in range(3):
+        grad = water_top_rgb[idx] * (1.0 - t) + water_bottom_rgb[idx] * t
+        water_arr[:, :, idx] = np.clip(grad + (bristles - 0.5) * 14.0, 0.0, 255.0)
+    water_arr[:, :, 3] = mask * 245.0
+    canvas = Image.alpha_composite(canvas, Image.fromarray(water_arr.astype(np.uint8), mode="RGBA"))
+
+    ripple_layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(ripple_layer, "RGBA")
+    for _ in range(34):
+        rx = float(rng.uniform(width * 0.34, width * 0.94))
+        ry = float(rng.uniform(y_top + 8.0, y_bottom - 8.0))
+        rw = float(rng.uniform(28.0, 120.0))
+        draw.line([(rx - rw, ry), (rx + rw, ry)], fill=(*shimmer_rgb, int(rng.integers(85, 165))), width=2)
+    ripple_layer = ripple_layer.filter(ImageFilter.GaussianBlur(radius=0.7))
+    return Image.alpha_composite(canvas, ripple_layer)
+
+
+def draw_soaring_birds(
+    canvas: Image.Image,
+    bird_specs: tuple[tuple[float, float, float], ...],
+    color_rgb: tuple[int, int, int],
+) -> Image.Image:
+    """Gambar siluet burung terbang kecil bergaya sketsa kuas."""
+    layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer, "RGBA")
+    for bx, by, span in bird_specs:
+        pts = [
+            (bx - span, by - span * 0.28),
+            (bx - span * 0.42, by - span * 0.52),
+            (bx, by),
+            (bx + span * 0.42, by - span * 0.52),
+            (bx + span, by - span * 0.28),
+        ]
+        draw.line(pts, fill=(*color_rgb, 195), width=max(2, int(round(span * 0.14))), joint="curve")
+    layer = layer.filter(ImageFilter.GaussianBlur(radius=0.4))
+    return Image.alpha_composite(canvas, layer)
+
+
+def draw_posko_tents(
+    canvas: Image.Image,
+    tent_specs: tuple[tuple[float, float, float, tuple[int, int, int]], ...],
+) -> Image.Image:
+    """Gambar siluet tenda posko hangat berpendar lentera di lembah senja."""
+    layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer, "RGBA")
+    for tx, ty, size_px, shell_rgb in tent_specs:
+        half_w = size_px * 0.65
+        h_val = size_px * 0.78
+        # Pendar hangat di sekitar tenda
+        draw.ellipse(
+            (tx - half_w * 1.4, ty - h_val * 1.1, tx + half_w * 1.4, ty + half_w * 0.35),
+            fill=(248, 188, 96, 48),
+        )
+        # Bodi tenda
+        tent_pts = [(tx, ty - h_val), (tx - half_w, ty), (tx + half_w, ty)]
+        draw.polygon(tent_pts, fill=(*shell_rgb, 245))
+        # Pintu lentera amber hangat di tengah
+        door_pts = [(tx, ty - h_val * 0.55), (tx - half_w * 0.28, ty), (tx + half_w * 0.28, ty)]
+        draw.polygon(door_pts, fill=(252, 211, 108, 250))
+
+    layer = layer.filter(ImageFilter.GaussianBlur(radius=0.5))
+    return Image.alpha_composite(canvas, layer)
+
+
+def apply_left_readability_fade(
+    canvas: Image.Image,
+    fade_rgb: tuple[int, int, int] = (244, 241, 234),
+    solid_end: float = 0.20,
+    fade_span: float = 0.36,
+    max_alpha: float = 232.0,
+) -> Image.Image:
+    """Tambahkan pudar kertas hangat di sisi kiri agar judul tetap terbaca tajam."""
+    width, height = canvas.size
+    x_norm = np.linspace(0.0, 1.0, width, dtype=np.float32)
+    t = np.clip(((solid_end + fade_span) - x_norm) / max(0.01, fade_span), 0.0, 1.0)
+    smooth = t * t * (3.0 - 2.0 * t)
+    scrim = np.zeros((height, width, 4), dtype=np.float32)
+    scrim[:, :, 0] = fade_rgb[0]
+    scrim[:, :, 1] = fade_rgb[1]
+    scrim[:, :, 2] = fade_rgb[2]
+    scrim[:, :, 3] = smooth[None, :] * max_alpha
+    return Image.alpha_composite(canvas, Image.fromarray(scrim.astype(np.uint8), mode="RGBA"))
+
+
 def generate_hero_scenery_brush(output_path: Path) -> int:
-    """2. Lanskap gunung api Nusantara bergaya kuas berlapis untuk Hero (1600x720)."""
+    """2. Lanskap gunung api Nusantara saat fajar hangat untuk Beranda (1600x720)."""
     width, height = 1600, 720
     rng = np.random.default_rng(2084)
-    canvas = create_mineral_paper(width, height, (245, 243, 237), rng, grain_strength=5.0)
+    canvas = paint_sky_gradient(width, height, (249, 243, 233), (244, 212, 178), rng)
+    canvas = draw_celestial_disc(
+        canvas,
+        cx=width * 0.62,
+        cy=height * 0.44,
+        radius=74.0,
+        core_rgb=(255, 249, 235),
+        halo_rgb=(246, 206, 152),
+        halo_radius=170.0,
+        halo_alpha=0.58,
+    )
+    canvas = draw_soaring_birds(
+        canvas,
+        ((875.0, 185.0, 16.0), (925.0, 210.0, 12.0), (970.0, 172.0, 11.0), (1415.0, 150.0, 14.0)),
+        (110, 82, 66),
+    )
 
-    # Sapuan matahari pagi hangat di langit kanan
-    sky_arr = np.zeros((height, width, 4), dtype=np.float32)
-    yy, xx = np.mgrid[0:height, 0:width]
-    nx = xx / float(width - 1)
-    ny = yy / float(height - 1)
-    sun_wash = np.exp(-(((nx - 0.82) ** 2) / 0.14 + ((ny - 0.22) ** 2) / 0.22))
-    sky_bristle = create_bristle_texture(width, height, -8.0, rng, scale_along=6, scale_across=75)
-    sky_arr[:, :, 0] = 236
-    sky_arr[:, :, 1] = 207
-    sky_arr[:, :, 2] = 158
-    sky_arr[:, :, 3] = np.clip(sun_wash * (0.55 + 0.45 * sky_bristle) * 175.0, 0.0, 255.0)
-    canvas = Image.alpha_composite(canvas, Image.fromarray(sky_arr.astype(np.uint8), mode="RGBA"))
-
-    # Kerucut gunung api utama di sisi kanan (sekitar x = 73%)
     x_norm = np.linspace(0.0, 1.0, width, dtype=np.float32)
-    volcano_cone = 345.0 * np.exp(-(((x_norm - 0.74) ** 2) / 0.022))
-    # Kawah datar sedikit melengkung di puncak
-    crater_dip = 16.0 * np.exp(-(((x_norm - 0.742) ** 2) / 0.00028))
-    shoulder_west = 125.0 * np.exp(-(((x_norm - 0.51) ** 2) / 0.036))
+    volcano_cone = 315.0 * np.exp(-(((x_norm - 0.77) ** 2) / 0.022))
+    crater_dip = 15.0 * np.exp(-(((x_norm - 0.772) ** 2) / 0.00028))
+    shoulder_west = 112.0 * np.exp(-(((x_norm - 0.53) ** 2) / 0.036))
 
-    far_ridge = build_ridge_profile(
+    far_terracotta = build_ridge_profile(
         width,
-        base_y=height * 0.70,
-        amplitude=65.0,
-        harmonics=((1.1, 0.55, 0.5), (2.7, 0.30, 1.9)),
+        base_y=height * 0.66,
+        amplitude=74.0,
+        harmonics=((1.0, 0.55, 0.5), (2.5, 0.30, 1.9)),
         rng=rng,
-        noise_amp=10.0,
-    ) - 70.0 * np.exp(-(((x_norm - 0.91) ** 2) / 0.02))
+        noise_amp=9.0,
+    ) - 72.0 * np.exp(-(((x_norm - 0.92) ** 2) / 0.02))
 
     volcano_profile = (
         build_ridge_profile(
             width,
-            base_y=height * 0.73,
-            amplitude=24.0,
+            base_y=height * 0.72,
+            amplitude=22.0,
             harmonics=((2.2, 0.45, 0.8), (5.0, 0.25, 2.3)),
             rng=rng,
-            noise_amp=9.5,
+            noise_amp=8.5,
         )
         - volcano_cone
         + crater_dip
@@ -489,82 +710,250 @@ def generate_hero_scenery_brush(output_path: Path) -> int:
     mid_pine_ridge = build_ridge_profile(
         width,
         base_y=height * 0.77,
-        amplitude=56.0,
-        harmonics=((1.4, 0.55, 1.5), (3.3, 0.28, 0.2), (6.1, 0.16, 2.1)),
+        amplitude=50.0,
+        harmonics=((1.4, 0.55, 1.5), (3.3, 0.28, 0.2)),
         rng=rng,
-        noise_amp=11.0,
-    ) - 78.0 * np.exp(-(((x_norm - 0.86) ** 2) / 0.028))
+        noise_amp=9.5,
+    ) - 66.0 * np.exp(-(((x_norm - 0.88) ** 2) / 0.028))
 
     fore_valley_ridge = build_ridge_profile(
         width,
-        base_y=height * 0.87,
-        amplitude=44.0,
+        base_y=height * 0.88,
+        amplitude=36.0,
         harmonics=((1.7, 0.50, 2.6), (3.8, 0.26, 0.7)),
         rng=rng,
+        noise_amp=7.0,
+    )
+
+    # Lapis 1: Pegunungan fajar terakota hangat
+    canvas = paint_brush_ridge(
+        canvas, far_terracotta, (214, 155, 126), (235, 198, 172), opacity=0.84, bristle_angle=-10.0, rng=rng, edge_darkening=0.14, mist_fade_px=0.0
+    )
+    canvas = add_mist_band(canvas, height * 0.60, 28.0, (251, 241, 228), 0.48, rng)
+
+    # Lapis 2: Gunung api utama bernuansa batu vulkanik hangat (opak di depan matahari fajar)
+    canvas = paint_brush_ridge(
+        canvas, volcano_profile, (124, 98, 86), (168, 134, 114), opacity=1.0, bristle_angle=32.0, rng=rng, edge_darkening=0.22, mist_fade_px=0.0
+    )
+    canvas = add_mist_band(canvas, height * 0.70, 32.0, (247, 238, 225), 0.54, rng)
+
+    # Lapis 3: Perbukitan pinus hijau sage & siluet cemara Nusantara
+    canvas = paint_brush_ridge(
+        canvas, mid_pine_ridge, (63, 95, 74), (92, 120, 94), opacity=0.94, bristle_angle=-20.0, rng=rng, edge_darkening=0.18, mist_fade_px=0.0
+    )
+    canvas = paint_conifer_silhouettes(
+        canvas, mid_pine_ridge, int(width * 0.44), width - 16, (34, 62, 46), rng, count=42, height_range=(36.0, 86.0)
+    )
+
+    # Lapis 4: Semak & lembah depan olive hangat hingga tepi bawah
+    canvas = paint_brush_ridge(
+        canvas, fore_valley_ridge, (40, 66, 50), (62, 84, 64), opacity=0.96, bristle_angle=12.0, rng=rng, edge_darkening=0.15, mist_fade_px=0.0
+    )
+    canvas = paint_foliage_mounds(
+        canvas, fore_valley_ridge, int(width * 0.48), width, (108, 120, 68), (168, 146, 86), rng, count=26, scale=32.0
+    )
+
+    canvas = apply_left_readability_fade(canvas, fade_rgb=(244, 241, 234), solid_end=0.18, fade_span=0.35, max_alpha=232.0)
+    return save_webp_under_limit(canvas, output_path, MAX_BANNER_BYTES)
+
+
+def generate_banner_posko_brush(output_path: Path) -> int:
+    """2b. Banner Posko Keluarga: Lanskap senja hangat lembah desa & lentera posko (1600x440)."""
+    width, height = 1600, 440
+    rng = np.random.default_rng(2185)
+    canvas = paint_sky_gradient(width, height, (250, 240, 231), (242, 198, 168), rng)
+    canvas = draw_celestial_disc(
+        canvas,
+        cx=width * 0.72,
+        cy=height * 0.44,
+        radius=54.0,
+        core_rgb=(255, 246, 224),
+        halo_rgb=(238, 168, 124),
+        halo_radius=135.0,
+        halo_alpha=0.56,
+    )
+    canvas = draw_soaring_birds(
+        canvas,
+        ((1020.0, 120.0, 13.0), (1062.0, 140.0, 10.0), (1320.0, 96.0, 11.0)),
+        (124, 78, 62),
+    )
+
+    far_hills = build_ridge_profile(
+        width,
+        base_y=height * 0.58,
+        amplitude=58.0,
+        harmonics=((1.2, 0.55, 0.8), (2.9, 0.28, 2.2)),
+        rng=rng,
         noise_amp=8.0,
-    ) - 42.0 * np.exp(-(((x_norm - 0.62) ** 2) / 0.04))
-
-    # Lapis 1: Pegunungan latar jauh
-    canvas = paint_brush_ridge(
-        canvas, far_ridge, (186, 174, 155), (212, 202, 185), opacity=0.82, bristle_angle=-10.0, rng=rng, edge_darkening=0.14, mist_fade_px=75.0
+    )
+    mid_hills = build_ridge_profile(
+        width,
+        base_y=height * 0.70,
+        amplitude=44.0,
+        harmonics=((1.5, 0.50, 1.9), (3.4, 0.25, 0.4)),
+        rng=rng,
+        noise_amp=7.5,
+    )
+    valley_floor = build_ridge_profile(
+        width,
+        base_y=height * 0.84,
+        amplitude=22.0,
+        harmonics=((1.4, 0.50, 0.2),),
+        rng=rng,
+        noise_amp=5.0,
     )
 
-    # Plume / kepulan kabut kawah lembut di atas puncak gunung
-    mist_x_mask = np.exp(-(((x_norm - 0.77) ** 2) / 0.012))
-    canvas = add_mist_band(canvas, height * 0.20, 32.0, (250, 246, 238), 0.52, rng, x_mask=mist_x_mask)
-
-    # Lapis 2: Kerucut strato-volcano basalt hangat
-    canvas = paint_brush_ridge(
-        canvas, volcano_profile, (84, 77, 68), (132, 121, 107), opacity=0.94, bristle_angle=34.0, rng=rng, edge_darkening=0.24, mist_fade_px=95.0
+    canvas = paint_brush_ridge(canvas, far_hills, (206, 138, 110), (228, 180, 152), 0.88, -12.0, rng, 0.14, 0.0)
+    canvas = add_mist_band(canvas, height * 0.65, 24.0, (250, 232, 218), 0.48, rng)
+    canvas = paint_brush_ridge(canvas, mid_hills, (132, 86, 70), (168, 118, 98), 0.92, 16.0, rng, 0.18, 0.0)
+    canvas = paint_conifer_silhouettes(
+        canvas, mid_hills, int(width * 0.56), width - 16, (58, 52, 48), rng, count=26, height_range=(32.0, 68.0)
+    )
+    canvas = paint_brush_ridge(canvas, valley_floor, (54, 52, 46), (76, 68, 58), 0.95, -8.0, rng, 0.14, 0.0)
+    canvas = draw_posko_tents(
+        canvas,
+        (
+            (width * 0.73, float(valley_floor[int(width * 0.73)]) + 26.0, 44.0, (192, 92, 54)),
+            (width * 0.80, float(valley_floor[int(width * 0.80)]) + 30.0, 52.0, (180, 83, 9)),
+            (width * 0.87, float(valley_floor[int(width * 0.87)]) + 24.0, 40.0, (192, 92, 54)),
+        ),
     )
 
-    # Sapuan bayangan & cahaya lereng gunung api yang melengkung alami
-    gully_layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    peak_x = int(width * 0.74)
-    peak_y = float(volcano_profile[peak_x])
-    for offset_x, curve_dx, shade, stroke_w, a_val in (
-        (-14, -145, (58, 52, 46), 7.5, 78),
-        (-38, -210, (66, 60, 53), 5.5, 62),
-        (18, 135, (214, 186, 145), 9.0, 68),
-        (42, 195, (196, 168, 128), 6.0, 52),
-    ):
-        pts = []
-        for s_idx in range(10):
-            t = s_idx / 9.0
-            sx = float(peak_x + offset_x) + curve_dx * (t ** 1.18) + math.sin(t * math.pi * 1.4) * 14.0
-            sy = peak_y + 16.0 + 220.0 * t
-            pts.append((sx, sy))
-        draw_bristle_polyline(gully_layer, pts, shade, stroke_width=stroke_w, alpha=a_val, rng=rng, bristles=6, jitter=2.2)
-    gully_layer = gully_layer.filter(ImageFilter.GaussianBlur(radius=1.6))
-    canvas = Image.alpha_composite(canvas, gully_layer)
+    canvas = apply_left_readability_fade(canvas, fade_rgb=(244, 241, 234), solid_end=0.24, fade_span=0.38, max_alpha=236.0)
+    return save_webp_under_limit(canvas, output_path, MAX_BANNER_BYTES)
 
-    # Kabut lembah di kaki kerucut
-    canvas = add_mist_band(canvas, height * 0.69, 36.0, (244, 240, 231), 0.55, rng)
 
-    # Lapis 3: Perbukitan pinus/lumut Nusantara
-    canvas = paint_brush_ridge(
-        canvas, mid_pine_ridge, (62, 92, 71), (95, 122, 99), opacity=0.92, bristle_angle=-22.0, rng=rng, edge_darkening=0.22, mist_fade_px=0.0
+def generate_banner_sebar_brush(output_path: Path) -> int:
+    """2c. Banner Sebar ke Warga: Lanskap pagi cerah tepi danau pegunungan & pinus segar (1600x440)."""
+    width, height = 1600, 440
+    rng = np.random.default_rng(2286)
+    canvas = paint_sky_gradient(width, height, (245, 247, 240), (212, 230, 222), rng)
+    canvas = draw_celestial_disc(
+        canvas,
+        cx=width * 0.84,
+        cy=height * 0.28,
+        radius=42.0,
+        core_rgb=(255, 253, 242),
+        halo_rgb=(238, 244, 214),
+        halo_radius=120.0,
+        halo_alpha=0.50,
     )
-    canvas = paint_tree_clusters(
-        canvas, mid_pine_ridge, int(width * 0.38), width, (46, 74, 56), (94, 126, 94), rng, count=95, scale_px=13.0
+    canvas = draw_soaring_birds(
+        canvas,
+        ((960.0, 108.0, 13.0), (1012.0, 126.0, 11.0), (1120.0, 92.0, 10.0)),
+        (68, 92, 84),
     )
 
-    # Lapis 4: Lembah depan bertekstur kuas hangat menyatu hingga tepi bawah
-    canvas = paint_brush_ridge(
-        canvas, fore_valley_ridge, (43, 66, 51), (68, 86, 68), opacity=0.92, bristle_angle=14.0, rng=rng, edge_darkening=0.18, mist_fade_px=0.0
+    far_peaks = build_ridge_profile(
+        width,
+        base_y=height * 0.56,
+        amplitude=76.0,
+        harmonics=((1.1, 0.55, 0.3), (2.7, 0.30, 1.8)),
+        rng=rng,
+        noise_amp=8.0,
+    )
+    pine_shore = build_ridge_profile(
+        width,
+        base_y=height * 0.64,
+        amplitude=32.0,
+        harmonics=((1.6, 0.45, 2.1),),
+        rng=rng,
+        noise_amp=6.0,
+    )
+    foreground_bank = build_ridge_profile(
+        width,
+        base_y=height * 0.88,
+        amplitude=28.0,
+        harmonics=((1.8, 0.50, 0.9),),
+        rng=rng,
+        noise_amp=5.0,
     )
 
-    # Scrim sapuan cat air lembut di sisi kiri agar judul Hero tetap kontras tinggi WCAG AAA
-    scrim_arr = np.zeros((height, width, 4), dtype=np.float32)
-    scrim_x = np.clip((0.48 - x_norm) / 0.34, 0.0, 1.0)
-    scrim_smooth = scrim_x * scrim_x * (3.0 - 2.0 * scrim_x)
-    scrim_arr[:, :, 0] = 245
-    scrim_arr[:, :, 1] = 243
-    scrim_arr[:, :, 2] = 237
-    scrim_arr[:, :, 3] = scrim_smooth[None, :] * 218.0
-    canvas = Image.alpha_composite(canvas, Image.fromarray(scrim_arr.astype(np.uint8), mode="RGBA"))
+    canvas = paint_brush_ridge(canvas, far_peaks, (124, 148, 140), (168, 188, 180), 0.90, -14.0, rng, 0.16, 0.0)
+    canvas = paint_brush_ridge(canvas, pine_shore, (49, 88, 73), (76, 114, 98), 0.94, 12.0, rng, 0.18, 0.0)
+    canvas = paint_conifer_silhouettes(
+        canvas, pine_shore, int(width * 0.42), width - 14, (28, 60, 48), rng, count=48, height_range=(28.0, 68.0)
+    )
 
-    return save_webp_under_limit(canvas, output_path)
+    # Danau/sungai tenang di bawah tepi hutan pinus
+    canvas = paint_mountain_lake(
+        canvas,
+        y_top=height * 0.68,
+        y_bottom=height * 0.93,
+        water_top_rgb=(176, 206, 196),
+        water_bottom_rgb=(132, 170, 158),
+        shimmer_rgb=(245, 250, 244),
+        rng=rng,
+    )
+    canvas = paint_brush_ridge(canvas, foreground_bank, (34, 62, 48), (52, 82, 62), 0.96, 8.0, rng, 0.15, 0.0)
+    canvas = paint_foliage_mounds(
+        canvas, foreground_bank, int(width * 0.55), width, (68, 108, 72), (128, 158, 92), rng, count=24, scale=28.0
+    )
+
+    canvas = apply_left_readability_fade(canvas, fade_rgb=(244, 241, 234), solid_end=0.24, fade_span=0.38, max_alpha=236.0)
+    return save_webp_under_limit(canvas, output_path, MAX_BANNER_BYTES)
+
+
+def generate_banner_analitik_brush(output_path: Path) -> int:
+    """2d. Banner Analitik & Cek Fakta: Pegunungan berkabut tenang dengan garis kontur presisi (1600x440)."""
+    width, height = 1600, 440
+    rng = np.random.default_rng(2387)
+    canvas = paint_sky_gradient(width, height, (246, 244, 238), (229, 226, 214), rng)
+    canvas = draw_celestial_disc(
+        canvas,
+        cx=width * 0.78,
+        cy=height * 0.34,
+        radius=48.0,
+        core_rgb=(250, 248, 242),
+        halo_rgb=(218, 224, 212),
+        halo_radius=128.0,
+        halo_alpha=0.45,
+    )
+
+    ridge_a = build_ridge_profile(
+        width,
+        base_y=height * 0.58,
+        amplitude=68.0,
+        harmonics=((1.1, 0.55, 1.1), (2.6, 0.28, 2.7)),
+        rng=rng,
+        noise_amp=7.0,
+    )
+    ridge_b = build_ridge_profile(
+        width,
+        base_y=height * 0.72,
+        amplitude=48.0,
+        harmonics=((1.4, 0.52, 0.4), (3.2, 0.26, 1.5)),
+        rng=rng,
+        noise_amp=6.5,
+    )
+    ridge_c = build_ridge_profile(
+        width,
+        base_y=height * 0.85,
+        amplitude=30.0,
+        harmonics=((1.7, 0.48, 2.3),),
+        rng=rng,
+        noise_amp=5.0,
+    )
+
+    canvas = paint_brush_ridge(canvas, ridge_a, (168, 166, 156), (198, 196, 186), 0.88, -10.0, rng, 0.14, 0.0)
+    canvas = add_mist_band(canvas, height * 0.66, 28.0, (245, 243, 237), 0.58, rng)
+    canvas = paint_brush_ridge(canvas, ridge_b, (108, 118, 110), (144, 150, 140), 0.92, 14.0, rng, 0.18, 0.0)
+    canvas = add_mist_band(canvas, height * 0.78, 22.0, (244, 241, 234), 0.45, rng)
+    canvas = paint_brush_ridge(canvas, ridge_c, (62, 78, 70), (88, 102, 92), 0.95, -14.0, rng, 0.18, 0.0)
+
+    # Garis kontur topografi halus bergaya survei kartografi
+    contour_layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    for k in range(3):
+        c_pts = []
+        for x in range(int(width * 0.45), width + 1, 26):
+            y = float(ridge_b[min(width - 1, x)]) + 26.0 + k * 24.0 + 14.0 * math.sin(x * 0.008 + k)
+            c_pts.append((float(x), y))
+        draw_bristle_polyline(contour_layer, c_pts, (226, 224, 214), stroke_width=2.0, alpha=110, rng=rng, bristles=3, jitter=0.8)
+    contour_layer = contour_layer.filter(ImageFilter.GaussianBlur(radius=0.4))
+    canvas = Image.alpha_composite(canvas, contour_layer)
+
+    canvas = apply_left_readability_fade(canvas, fade_rgb=(244, 241, 234), solid_end=0.24, fade_span=0.38, max_alpha=236.0)
+    return save_webp_under_limit(canvas, output_path, MAX_BANNER_BYTES)
 
 
 def generate_step_01_zone_brush(output_path: Path) -> int:
@@ -964,7 +1353,7 @@ def generate_icon_share_brush(output_path: Path) -> int:
 
 
 def verify_generated_assets() -> None:
-    """Verifikasi seluruh 9 aset .webp tidak korup, dimensi tepat, dan lolos batas ukuran."""
+    """Verifikasi seluruh 12 aset .webp tidak korup, dimensi tepat, dan lolos batas ukuran."""
     print(f"{'Nama File':<30} | {'Dimensi':<12} | {'Ukuran':>9} | {'Status'}")
     print("-" * 68)
     for filename, expected_size, max_bytes in EXPECTED_SPECS:
@@ -991,10 +1380,13 @@ def verify_generated_assets() -> None:
 
 
 def main() -> None:
-    """Generate sembilan aset kuas lalu verifikasi hasilnya."""
+    """Generate dua belas aset kuas lalu verifikasi hasilnya."""
     generators = (
         ("page_backdrop_brush.webp", generate_page_backdrop_brush),
         ("hero_scenery_brush.webp", generate_hero_scenery_brush),
+        ("banner_posko_brush.webp", generate_banner_posko_brush),
+        ("banner_sebar_brush.webp", generate_banner_sebar_brush),
+        ("banner_analitik_brush.webp", generate_banner_analitik_brush),
         ("step_01_zone_brush.webp", generate_step_01_zone_brush),
         ("step_02_offline_brush.webp", generate_step_02_offline_brush),
         ("step_03_emergency_brush.webp", generate_step_03_emergency_brush),
