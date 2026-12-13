@@ -23,7 +23,11 @@ export default defineConfig({
         "assets/icon_map_brush.webp",
         "assets/icon_genting_brush.webp",
         "assets/icon_family_brush.webp",
-        "assets/icon_share_brush.webp"
+        "assets/icon_share_brush.webp",
+        "assets/card_bg_map_brush.webp",
+        "assets/card_bg_genting_brush.webp",
+        "assets/card_bg_family_brush.webp",
+        "assets/card_bg_share_brush.webp"
       ],
       manifest: {
         name: "GENTING — Navigasi Geologi Siaga",

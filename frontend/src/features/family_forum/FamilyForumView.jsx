@@ -69,14 +69,16 @@ function ForumPostCard({ post, outbox_status, children }) {
           <HazardStatusBadge key={tag} level="awas" label={TAG_LABEL[tag] || tag} compact />
         ))}
       </div>
-      <h3 className="mt-2.5 text-base font-bold text-[#161513]">{post.person_name}</h3>
-      {post.location_note && <p className="text-xs text-[#59564F]">{post.location_note}</p>}
-      <div className="mt-2 border-t border-[#E2DDD2] pt-2">
-        <p className="text-sm leading-relaxed text-[#161513]">{post.message}</p>
-        {meta_text && <p className="mt-1.5 text-xs text-[#59564F]">{meta_text}</p>}
-      </div>
+      <h3 className="mt-3 text-lg font-bold leading-snug text-[#141413]">{post.person_name}</h3>
+      {post.location_note && <p className="mt-0.5 text-xs font-medium text-[#59564F]">{post.location_note}</p>}
+      <p className="mt-2.5 text-sm leading-relaxed text-[#141413]">{post.message}</p>
+      {meta_text && (
+        <p className="mt-3 rounded-xl border border-[#EFEBE1] bg-[#FAF8F4] px-3 py-1.5 text-xs font-medium text-[#59564F]">
+          {meta_text}
+        </p>
+      )}
       {outbox_status && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E2DDD2] pt-3">
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E4E0D6] pt-3">
           {outbox_status === "pending" ? (
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B45309]">
               <WifiSyncIcon size={16} />

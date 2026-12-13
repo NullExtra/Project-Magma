@@ -19,10 +19,10 @@ import {
 import { use_sos_whistle } from "./use_sos_whistle.js";
 import { build_emergency_sms, build_sms_uri } from "./sms_builder.js";
 
-// Palet OLED docs/DESIGN_SYSTEM.md 2B; semua tombol kritis minimal 56px.
-const OLED_CARD = "rounded-xl border border-[#383B35] bg-[#141513]";
+// Palet OLED murni #000000 & #141513 dengan tombol pill minimal 56px.
+const OLED_CARD = "rounded-3xl border border-[#383B35] bg-[#141513]";
 const CRITICAL_BUTTON =
-  "flex min-h-[56px] w-full items-center justify-center gap-3 rounded-xl border-2 px-4 py-3 text-lg font-bold disabled:opacity-40";
+  "flex min-h-[56px] w-full items-center justify-center gap-3 rounded-full border-2 px-5 py-3 text-base font-bold disabled:opacity-40 sm:text-lg";
 
 // Pilih titik aman terdekat dari posisi sekarang (GPS) atau titik asal paket.
 function pick_route_info(summary, gps_position) {
@@ -38,10 +38,10 @@ function pick_route_info(summary, gps_position) {
     point,
     heading,
     direction_text: compass_label(heading),
-    // Tanpa GPS dipakai jarak rute dari paket; dengan GPS dipakai jarak garis lurus.
     distance_text: gps_position
-      ? `${format_distance(meters)} (garis lurus)`
-      : `${format_distance(point.distance_m ?? meters)} (lewat rute)`
+      ? `${format_distance(meters)}`
+      : `${format_distance(point.distance_m ?? meters)}`,
+    distance_mode_note: gps_position ? "garis lurus GPS" : "lewat rute aman"
   };
 }
 
@@ -77,22 +77,22 @@ export default function GentingModeView({ on_exit_genting }) {
     "Mode darurat GENTING.",
     ...summary.action_steps,
     route_info &&
-      `Titik aman terdekat: ${target_point.name}. Arah ${route_info.direction_text}, ${Math.round(route_info.heading)} derajat. Jarak ${route_info.distance_text.replace(/\(.*\)/, "")}.`,
+      `Titik aman terdekat: ${target_point.name}. Arah ${route_info.direction_text}, ${Math.round(route_info.heading)} derajat. Jarak ${route_info.distance_text}.`,
     target_point &&
       `Ketinggian titik aman ${Math.round(target_point.elevation_m)} meter di atas permukaan laut, ${describe_elevation_delta(elevation_delta_m)} dari lokasi awal.`
   ];
 
   return (
-    <section className="genting-emergency-mode genting-instant-mode min-h-screen bg-[#000000] px-4 py-4 text-[#F5F5F2]">
+    <section className="genting-emergency-mode genting-instant-mode min-h-screen bg-[#000000] px-4 py-5 text-[#F5F5F2]">
       <div className="mx-auto max-w-xl space-y-4">
         <header className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+            <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight">
               <AlertOctagonIcon size={26} className="shrink-0 text-[#FF3B30]" />
-              MODE GENTING
+              <span>MODE GENTING</span>
             </h1>
-            <p className="text-sm text-[#C7C7BE]">
-              {is_mock ? "Panduan umum — wilayah Anda belum disimpan" : `Wilayah: ${summary.label}`}
+            <p className="mt-0.5 truncate text-sm text-[#C7C7BE]">
+              {is_mock ? "Panduan umum — wilayah belum disimpan" : `Wilayah: ${summary.label}`}
             </p>
           </div>
           <button
@@ -102,64 +102,88 @@ export default function GentingModeView({ on_exit_genting }) {
               sos_whistle.stop_whistle();
               on_exit_genting();
             }}
-            className="min-h-[56px] min-w-[56px] shrink-0 rounded-xl border-2 border-[#383B35] bg-[#141513] px-4 text-base font-bold text-[#F5F5F2]"
+            className="min-h-[56px] min-w-[96px] shrink-0 rounded-full border-2 border-[#383B35] bg-[#141513] px-5 text-base font-bold text-[#F5F5F2]"
           >
             Keluar
           </button>
         </header>
 
         {summary.hazard_lines.length > 0 && (
-          <div className={`${OLED_CARD} border-l-4 border-l-[#FF3B30] px-4 py-3`}>
-            <p className="text-lg font-bold">{summary.hazard_lines[0]}</p>
-            <p className="text-xs text-[#C7C7BE]">Sumber resmi: PVMBG</p>
+          <div className={`${OLED_CARD} border-l-4 border-l-[#FF3B30] px-5 py-4`}>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#FF3B30]">
+              Status Zona Resmi PVMBG
+            </p>
+            <p className="mt-1 text-xl font-bold leading-snug">{summary.hazard_lines[0]}</p>
           </div>
         )}
 
-        <ol className="space-y-3">
-          {summary.action_steps.map((step_text, step_index) => (
-            <li key={step_text} className={`${OLED_CARD} flex gap-3 p-4`}>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFD60A] font-mono text-lg font-bold text-[#000000]">
-                {step_index + 1}
-              </span>
-              <span className="text-xl font-bold leading-snug">{step_text.replace(/^\d+\.\s*/, "")}</span>
-            </li>
-          ))}
-        </ol>
+        {/* 1 Kartu Terpadu untuk 3 Langkah 60 Detik */}
+        <div className={`${OLED_CARD} overflow-hidden`}>
+          <div className="border-b border-[#262823] px-5 py-3">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#FFD60A]">
+              3 Langkah Darurat (60 Detik)
+            </p>
+          </div>
+          <ol className="divide-y divide-[#262823]">
+            {summary.action_steps.map((step_text, step_index) => (
+              <li key={step_text} className="flex items-start gap-3.5 px-5 py-4">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFD60A] font-mono text-lg font-bold text-[#000000]">
+                  {step_index + 1}
+                </span>
+                <span className="text-lg font-bold leading-snug sm:text-xl">
+                  {step_text.replace(/^\d+\.\s*/, "")}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
 
+        {/* Kartu Titik Aman Terdekat + Kompas Besar */}
         {route_info && (
-          <div className={`${OLED_CARD} border-l-4 border-l-[#22C55E] p-4`}>
-            <p className="text-sm font-semibold text-[#22C55E]">Titik aman terdekat</p>
-            <p className="text-xl font-bold">{target_point.name}</p>
-            <div className="mt-3 flex items-center gap-4">
-              <span
-                className="inline-flex shrink-0 text-[#22C55E]"
-                style={{ transform: `rotate(${route_info.heading}deg)` }}
-              >
-                <CompassArrowIcon size={64} title={`Arah ${route_info.direction_text}`} />
-              </span>
-              <div className="genting-tabular space-y-0.5 text-lg font-bold">
-                <p>
+          <div className={`${OLED_CARD} border-l-4 border-l-[#22C55E] p-5`}>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#22C55E]">
+              Titik Aman Terdekat
+            </p>
+            <p className="mt-1 text-xl font-bold leading-snug">{target_point.name}</p>
+
+            <div className="mt-4 flex items-center gap-4 sm:gap-5">
+              <div className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-2 border-[#22C55E] bg-[#000000]">
+                <span className="absolute top-1 text-[10px] font-bold text-[#FFD60A]">U</span>
+                <span
+                  className="inline-flex text-[#22C55E]"
+                  style={{ transform: `rotate(${route_info.heading}deg)` }}
+                >
+                  <CompassArrowIcon size={58} title={`Arah ${route_info.direction_text}`} />
+                </span>
+              </div>
+
+              <div className="genting-tabular min-w-0 flex-1 space-y-1">
+                <div className="font-mono text-3xl font-bold leading-none text-[#F5F5F2]">
+                  {route_info.distance_text}
+                </div>
+                <p className="text-sm font-semibold text-[#C7C7BE]">
                   Arah {route_info.direction_text}{" "}
-                  <span className="font-mono">({Math.round(route_info.heading)}°)</span>
+                  <span className="font-mono text-[#F5F5F2]">
+                    ({Math.round(route_info.heading)}°)
+                  </span>{" "}
+                  · {route_info.distance_mode_note}
                 </p>
-                <p>
-                  Jarak <span className="font-mono">{route_info.distance_text}</span>
-                </p>
-                <p>
-                  <span className="font-mono">{Math.round(target_point.elevation_m)} mdpl</span>{" "}
-                  ({describe_elevation_delta(elevation_delta_m)})
+                <p className="font-mono text-base font-bold text-[#22C55E]">
+                  {Math.round(target_point.elevation_m)} mdpl ({describe_elevation_delta(elevation_delta_m)})
                 </p>
               </div>
             </div>
-            <p className="mt-2 text-xs text-[#C7C7BE]">
+
+            <p className="mt-3 border-t border-[#262823] pt-2.5 text-xs text-[#C7C7BE]">
               {gps_position
                 ? `GPS aktif (±${Math.round(gps_position.accuracy_m)} m). Utara = atas.`
-                : gps_error || "Menunggu GPS… sementara memakai lokasi tersimpan."}
+                : gps_error || "Menunggu GPS — sementara memakai koordinat lokasi tersimpan."}
             </p>
           </div>
         )}
 
-        <div className="grid gap-3">
+        {/* Tombol Aksi Darurat Minimal 56px */}
+        <div className="space-y-3 pt-1">
           <button
             type="button"
             disabled={!voice_guide.is_supported}
@@ -175,12 +199,15 @@ export default function GentingModeView({ on_exit_genting }) {
             }`}
           >
             <VoiceSpeakerIcon size={24} />
-            {!voice_guide.is_supported
-              ? "Suara tidak didukung browser ini"
-              : voice_guide.is_speaking
-                ? "Hentikan Panduan Suara"
-                : "Putar Panduan Suara"}
+            <span>
+              {!voice_guide.is_supported
+                ? "Suara tidak didukung browser ini"
+                : voice_guide.is_speaking
+                  ? "Hentikan Panduan Suara"
+                  : "Putar Panduan Suara"}
+            </span>
           </button>
+
           {voice_guide.has_failed && (
             <p className="text-sm font-semibold text-[#F5F5F2]">
               Suara gagal diputar. Pasang suara Bahasa Indonesia di pengaturan Text-to-Speech HP.
@@ -198,17 +225,19 @@ export default function GentingModeView({ on_exit_genting }) {
             }`}
           >
             <SosWhistleIcon size={24} />
-            {sos_whistle.is_whistling ? "Matikan Peluit SOS" : "Bunyikan Peluit SOS"}
+            <span>{sos_whistle.is_whistling ? "Matikan Peluit SOS" : "Bunyikan Peluit SOS"}</span>
           </button>
 
           {sms_text && (
-            <div className={`${OLED_CARD} p-4`}>
-              <p className="flex items-center gap-2 text-sm font-semibold text-[#F5F5F2]">
-                <SmsSignalIcon size={18} />
-                SMS darurat (sinyal 2G)
+            <div className={`${OLED_CARD} p-5`}>
+              <p className="flex items-center gap-2 text-sm font-bold text-[#F5F5F2]">
+                <SmsSignalIcon size={20} />
+                <span>Kirim SMS Darurat (Sinyal 2G)</span>
               </p>
-              <p className="mt-2 font-mono text-sm text-[#F5F5F2]">{sms_text}</p>
-              <div className="mt-3 grid grid-cols-2 gap-2">
+              <p className="mt-2 rounded-2xl border border-[#262823] bg-[#000000] p-3 font-mono text-xs leading-relaxed text-[#F5F5F2]">
+                {sms_text}
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-2.5">
                 <a
                   href={build_sms_uri(sms_text)}
                   className={`${CRITICAL_BUTTON} border-[#FFD60A] bg-[#FFD60A] text-[#000000]`}

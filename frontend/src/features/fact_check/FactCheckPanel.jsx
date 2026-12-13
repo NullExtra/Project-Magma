@@ -162,9 +162,9 @@ export default function FactCheckPanel() {
     >
       <section aria-label="Cek Fakta Pesan Berantai" className="space-y-4">
         {/* Contoh klaim cepat 1-klik */}
-        <div className="space-y-2.5 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-4">
-          <p className="text-xs font-semibold text-[#59564F]">
-            Coba contoh klaim cepat (1 klik):
+        <div className="space-y-2.5 rounded-2xl border border-[#E4E0D6] bg-[#FAF7F0] p-4">
+          <p className="text-xs font-bold text-[#141413]">
+            Contoh klaim cepat (1 klik)
           </p>
           <div className="flex flex-wrap gap-2">
             {QUICK_SAMPLE_CLAIMS.map((sample) => (
@@ -173,10 +173,10 @@ export default function FactCheckPanel() {
                 type="button"
                 disabled={is_submitting}
                 onClick={() => handle_quick_claim(sample)}
-                className={`${CHIP_IDLE} text-xs disabled:opacity-50`}
+                className={`${CHIP_IDLE} whitespace-nowrap text-xs disabled:opacity-50`}
               >
                 <FactVerifySealIcon size={14} className="text-[#59564F]" />
-                {sample.chip_label}
+                <span>{sample.chip_label}</span>
               </button>
             ))}
           </div>
@@ -186,7 +186,7 @@ export default function FactCheckPanel() {
           <div>
             <label
               htmlFor="fact_check_query_input"
-              className="block text-xs font-bold text-[#141413]"
+              className="block text-xs font-bold uppercase tracking-wider text-[#59564F]"
             >
               Teks Pesan Berantai atau Kabar Kebencanaan
             </label>
@@ -202,22 +202,22 @@ export default function FactCheckPanel() {
                 }
               }}
               placeholder="Contoh: Katanya Gunung Merapi berstatus Awas dan meletus hari ini..."
-              className={`${INPUT_FIELD} text-sm placeholder:text-[#8A8A84]`}
+              className={`${INPUT_FIELD} bg-[#F7F5F0] text-sm placeholder:text-[#8A8478]`}
               aria-describedby="fact_check_char_count"
             />
-            <div className="mt-1.5 flex items-center justify-between text-xs text-[#5C5C57]">
-              <span>Tempelkan pesan WhatsApp atau kabar yang ingin Anda pastikan kebenarannya.</span>
+            <div className="mt-1.5 flex items-center justify-between text-xs text-[#59564F]">
+              <span>Tempelkan pesan WhatsApp atau kabar untuk dicocokkan dengan data PVMBG.</span>
               <span id="fact_check_char_count" className="genting-tabular font-mono">
                 {query_text.length}/{MAX_QUERY_LENGTH}
               </span>
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="min-w-0 flex-1">
               <label
                 htmlFor="fact_check_volcano_select"
-                className="block text-xs font-bold text-[#141413]"
+                className="block text-xs font-bold uppercase tracking-wider text-[#59564F]"
               >
                 Fokus Gunung Api (Opsional)
               </label>
@@ -225,7 +225,7 @@ export default function FactCheckPanel() {
                 id="fact_check_volcano_select"
                 value={selected_volcano}
                 onChange={(e) => set_selected_volcano(e.target.value)}
-                className={`${INPUT_FIELD} text-sm`}
+                className={`${INPUT_FIELD} bg-[#F7F5F0] text-sm font-medium`}
               >
                 {VOLCANO_SELECT_OPTIONS.map((opt) => (
                   <option key={opt.code || "auto"} value={opt.code}>
@@ -235,20 +235,20 @@ export default function FactCheckPanel() {
               </select>
             </div>
 
-            <div className="flex items-end gap-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
               <button
                 type="submit"
                 disabled={is_submitting}
-                className={`${INK_BUTTON} flex-1`}
+                className={`${INK_BUTTON} whitespace-nowrap`}
               >
                 <FactVerifySealIcon size={17} />
-                {is_submitting ? "Memeriksa..." : "Periksa Fakta"}
+                <span>{is_submitting ? "Memeriksa..." : "Periksa Fakta"}</span>
               </button>
               <button
                 type="button"
                 onClick={handle_reset}
                 disabled={is_submitting}
-                className={OUTLINE_BUTTON}
+                className={`${OUTLINE_BUTTON} whitespace-nowrap`}
               >
                 Bersihkan
               </button>

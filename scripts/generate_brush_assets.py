@@ -18,6 +18,7 @@ OUTPUT_DIR = REPO_ROOT / "frontend" / "public" / "assets"
 MAX_WEBP_BYTES = 148 * 1024
 MAX_BANNER_BYTES = 118 * 1024
 MAX_ICON_BYTES = 15 * 1024
+MAX_CARD_BG_BYTES = 25 * 1024
 
 EXPECTED_SPECS = (
     ("page_backdrop_brush.webp", (1920, 1080), MAX_WEBP_BYTES),
@@ -32,6 +33,10 @@ EXPECTED_SPECS = (
     ("icon_genting_brush.webp", (160, 160), MAX_ICON_BYTES),
     ("icon_family_brush.webp", (160, 160), MAX_ICON_BYTES),
     ("icon_share_brush.webp", (160, 160), MAX_ICON_BYTES),
+    ("card_bg_map_brush.webp", (640, 360), MAX_CARD_BG_BYTES),
+    ("card_bg_genting_brush.webp", (640, 360), MAX_CARD_BG_BYTES),
+    ("card_bg_family_brush.webp", (640, 360), MAX_CARD_BG_BYTES),
+    ("card_bg_share_brush.webp", (640, 360), MAX_CARD_BG_BYTES),
 )
 
 
@@ -1352,8 +1357,74 @@ def generate_icon_share_brush(output_path: Path) -> int:
     return save_webp_under_limit(canvas.resize((160, 160), resample=Image.Resampling.LANCZOS), output_path, MAX_ICON_BYTES)
 
 
+def build_soft_card_wash(
+    output_path: Path,
+    seed: int,
+    tint_rgb: tuple[int, int, int],
+    ridge_far_rgb: tuple[int, int, int],
+    ridge_near_rgb: tuple[int, int, int],
+    contour_rgb: tuple[int, int, int],
+) -> int:
+    """Bangun latar kartu situasi bernuansa sapuan editorial halus di sisi kanan."""
+    width, height = 640, 360
+    rng = np.random.default_rng(seed)
+    canvas = paint_sky_gradient(width, height, (255, 255, 255), tint_rgb, rng)
+
+    ridge_far = build_ridge_profile(
+        width,
+        base_y=height * 0.72,
+        amplitude=44.0,
+        harmonics=((1.1, 0.55, 0.7), (2.5, 0.28, 2.0)),
+        rng=rng,
+        noise_amp=5.0,
+    )
+    ridge_near = build_ridge_profile(
+        width,
+        base_y=height * 0.84,
+        amplitude=32.0,
+        harmonics=((1.4, 0.50, 1.8),),
+        rng=rng,
+        noise_amp=4.0,
+    )
+
+    canvas = paint_brush_ridge(canvas, ridge_far, ridge_far_rgb, tint_rgb, 0.65, -12.0, rng, 0.10, 0.0)
+    canvas = paint_brush_ridge(canvas, ridge_near, ridge_near_rgb, ridge_far_rgb, 0.72, 10.0, rng, 0.12, 0.0)
+
+    contour = Image.new("RGBA", (width, height), (*contour_rgb, 0))
+    for k in range(2):
+        pts = [
+            (float(x), float(ridge_far[min(width - 1, x)]) - 24.0 + k * 20.0 + 10.0 * math.sin(x * 0.014 + k))
+            for x in range(int(width * 0.42), width + 1, 20)
+        ]
+        draw_bristle_polyline(contour, pts, contour_rgb, stroke_width=1.6, alpha=70, rng=rng, bristles=2, jitter=0.6)
+    canvas = Image.alpha_composite(canvas, contour.filter(ImageFilter.GaussianBlur(radius=0.4)))
+
+    canvas = apply_left_readability_fade(canvas, fade_rgb=(255, 255, 255), solid_end=0.34, fade_span=0.36, max_alpha=248.0)
+    return save_webp_under_limit(canvas, output_path, MAX_CARD_BG_BYTES)
+
+
+def generate_card_bg_map_brush(output_path: Path) -> int:
+    """Latar kartu Cek Risiko Rumah: sage hangat lembut (640x360)."""
+    return build_soft_card_wash(output_path, 7101, (229, 240, 231), (190, 212, 194), (150, 182, 158), (118, 150, 126))
+
+
+def generate_card_bg_genting_brush(output_path: Path) -> int:
+    """Latar kartu Kondisi Darurat: terakota lembut (640x360)."""
+    return build_soft_card_wash(output_path, 7202, (248, 229, 224), (228, 192, 184), (206, 156, 146), (186, 130, 120))
+
+
+def generate_card_bg_family_brush(output_path: Path) -> int:
+    """Latar kartu Kabari Keluarga: biru-batu hangat (640x360)."""
+    return build_soft_card_wash(output_path, 7303, (226, 238, 242), (188, 212, 220), (146, 182, 194), (116, 152, 166))
+
+
+def generate_card_bg_share_brush(output_path: Path) -> int:
+    """Latar kartu Info Warga & Cek Fakta: amber pasir hangat (640x360)."""
+    return build_soft_card_wash(output_path, 7404, (247, 235, 214), (226, 204, 170), (204, 172, 130), (176, 144, 102))
+
+
 def verify_generated_assets() -> None:
-    """Verifikasi seluruh 12 aset .webp tidak korup, dimensi tepat, dan lolos batas ukuran."""
+    """Verifikasi seluruh 16 aset .webp tidak korup, dimensi tepat, dan lolos batas ukuran."""
     print(f"{'Nama File':<30} | {'Dimensi':<12} | {'Ukuran':>9} | {'Status'}")
     print("-" * 68)
     for filename, expected_size, max_bytes in EXPECTED_SPECS:
@@ -1380,7 +1451,7 @@ def verify_generated_assets() -> None:
 
 
 def main() -> None:
-    """Generate dua belas aset kuas lalu verifikasi hasilnya."""
+    """Generate enam belas aset kuas lalu verifikasi hasilnya."""
     generators = (
         ("page_backdrop_brush.webp", generate_page_backdrop_brush),
         ("hero_scenery_brush.webp", generate_hero_scenery_brush),
@@ -1394,6 +1465,10 @@ def main() -> None:
         ("icon_genting_brush.webp", generate_icon_genting_brush),
         ("icon_family_brush.webp", generate_icon_family_brush),
         ("icon_share_brush.webp", generate_icon_share_brush),
+        ("card_bg_map_brush.webp", generate_card_bg_map_brush),
+        ("card_bg_genting_brush.webp", generate_card_bg_genting_brush),
+        ("card_bg_family_brush.webp", generate_card_bg_family_brush),
+        ("card_bg_share_brush.webp", generate_card_bg_share_brush),
     )
     for filename, builder in generators:
         builder(OUTPUT_DIR / filename)

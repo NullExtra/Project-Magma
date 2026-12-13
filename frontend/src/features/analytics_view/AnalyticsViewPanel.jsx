@@ -505,7 +505,7 @@ export default function AnalyticsViewPanel() {
           <div
             role="status"
             aria-live="polite"
-            className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-6 text-center text-sm font-medium text-[#59564F]"
+            className="rounded-2xl border border-[#E4E0D6] bg-[#FAF7F0] p-6 text-center text-sm font-medium text-[#59564F]"
           >
             Memuat catatan riwayat kejadian...
           </div>
@@ -514,17 +514,20 @@ export default function AnalyticsViewPanel() {
         {!is_loading && error_message && (
           <div
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E4E0D6] border-l-[3px] border-l-[#C81E1E] bg-[#FAF8F4] p-4"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E4E0D6] border-l-[3px] border-l-[#B45309] bg-[#FAF7F0] p-4"
           >
-            <p className="text-xs font-medium text-[#141413]">{error_message}</p>
-            <button type="button" onClick={trigger_reload} className={OUTLINE_BUTTON}>
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <p className="text-xs font-bold text-[#141413]">Layanan Data Belum Terjangkau</p>
+              <p className="text-xs text-[#59564F]">{error_message}</p>
+            </div>
+            <button type="button" onClick={trigger_reload} className={`${OUTLINE_BUTTON} shrink-0 whitespace-nowrap`}>
               Muat Ulang
             </button>
           </div>
         )}
 
         {!is_loading && !error_message && trends.length === 0 && clusters.length === 0 && (
-          <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-6 text-center text-sm text-[#59564F]">
+          <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF7F0] p-6 text-center text-sm text-[#59564F]">
             Belum ada catatan riwayat kejadian untuk kategori yang dipilih.
           </div>
         )}

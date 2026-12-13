@@ -9,7 +9,7 @@ const MARGIN = 64;
 const CONTENT_WIDTH = POSTER_WIDTH - MARGIN * 2;
 const FONT_FAMILY = '"Plus Jakarta Sans", Arial, Helvetica, sans-serif';
 const MONO_FAMILY = '"IBM Plex Mono", ui-monospace, monospace';
-const INK = "#161513";
+const INK = "#141413";
 const INK_SECONDARY = "#59564F";
 const PAPER_BG = "#FAF8F3";
 const CARD_BORDER = "#DDD6C7";
@@ -162,27 +162,32 @@ function draw_route_glyph(context, x, y) {
   context.stroke();
 }
 
-export function draw_poster(canvas, summary) {
+export function draw_poster(canvas, summary, poster_options = {}) {
+  const family_name = String(poster_options.family_name || "").trim();
+  const local_contact = String(poster_options.local_contact || "").trim();
+  const is_compact = poster_options.layout_mode === "compact";
+
   canvas.width = POSTER_WIDTH;
   canvas.height = POSTER_HEIGHT;
   const context = canvas.getContext("2d");
   context.textBaseline = "alphabetic";
 
-  // Latar kertas survei hangat dengan bingkai tipis kartografi
+  // Latar kertas survei hangat dengan bingkai kartografi
   context.fillStyle = PAPER_BG;
   context.fillRect(0, 0, POSTER_WIDTH, POSTER_HEIGHT);
   context.strokeStyle = "#E4DDD0";
   context.lineWidth = 1.5;
   context.strokeRect(22, 22, POSTER_WIDTH - 44, POSTER_HEIGHT - 44);
 
-  // Strip keselamatan ISO di tepi atas & ukur tinggi header dinamis agar wilayah tidak terpotong
+  // Strip keselamatan ISO di tepi atas & ukur tinggi header dinamis
   context.fillStyle = "#C81E1E";
   context.fillRect(0, 0, POSTER_WIDTH, 14);
   context.fillStyle = "#D97706";
   context.fillRect(0, 14, POSTER_WIDTH, 5);
 
-  const header_region =
+  const region_base =
     [summary.label, summary.area_label].filter(Boolean).join(" — ") || "Wilayah Siaga Keluarga";
+  const header_region = family_name ? `${family_name} · ${region_base}` : region_base;
   const region_metrics = measure_paragraph(context, header_region, {
     size: 27,
     max_width: CONTENT_WIDTH - 20,
@@ -193,16 +198,20 @@ export function draw_poster(canvas, summary) {
   context.fillStyle = INK;
   context.fillRect(0, header_top, POSTER_WIDTH, header_height);
 
-  draw_paragraph(context, "GENTING · KARTU SIAGA GEOLOGI", MARGIN, header_top + 48, {
+  const eyebrow_label = family_name
+    ? `GENTING · KARTU SIAGA: ${family_name.toUpperCase()}`
+    : "GENTING · KARTU SIAGA GEOLOGI";
+  draw_paragraph(context, eyebrow_label, MARGIN, header_top + 48, {
     size: 20,
     weight: "bold",
     color: "#CEC7B8",
-    family: MONO_FAMILY
+    family: MONO_FAMILY,
+    max_width: CONTENT_WIDTH - 230
   });
-  draw_rounded_box(context, POSTER_WIDTH - MARGIN - 196, header_top + 24, 196, 36, "#24221F", "#4D4942", 8);
+  draw_rounded_box(context, POSTER_WIDTH - MARGIN - 208, header_top + 24, 208, 36, "#24221F", "#4D4942", 8);
   context.font = `bold 18px ${MONO_FAMILY}`;
   context.fillStyle = "#FAF8F3";
-  context.fillText("SIAP CETAK A4", POSTER_WIDTH - MARGIN - 172, header_top + 48);
+  context.fillText(is_compact ? "CETAK RINGKAS" : "SIAP CETAK A4", POSTER_WIDTH - MARGIN - 186, header_top + 48);
 
   draw_paragraph(context, "POSTER SIAGA KELUARGA", MARGIN, header_top + 108, {
     size: 54,
@@ -218,14 +227,13 @@ export function draw_poster(canvas, summary) {
 
   draw_corner_marks(context, header_top + header_height + 16, POSTER_HEIGHT - 100);
 
-  // Blok 1: 2 Kartu Angka Besar (Hierarki jelas dengan aksen atas & ikon sederhana)
+  // Blok 1: 2 Kartu Angka Besar
   const stat_y = header_top + header_height + 24;
   const gap = 24;
   const stat_w = (CONTENT_WIDTH - gap) / 2;
-  const stat_h = 192;
+  const stat_h = is_compact ? 218 : 192;
   const point = summary.nearest_point;
 
-  // Kartu Kiri: Elevasi Titik Aman
   draw_rounded_box(context, MARGIN, stat_y, stat_w, stat_h, "#FFFFFF");
   context.fillStyle = "#15803D";
   context.fillRect(MARGIN + 22, stat_y, stat_w - 44, 6);
@@ -240,18 +248,17 @@ export function draw_poster(canvas, summary) {
     context,
     point ? `${Math.round(point.elevation_m)} mdpl` : "Cek Peta",
     MARGIN + 28,
-    stat_y + 114,
-    { size: 52, weight: "bold", color: INK, family: MONO_FAMILY, max_width: stat_w - 56 }
+    stat_y + (is_compact ? 124 : 114),
+    { size: is_compact ? 58 : 52, weight: "bold", color: INK, family: MONO_FAMILY, max_width: stat_w - 56 }
   );
   draw_paragraph(
     context,
     point ? describe_elevation_delta(summary.elevation_delta_m) : "Titik kumpul aman terdekat",
     MARGIN + 28,
-    stat_y + 162,
+    stat_y + (is_compact ? 178 : 162),
     { size: 24, weight: "bold", color: "#15803D", max_width: stat_w - 56 }
   );
 
-  // Kartu Kanan: Jarak & Waktu Jalan
   const right_x = MARGIN + stat_w + gap;
   draw_rounded_box(context, right_x, stat_y, stat_w, stat_h, "#FFFFFF");
   context.fillStyle = "#B45309";
@@ -267,24 +274,25 @@ export function draw_poster(canvas, summary) {
     context,
     point ? format_distance(point.distance_m) : "-",
     right_x + 28,
-    stat_y + 114,
-    { size: 52, weight: "bold", color: INK, family: MONO_FAMILY, max_width: stat_w - 56 }
+    stat_y + (is_compact ? 124 : 114),
+    { size: is_compact ? 58 : 52, weight: "bold", color: INK, family: MONO_FAMILY, max_width: stat_w - 56 }
   );
   const time_note = point?.golden_time_minutes
     ? `Dewasa ±${point.golden_time_minutes.fast_adult} mnt · Lansia ±${point.golden_time_minutes.with_elderly_child} mnt`
     : "Berjalan tenang ke dataran aman";
-  draw_paragraph(context, time_note, right_x + 28, stat_y + 162, {
+  draw_paragraph(context, time_note, right_x + 28, stat_y + (is_compact ? 178 : 162), {
     size: 23,
     weight: "bold",
     color: INK_SECONDARY,
     max_width: stat_w - 56
   });
 
-  // Blok 2: Tujuan Evakuasi & Status Resmi PVMBG (tinggi adaptif + strip cuaca terpisah)
-  const status_y = stat_y + stat_h + 20;
+  // Blok 2: Tujuan Evakuasi & Status Resmi PVMBG
+  const status_y = stat_y + stat_h + 22;
   const destination_text = point ? point.name : "Posko / Lapangan Aman Desa";
+  const dest_size = is_compact ? 35 : 30;
   const dest_metrics = measure_paragraph(context, `Tujuan: ${destination_text}`, {
-    size: 30,
+    size: dest_size,
     weight: "bold",
     max_width: CONTENT_WIDTH - 64,
     line_height_ratio: 1.32
@@ -298,15 +306,16 @@ export function draw_poster(canvas, summary) {
     status_lines.push("Status wilayah: Pantau informasi resmi PVMBG dan perangkat desa.");
   }
   const combined_status_text = status_lines.join(" · ");
+  const status_font_size = is_compact ? 28 : 25;
   const status_metrics = measure_paragraph(context, combined_status_text, {
-    size: 25,
+    size: status_font_size,
     max_width: CONTENT_WIDTH - 64,
-    line_height_ratio: 1.42
+    line_height_ratio: 1.44
   });
 
   const weather_strip_h = summary.weather_text ? 58 : 0;
   const status_card_h =
-    78 + dest_metrics.total_height + 12 + status_metrics.total_height + 22 + weather_strip_h;
+    78 + dest_metrics.total_height + 12 + status_metrics.total_height + 24 + weather_strip_h;
 
   draw_rounded_box(context, MARGIN, status_y, CONTENT_WIDTH, status_card_h, "#FFFFFF");
   context.fillStyle = "#C81E1E";
@@ -325,17 +334,17 @@ export function draw_poster(canvas, summary) {
 
   let y = status_y + 88;
   y = draw_paragraph(context, `Tujuan: ${destination_text}`, MARGIN + 30, y, {
-    size: 30,
+    size: dest_size,
     weight: "bold",
     max_width: CONTENT_WIDTH - 64,
     line_height_ratio: 1.32
   });
   y += 6;
   draw_paragraph(context, combined_status_text, MARGIN + 30, y, {
-    size: 25,
+    size: status_font_size,
     color: INK,
     max_width: CONTENT_WIDTH - 64,
-    line_height_ratio: 1.42
+    line_height_ratio: 1.44
   });
 
   if (summary.weather_text) {
@@ -355,8 +364,8 @@ export function draw_poster(canvas, summary) {
     });
   }
 
-  // Blok 3: 3 Langkah Darurat (60 Detik) dengan tinggi adaptif
-  const steps_y = status_y + status_card_h + 20;
+  // Blok 3: 3 Langkah Darurat (60 Detik)
+  const steps_y = status_y + status_card_h + 22;
   const steps_list = (summary.action_steps && summary.action_steps.length > 0
     ? summary.action_steps
     : [
@@ -366,39 +375,40 @@ export function draw_poster(canvas, summary) {
       ]
   ).slice(0, 3);
 
+  const step_font_size = is_compact ? 30 : 25;
+  const step_gap = is_compact ? 26 : 16;
   const step_measurements = steps_list.map((raw_step) => {
     const clean_step = String(raw_step).replace(/^\d+\.\s*/, "");
     const metrics = measure_paragraph(context, clean_step, {
-      size: 25,
+      size: step_font_size,
       weight: "bold",
-      max_width: CONTENT_WIDTH - 122,
-      line_height_ratio: 1.38
+      max_width: CONTENT_WIDTH - 126,
+      line_height_ratio: 1.4
     });
     return { clean_step, ...metrics };
   });
   const steps_content_h = step_measurements.reduce(
-    (sum, item, idx) => sum + Math.max(item.total_height, 40) + (idx < 2 ? 16 : 0),
+    (sum, item, idx) => sum + Math.max(item.total_height, 44) + (idx < 2 ? step_gap : 0),
     0
   );
-  const steps_card_h = 78 + steps_content_h + 20;
+  const steps_card_h = 84 + steps_content_h + 24;
 
   draw_rounded_box(context, MARGIN, steps_y, CONTENT_WIDTH, steps_card_h, "#FFFFFF");
   context.fillStyle = "#B45309";
   context.fillRect(MARGIN, steps_y + 18, 7, steps_card_h - 36);
-  draw_paragraph(context, "3 LANGKAH DARURAT (60 DETIK)", MARGIN + 30, steps_y + 44, {
+  draw_paragraph(context, "3 LANGKAH DARURAT (60 DETIK)", MARGIN + 30, steps_y + 46, {
     size: 22,
     weight: "bold",
     color: "#B45309"
   });
 
-  let sy = steps_y + 90;
+  let sy = steps_y + 96;
   const circle_centers = [];
   step_measurements.forEach((step_item) => {
     circle_centers.push(sy - 9);
-    sy += Math.max(step_item.total_height, 40) + 16;
+    sy += Math.max(step_item.total_height, 44) + step_gap;
   });
 
-  // Garis penghubung timeline antar nomor langkah
   if (circle_centers.length >= 2) {
     context.beginPath();
     context.moveTo(MARGIN + 50, circle_centers[0]);
@@ -408,112 +418,136 @@ export function draw_poster(canvas, summary) {
     context.stroke();
   }
 
-  sy = steps_y + 90;
+  sy = steps_y + 96;
   step_measurements.forEach((step_item, idx) => {
     context.beginPath();
-    context.arc(MARGIN + 50, sy - 9, 19, 0, Math.PI * 2);
+    context.arc(MARGIN + 50, sy - 9, 20, 0, Math.PI * 2);
     context.fillStyle = INK;
     context.fill();
     context.font = `bold 22px ${MONO_FAMILY}`;
     context.fillStyle = "#FFFFFF";
-    context.fillText(String(idx + 1), MARGIN + 43, sy - 2);
-    draw_paragraph(context, step_item.clean_step, MARGIN + 88, sy, {
-      size: 25,
+    context.fillText(String(idx + 1), MARGIN + 43, sy - 1);
+    draw_paragraph(context, step_item.clean_step, MARGIN + 90, sy, {
+      size: step_font_size,
       weight: "bold",
-      max_width: CONTENT_WIDTH - 122,
-      line_height_ratio: 1.38
+      max_width: CONTENT_WIDTH - 126,
+      line_height_ratio: 1.4
     });
-    sy += Math.max(step_item.total_height, 40) + 16;
+    sy += Math.max(step_item.total_height, 44) + step_gap;
   });
 
-  // Blok 4: Checklist Tas Siaga Keluarga — tinggi pas dengan isi agar nol ruang kosong berlebih
-  const bag_y = steps_y + steps_card_h + 20;
-  const column_width = (CONTENT_WIDTH - 64) / 2;
-  const checklist_rows = [];
-  for (let idx = 0; idx < GO_BAG_CHECKLIST.length; idx += 2) {
-    const pair = GO_BAG_CHECKLIST.slice(idx, idx + 2).map((item_text) => ({
-      text: item_text,
-      ...measure_paragraph(context, item_text, {
-        size: 23,
-        max_width: column_width - 56,
-        line_height_ratio: 1.4
-      })
-    }));
-    const row_h = Math.max(...pair.map((col) => col.total_height), 32);
-    checklist_rows.push({ pair, row_h });
-  }
-  const checklist_body_h = checklist_rows.reduce(
-    (sum, row, idx) => sum + row.row_h + (idx < checklist_rows.length - 1 ? 16 : 0),
-    0
-  );
-  const bag_h = 78 + checklist_body_h + 22;
+  let next_block_y = steps_y + steps_card_h + 22;
 
-  draw_rounded_box(context, MARGIN, bag_y, CONTENT_WIDTH, bag_h, "#FFFFFF");
-  draw_paragraph(context, "CHECKLIST TAS SIAGA KELUARGA", MARGIN + 30, bag_y + 44, {
-    size: 22,
-    weight: "bold",
-    color: INK
-  });
+  // Blok 4 (Khusus Mode Lengkap): Checklist Tas Siaga Keluarga
+  if (!is_compact) {
+    const column_width = (CONTENT_WIDTH - 64) / 2;
+    const checklist_rows = [];
+    for (let idx = 0; idx < GO_BAG_CHECKLIST.length; idx += 2) {
+      const pair = GO_BAG_CHECKLIST.slice(idx, idx + 2).map((item_text) => ({
+        text: item_text,
+        ...measure_paragraph(context, item_text, {
+          size: 23,
+          max_width: column_width - 56,
+          line_height_ratio: 1.4
+        })
+      }));
+      const row_h = Math.max(...pair.map((col) => col.total_height), 32);
+      checklist_rows.push({ pair, row_h });
+    }
+    const checklist_body_h = checklist_rows.reduce(
+      (sum, row, idx) => sum + row.row_h + (idx < checklist_rows.length - 1 ? 16 : 0),
+      0
+    );
+    const bag_h = 78 + checklist_body_h + 22;
 
-  let by = bag_y + 84;
-  checklist_rows.forEach((row) => {
-    row.pair.forEach((col, col_idx) => {
-      const col_x = MARGIN + 30 + col_idx * column_width;
-      draw_rounded_box(context, col_x, by - 21, 26, 26, "#FAF8F3", INK, 5);
-      draw_paragraph(context, col.text, col_x + 38, by, {
-        size: 23,
-        color: INK,
-        max_width: column_width - 56,
-        line_height_ratio: 1.4
+    draw_rounded_box(context, MARGIN, next_block_y, CONTENT_WIDTH, bag_h, "#FFFFFF");
+    draw_paragraph(context, "CHECKLIST TAS SIAGA KELUARGA", MARGIN + 30, next_block_y + 44, {
+      size: 22,
+      weight: "bold",
+      color: INK
+    });
+
+    let by = next_block_y + 84;
+    checklist_rows.forEach((row) => {
+      row.pair.forEach((col, col_idx) => {
+        const col_x = MARGIN + 30 + col_idx * column_width;
+        draw_rounded_box(context, col_x, by - 21, 26, 26, "#FAF8F3", INK, 5);
+        draw_paragraph(context, col.text, col_x + 38, by, {
+          size: 23,
+          color: INK,
+          max_width: column_width - 56,
+          line_height_ratio: 1.4
+        });
       });
+      by += row.row_h + 16;
     });
-    by += row.row_h + 16;
-  });
 
-  // Blok 5: Catatan Keluarga & Nomor Darurat (mengisi ruang bersih hingga tepat di atas footer)
-  const notes_y = bag_y + bag_h + 20;
+    next_block_y += bag_h + 20;
+  }
+
+  // Blok 5: Catatan Keluarga & Nomor Darurat (mengisi ruang rapi di atas footer)
   const footer_h = 84;
   const notes_max_bottom = POSTER_HEIGHT - footer_h - 20;
-  const notes_h = notes_max_bottom - notes_y;
+  const notes_h = notes_max_bottom - next_block_y;
 
   if (notes_h >= 110) {
-    draw_rounded_box(context, MARGIN, notes_y, CONTENT_WIDTH, notes_h, "#FFFFFF");
-    draw_paragraph(context, "CATATAN KELUARGA & NOMOR DARURAT", MARGIN + 30, notes_y + 40, {
-      size: 21,
+    draw_rounded_box(context, MARGIN, next_block_y, CONTENT_WIDTH, notes_h, "#FFFFFF");
+    draw_paragraph(context, "CATATAN KELUARGA & NOMOR DARURAT", MARGIN + 30, next_block_y + 42, {
+      size: 22,
       weight: "bold",
       color: INK_SECONDARY
     });
 
-    const line_y1 = notes_y + 76;
-    draw_paragraph(context, "Titik Kumpul:", MARGIN + 30, line_y1, {
-      size: 22,
+    const line_y1 = next_block_y + (is_compact ? 94 : 78);
+    draw_paragraph(context, "Keluarga / Titik:", MARGIN + 30, line_y1, {
+      size: is_compact ? 25 : 22,
       weight: "bold",
       color: INK
     });
-    context.beginPath();
-    context.moveTo(MARGIN + 188, line_y1 + 4);
-    context.lineTo(MARGIN + CONTENT_WIDTH / 2 - 20, line_y1 + 4);
-    context.strokeStyle = "#CCC5B7";
-    context.lineWidth = 2;
-    context.stroke();
+    if (family_name) {
+      draw_paragraph(context, family_name, MARGIN + 228, line_y1, {
+        size: is_compact ? 25 : 22,
+        weight: "bold",
+        color: "#15803D",
+        max_width: CONTENT_WIDTH / 2 - 240
+      });
+    } else {
+      context.beginPath();
+      context.moveTo(MARGIN + 220, line_y1 + 4);
+      context.lineTo(MARGIN + CONTENT_WIDTH / 2 - 20, line_y1 + 4);
+      context.strokeStyle = "#CCC5B7";
+      context.lineWidth = 2;
+      context.stroke();
+    }
 
     draw_paragraph(context, "Kontak RT:", MARGIN + CONTENT_WIDTH / 2 + 10, line_y1, {
-      size: 22,
+      size: is_compact ? 25 : 22,
       weight: "bold",
       color: INK
     });
-    context.beginPath();
-    context.moveTo(MARGIN + CONTENT_WIDTH / 2 + 138, line_y1 + 4);
-    context.lineTo(MARGIN + CONTENT_WIDTH - 30, line_y1 + 4);
-    context.stroke();
+    if (local_contact) {
+      draw_paragraph(context, local_contact, MARGIN + CONTENT_WIDTH / 2 + 150, line_y1, {
+        size: is_compact ? 25 : 22,
+        weight: "bold",
+        color: "#15803D",
+        max_width: CONTENT_WIDTH / 2 - 175
+      });
+    } else {
+      context.beginPath();
+      context.moveTo(MARGIN + CONTENT_WIDTH / 2 + 145, line_y1 + 4);
+      context.lineTo(MARGIN + CONTENT_WIDTH - 30, line_y1 + 4);
+      context.strokeStyle = "#CCC5B7";
+      context.lineWidth = 2;
+      context.stroke();
+    }
 
     draw_paragraph(
       context,
       "112 Darurat Nasional  ·  115 Basarnas  ·  117 BNPB  ·  119 Ambulans",
       MARGIN + 30,
-      notes_y + notes_h - 22,
+      next_block_y + notes_h - 24,
       {
-        size: 21,
+        size: is_compact ? 24 : 21,
         weight: "bold",
         color: "#C81E1E",
         family: MONO_FAMILY,
@@ -522,7 +556,7 @@ export function draw_poster(canvas, summary) {
     );
   }
 
-  // Footer resmi + skala kartografi mini
+  // Footer resmi + skala kartografi
   const footer_y = POSTER_HEIGHT - footer_h;
   context.fillStyle = INK;
   context.fillRect(0, footer_y, POSTER_WIDTH, footer_h);
@@ -534,7 +568,6 @@ export function draw_poster(canvas, summary) {
     { size: 22, color: "#FAF8F3", max_width: CONTENT_WIDTH - 220 }
   );
 
-  // Batang skala kartografi dekoratif di kanan footer
   const scale_x = POSTER_WIDTH - MARGIN - 160;
   const scale_y = footer_y + 42;
   for (let seg = 0; seg < 4; seg += 1) {
@@ -545,7 +578,7 @@ export function draw_poster(canvas, summary) {
   context.fillStyle = "#CEC7B8";
   context.fillText("0       500    1000m", scale_x, scale_y - 6);
 
-  return by;
+  return next_block_y;
 }
 
 export function download_canvas_png(canvas, file_name) {

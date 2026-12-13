@@ -1,6 +1,5 @@
 import {
   ChevronRailIcon,
-  CivicCard,
   FactVerifySealIcon,
   MapScaleDivider,
   SearchPinIcon,
@@ -180,7 +179,7 @@ export default function LandingPageView({
         </div>
       </section>
 
-      {/* Seksi 3: Pilih Sesuai Situasi Anda */}
+      {/* Seksi 3: Pilih Sesuai Situasi Anda — 4 Kartu Sederhana Berlatar Editorial */}
       <section className="space-y-5">
         <MapScaleDivider label="SKENARIO PENGGUNAAN" scale_text="PILIH SITUASI" />
 
@@ -189,30 +188,44 @@ export default function LandingPageView({
             Pilih Sesuai Situasi Anda
           </h2>
           <p className="text-sm text-[#59564F]">
-            Langsung menuju fitur yang dibutuhkan warga atau keluarga saat ini.
+            Ketuk fitur sesuai kebutuhan keluarga saat ini.
           </p>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <CivicCard
-            interactive
-            status_tone="aman"
-            title="Sebelum Bencana: Cek Zona & Simpan Peta"
-            subtitle="Lihat kawasan rawan di sekitar alamat dan amankan rute ke tempat tinggi."
-            header_rail={
+          <article className="genting-card-interactive relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-[#E4E0D6] border-l-[3px] border-l-[#15803D] bg-[#FFFFFF] p-6">
+            <img
+              src="/assets/card_bg_map_brush.webp"
+              alt=""
+              aria-hidden="true"
+              width={640}
+              height={360}
+              loading="lazy"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-95"
+            />
+            <div className="relative z-10 flex items-start justify-between gap-4">
+              <div className="min-w-0 space-y-1.5">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#15803D]">
+                  Sebelum Bencana
+                </span>
+                <h3 className="text-lg font-bold leading-snug text-[#141413]">
+                  Cek Risiko Rumah
+                </h3>
+                <p className="genting-pretty text-sm text-[#4A4741]">
+                  Lihat zona bahaya &amp; simpan peta sebelum sinyal mati.
+                </p>
+              </div>
               <img
                 src="/assets/icon_map_brush.webp"
                 alt=""
                 aria-hidden="true"
-                width={56}
-                height={56}
+                width={64}
+                height={64}
                 loading="lazy"
-                className="h-14 w-14 shrink-0 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] object-cover"
+                className="h-16 w-16 shrink-0 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] object-cover shadow-sm"
               />
-            }
-            className="flex h-full flex-col justify-between"
-          >
-            <div className="mt-auto pt-1">
+            </div>
+            <div className="relative z-10 mt-6 pt-1">
               <TactileButton
                 variant="primary_safe"
                 size="md"
@@ -222,27 +235,41 @@ export default function LandingPageView({
                 Buka Peta &amp; Rute
               </TactileButton>
             </div>
-          </CivicCard>
+          </article>
 
-          <CivicCard
-            interactive
-            status_tone="awas"
-            title="Saat Listrik atau Sinyal Mati: Layar Darurat"
-            subtitle="Masuk tampilan gelap OLED hemat baterai dengan kompas, peluit SOS, dan SMS 2G."
-            header_rail={
+          <article className="genting-card-interactive relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-[#E4E0D6] border-l-[3px] border-l-[#C81E1E] bg-[#FFFFFF] p-6">
+            <img
+              src="/assets/card_bg_genting_brush.webp"
+              alt=""
+              aria-hidden="true"
+              width={640}
+              height={360}
+              loading="lazy"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-95"
+            />
+            <div className="relative z-10 flex items-start justify-between gap-4">
+              <div className="min-w-0 space-y-1.5">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#C81E1E]">
+                  Listrik / Sinyal Mati
+                </span>
+                <h3 className="text-lg font-bold leading-snug text-[#141413]">
+                  Kondisi Darurat
+                </h3>
+                <p className="genting-pretty text-sm text-[#4A4741]">
+                  Layar hitam hemat baterai, kompas, peluit SOS &amp; SMS 2G.
+                </p>
+              </div>
               <img
                 src="/assets/icon_genting_brush.webp"
                 alt=""
                 aria-hidden="true"
-                width={56}
-                height={56}
+                width={64}
+                height={64}
                 loading="lazy"
-                className="h-14 w-14 shrink-0 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] object-cover"
+                className="h-16 w-16 shrink-0 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] object-cover shadow-sm"
               />
-            }
-            className="flex h-full flex-col justify-between"
-          >
-            <div className="mt-auto pt-1">
+            </div>
+            <div className="relative z-10 mt-6 pt-1">
               <TactileButton
                 variant="primary_emergency"
                 size="md"
@@ -252,27 +279,41 @@ export default function LandingPageView({
                 Buka Mode GENTING
               </TactileButton>
             </div>
-          </CivicCard>
+          </article>
 
-          <CivicCard
-            interactive
-            status_tone="context"
-            title="Cari & Kabari Keluarga Terdekat"
-            subtitle="Kirim kabar selamat atau cari anggota keluarga, tetap tersimpan meski offline."
-            header_rail={
+          <article className="genting-card-interactive relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-[#E4E0D6] border-l-[3px] border-l-[#0B6E8A] bg-[#FFFFFF] p-6">
+            <img
+              src="/assets/card_bg_family_brush.webp"
+              alt=""
+              aria-hidden="true"
+              width={640}
+              height={360}
+              loading="lazy"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-95"
+            />
+            <div className="relative z-10 flex items-start justify-between gap-4">
+              <div className="min-w-0 space-y-1.5">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#0B6E8A]">
+                  Posko Keluarga
+                </span>
+                <h3 className="text-lg font-bold leading-snug text-[#141413]">
+                  Kabari Keluarga
+                </h3>
+                <p className="genting-pretty text-sm text-[#4A4741]">
+                  Kirim kabar selamat atau cari keluarga, tetap tersimpan offline.
+                </p>
+              </div>
               <img
                 src="/assets/icon_family_brush.webp"
                 alt=""
                 aria-hidden="true"
-                width={56}
-                height={56}
+                width={64}
+                height={64}
                 loading="lazy"
-                className="h-14 w-14 shrink-0 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] object-cover"
+                className="h-16 w-16 shrink-0 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] object-cover shadow-sm"
               />
-            }
-            className="flex h-full flex-col justify-between"
-          >
-            <div className="mt-auto pt-1">
+            </div>
+            <div className="relative z-10 mt-6 pt-1">
               <TactileButton
                 variant="secondary_instrument"
                 size="md"
@@ -282,27 +323,41 @@ export default function LandingPageView({
                 Buka Posko Keluarga
               </TactileButton>
             </div>
-          </CivicCard>
+          </article>
 
-          <CivicCard
-            interactive
-            status_tone="siaga"
-            title="Bantu Warga Sekitar & Cek Kebenaran Kabar"
-            subtitle="Siapkan pengumuman RT, poster rumah A4, atau periksa pesan berantai."
-            header_rail={
+          <article className="genting-card-interactive relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-[#E4E0D6] border-l-[3px] border-l-[#B45309] bg-[#FFFFFF] p-6">
+            <img
+              src="/assets/card_bg_share_brush.webp"
+              alt=""
+              aria-hidden="true"
+              width={640}
+              height={360}
+              loading="lazy"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-95"
+            />
+            <div className="relative z-10 flex items-start justify-between gap-4">
+              <div className="min-w-0 space-y-1.5">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#B45309]">
+                  Koordinasi RT &amp; Verifikasi
+                </span>
+                <h3 className="text-lg font-bold leading-snug text-[#141413]">
+                  Info Warga &amp; Cek Fakta
+                </h3>
+                <p className="genting-pretty text-sm text-[#4A4741]">
+                  Buat pengumuman RT, poster rumah A4, atau cek pesan berantai.
+                </p>
+              </div>
               <img
                 src="/assets/icon_share_brush.webp"
                 alt=""
                 aria-hidden="true"
-                width={56}
-                height={56}
+                width={64}
+                height={64}
                 loading="lazy"
-                className="h-14 w-14 shrink-0 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] object-cover"
+                className="h-16 w-16 shrink-0 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] object-cover shadow-sm"
               />
-            }
-            className="flex h-full flex-col justify-between"
-          >
-            <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-1">
+            </div>
+            <div className="relative z-10 mt-6 flex flex-wrap items-center gap-2.5 pt-1">
               <TactileButton
                 variant="secondary_instrument"
                 size="md"
@@ -320,7 +375,7 @@ export default function LandingPageView({
                 Cek Fakta
               </TactileButton>
             </div>
-          </CivicCard>
+          </article>
         </div>
       </section>
 
