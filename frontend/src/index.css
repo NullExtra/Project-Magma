@@ -5,30 +5,42 @@
 /* Scrollbar selalu tampil agar lebar halaman (dan header) tidak bergeser saat pindah tab. */
 html {
   overflow-y: scroll;
-  background-color: #f7f7f5;
+  background-color: #f4f1ea;
   color: #141413;
+  scroll-behavior: smooth;
 }
 
 body {
   line-height: 1.55;
   letter-spacing: -0.005em;
+  caret-color: #141413;
+  background-color: #f4f1ea;
+}
+
+::selection {
+  background-color: #141413;
+  color: #ffffff;
 }
 
 :root {
-  --bg-canvas: #f7f7f5;
-  --bg-surface: #ffffff;
-  --bg-surface-subtle: #f1f0ec;
+  --bg-canvas: #f4f1ea;
+  --bg-surface: #fcf9f2;
+  --bg-surface-subtle: #f4efe4;
   --ink-primary: #141413;
-  --ink-secondary: #5c5c57;
-  --border-precision: #e6e5e0;
-  --border-strong: #cfcdc6;
+  --ink-secondary: #59564f;
+  --border-precision: #dfd7c8;
+  --border-strong: #c5ba9f;
   --signal-awas: #c81e1e;
   --signal-siaga: #b45309;
   --signal-waspada: #b45309;
   --signal-aman: #15803d;
-  --signal-context: #141413;
+  --signal-context: #0b6e8a;
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.2, 0.8, 0.2, 1);
   --surface-specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --surface-shadow: 0 1px 2px rgba(20, 20, 19, 0.04);
+  --surface-shadow: 0 10px 26px -14px rgba(48, 39, 27, 0.16), 0 2px 6px rgba(48, 39, 27, 0.05);
+  --surface-shadow-hover: 0 16px 32px -12px rgba(48, 39, 27, 0.22), 0 4px 10px rgba(48, 39, 27, 0.06);
 }
 
 .genting-emergency-mode {
@@ -47,7 +59,9 @@ body {
   --surface-specular: inset 0 1px 0 rgba(255, 255, 255, 0.12);
   --surface-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
   background-color: var(--bg-canvas);
+  background-image: none;
   color: var(--ink-primary);
+  caret-color: #f5f5f2;
 }
 
 @layer components {
@@ -62,38 +76,129 @@ body {
     font-variant-numeric: tabular-nums;
   }
 
+  .genting-balance {
+    text-wrap: balance;
+  }
+
+  .genting-pretty {
+    text-wrap: pretty;
+  }
+
   .genting-surface-card {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-precision);
-    box-shadow: var(--surface-shadow);
+    box-shadow: var(--surface-specular), var(--surface-shadow);
+  }
+
+  .genting-card-interactive {
+    transition:
+      transform 200ms var(--ease-out-quint),
+      border-color 180ms var(--ease-out-quart),
+      box-shadow 220ms var(--ease-out-quint);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .genting-card-interactive:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--surface-shadow-hover);
+    }
+  }
+
+  .genting-card-interactive:active {
+    transform: scale(0.99);
+    transition-duration: 80ms;
   }
 
   .genting-btn-tactile {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     transition:
-      transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      background-color 90ms ease,
-      border-color 90ms ease,
-      box-shadow 90ms ease;
+      transform 160ms var(--ease-out-quart),
+      background-color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease,
+      color 140ms ease;
+  }
+
+  .genting-btn-tactile:focus-visible {
+    outline: 2px solid #141413;
+    outline-offset: 2px;
   }
 
   .genting-btn-tactile:active:not(:disabled) {
-    transform: translateY(1px);
+    transform: scale(0.97);
+    transition-duration: 75ms;
   }
 }
 
 @keyframes genting_panel_enter {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(10px) scale(0.992);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 .genting-panel-enter {
-  animation: genting_panel_enter 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: genting_panel_enter 260ms var(--ease-out-quint) both;
+}
+
+@keyframes genting_reveal_up {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.genting-reveal-stagger {
+  animation: genting_reveal_up 260ms var(--ease-out-quint) both;
+  animation-delay: calc(min(var(--reveal-index, 0), 5) * 45ms);
+}
+
+@keyframes genting_popover_enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.genting-popover-morph {
+  transform-origin: top right;
+  animation: genting_popover_enter 200ms var(--ease-out-quint) both;
+}
+
+.genting-morph-indicator {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, width, height;
+}
+
+@keyframes genting_ambient_drift {
+  from {
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.055) translate3d(-0.8%, -0.4%, 0);
+  }
+}
+
+.genting-ambient-drift {
+  animation: genting_ambient_drift 24s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
 @keyframes genting_stagger_in {
@@ -108,7 +213,7 @@ body {
 }
 
 .genting-stagger-item {
-  animation: genting_stagger_in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: genting_stagger_in 180ms var(--ease-out-quint) both;
   animation-delay: calc(var(--stagger-index, 0) * 35ms);
 }
 
@@ -125,7 +230,7 @@ body {
 }
 
 .genting-radar-pulse {
-  animation: genting_radar_pulse 2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  animation: genting_radar_pulse 2s var(--ease-out-quart) infinite;
 }
 
 .genting-hazard-stripe-emergency {
@@ -133,8 +238,8 @@ body {
     -45deg,
     #c81e1e,
     #c81e1e 8px,
-    #141413 8px,
-    #141413 16px
+    #161513 8px,
+    #161513 16px
   );
 }
 
@@ -143,26 +248,36 @@ body {
     -45deg,
     #b45309,
     #b45309 8px,
-    #141413 8px,
-    #141413 16px
+    #161513 8px,
+    #161513 16px
   );
 }
 
 .genting-instant-mode,
 .genting-instant-mode * {
+  animation: none !important;
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
-  transition-duration: 50ms !important;
+  transition-duration: 0.01ms !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .genting-panel-enter,
+  .genting-reveal-stagger,
+  .genting-popover-morph,
+  .genting-ambient-drift,
   .genting-stagger-item,
   .genting-radar-pulse {
     animation: none !important;
   }
 
-  .genting-btn-tactile {
+  .genting-morph-indicator,
+  .genting-btn-tactile,
+  .genting-card-interactive {
     transition: none !important;
   }
 }

@@ -34,7 +34,7 @@ export default function OfflineStatusBar() {
   const [test_outbox_feedback, set_test_outbox_feedback] = useState("");
 
   let pill_label = "Belum Disimpan";
-  let icon_color = "text-[#5C5C57]";
+  let icon_color = "text-[#59564F]";
   let use_wifi_icon = false;
 
   if (is_syncing) {
@@ -92,7 +92,7 @@ export default function OfflineStatusBar() {
           onClick={() => set_is_drawer_open((prev) => !prev)}
           aria-expanded={is_drawer_open}
           title={freshness_status_text}
-          className="genting-btn-tactile inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-[#E6E5E0] bg-[#F7F7F5] px-2.5 text-xs font-semibold text-[#141413] hover:bg-[#ECEBE6]"
+          className="genting-btn-tactile inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-[#DFD7C8] bg-[#F4EFE4] px-2.5 text-xs font-semibold text-[#141413] hover:bg-[#EAE2D3]"
         >
           {use_wifi_icon ? (
             <WifiSyncIcon size={14} className={`shrink-0 ${icon_color}`} />
@@ -106,7 +106,7 @@ export default function OfflineStatusBar() {
           <button
             type="button"
             onClick={() => set_is_drawer_open(true)}
-            className="genting-tabular shrink-0 rounded-full border border-[#B45309] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#B45309]"
+            className="genting-tabular shrink-0 rounded-full border border-[#B45309] bg-[#FCF9F2] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#B45309]"
           >
             {pending_count} tertunda
           </button>
@@ -114,8 +114,8 @@ export default function OfflineStatusBar() {
       </div>
 
       {is_drawer_open && (
-        <div className="fixed inset-x-3 top-[68px] z-[60] rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-4 text-xs text-[#141413] shadow-lg sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-2 sm:w-80">
-          <div className="flex items-center justify-between border-b border-[#E6E5E0] pb-2.5">
+        <div className="genting-popover-morph fixed inset-x-3 top-[68px] z-[60] rounded-2xl border border-[#DFD7C8] bg-[#FCF9F2] p-4 text-xs text-[#141413] shadow-lg sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-2 sm:w-80">
+          <div className="flex items-center justify-between border-b border-[#DFD7C8] pb-2.5">
             <span className="inline-flex items-center gap-1.5 font-bold text-[#141413]">
               <OfflineShieldIcon size={15} className={icon_color} />
               <span>Panduan Offline</span>
@@ -123,32 +123,32 @@ export default function OfflineStatusBar() {
             <button
               type="button"
               onClick={() => set_is_drawer_open(false)}
-              className="rounded-md border border-[#E6E5E0] px-2 py-0.5 text-[11px] font-semibold text-[#5C5C57] hover:bg-[#F7F7F5]"
+              className="rounded-full border border-[#DFD7C8] bg-[#F4EFE4] px-2.5 py-0.5 text-[11px] font-semibold text-[#59564F] hover:bg-[#EAE2D3]"
             >
               Tutup
             </button>
           </div>
 
           <div className="mt-3 space-y-2.5">
-            <p className="text-xs leading-relaxed text-[#5C5C57]">
+            <p className="text-xs leading-relaxed text-[#59564F]">
               {freshness_status_text}
             </p>
 
             {latest_pack ? (
-              <div className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-2.5">
+              <div className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-2.5">
                 <div className="font-semibold text-[#141413]">{latest_pack.label}</div>
-                <div className="genting-tabular mt-0.5 font-mono text-[11px] text-[#5C5C57]">
+                <div className="genting-tabular mt-0.5 font-mono text-[11px] text-[#59564F]">
                   {size_kb} KB · {latest_pack.evacuation_points?.length || 0} titik aman
                 </div>
               </div>
             ) : (
-              <p className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-2.5 text-[#5C5C57]">
+              <p className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-2.5 text-[#59564F]">
                 Belum ada panduan tersimpan. Tekan <strong>Amankan Offline</strong> di
                 atas peta.
               </p>
             )}
 
-            <label className="flex cursor-pointer items-center justify-between rounded-lg border border-[#E6E5E0] px-3 py-2">
+            <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-[#DFD7C8] bg-[#FCF9F2] px-3 py-2">
               <span className="font-medium text-[#141413]">
                 Perbarui otomatis via Wi-Fi
               </span>
@@ -165,7 +165,7 @@ export default function OfflineStatusBar() {
                 type="button"
                 disabled={!is_online || is_syncing || !latest_pack}
                 onClick={() => run_wifi_sync_check({ force_manual: true })}
-                className="genting-btn-tactile flex-1 rounded-lg bg-[#141413] px-3 py-2 font-semibold text-[#FFFFFF] hover:bg-[#2E2E2B] disabled:cursor-not-allowed disabled:opacity-45"
+                className="genting-btn-tactile flex-1 rounded-full bg-[#141413] px-3 py-2 font-semibold text-[#FFFFFF] hover:bg-[#2E2E2B] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 {is_syncing ? "Memperbarui..." : "Perbarui Sekarang"}
               </button>
@@ -174,7 +174,7 @@ export default function OfflineStatusBar() {
                   type="button"
                   disabled={!is_online || is_syncing_outbox}
                   onClick={sync_outbox_now}
-                  className="genting-btn-tactile rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3 py-2 font-semibold text-[#141413] hover:bg-[#F7F7F5]"
+                  className="genting-btn-tactile rounded-full border border-[#DFD7C8] bg-[#FCF9F2] px-3 py-2 font-semibold text-[#141413] hover:bg-[#F4EFE4]"
                 >
                   {is_syncing_outbox ? "Mengirim..." : `Kirim (${pending_count})`}
                 </button>
@@ -182,10 +182,10 @@ export default function OfflineStatusBar() {
             </div>
 
             {last_sync_message ? (
-              <p className="text-[11px] text-[#5C5C57]">{last_sync_message}</p>
+              <p className="text-[11px] text-[#59564F]">{last_sync_message}</p>
             ) : null}
 
-            <details className="border-t border-[#E6E5E0] pt-2 text-[11px] text-[#5C5C57]">
+            <details className="border-t border-[#DFD7C8] pt-2 text-[11px] text-[#59564F]">
               <summary className="cursor-pointer select-none font-medium text-[#141413]">
                 Info Teknis
               </summary>

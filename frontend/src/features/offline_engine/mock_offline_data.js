@@ -287,6 +287,8 @@ export function normalize_offline_pack_payload(
       var_summary: [
         {
           volcano_name: "Merapi",
+          status_level: 3,
+          status_label: "Level III (Siaga)",
           activity_level: "Level III (Siaga)",
           reported_at: generated_at_iso
         }

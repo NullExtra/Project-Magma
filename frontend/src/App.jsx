@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LandingPageView } from "./features/landing_page/index.js";
 import { MapViewPanel } from "./features/map_view/index.js";
 import { OfflineStatusBar } from "./features/offline_engine/index.js";
 import { GentingModeView } from "./features/genting_mode/index.js";
@@ -11,12 +12,22 @@ import {
   AlertOctagonIcon,
   FactVerifySealIcon,
   FamilyBeaconIcon,
+  GentingBrandMark,
   LayerStackIcon,
   MegaphoneIcon,
-  VolcanoIcon
+  MorphPillGroup,
+  ParallaxBackdrop,
+  SafeAssemblyIcon,
+  SceneryHeaderBanner
 } from "./shared_ui/design_system/index.js";
 
 const SIAGA_TABS = [
+  {
+    tab_id: "beranda",
+    label: "Beranda",
+    mobile_label: "Beranda",
+    icon_component: SafeAssemblyIcon
+  },
   {
     tab_id: "peta",
     label: "Peta & Lokasi",
@@ -38,14 +49,39 @@ const SIAGA_TABS = [
   {
     tab_id: "analitik",
     label: "Analitik & Cek Fakta",
-    mobile_label: "Cek Fakta",
+    mobile_label: "Fakta",
     icon_component: FactVerifySealIcon
   }
 ];
 
+const MOBILE_DOCK_TABS = [
+  SIAGA_TABS[0], // Beranda
+  SIAGA_TABS[2], // Posko
+  { ...SIAGA_TABS[1], is_center_primary: true }, // Peta (anchor tengah ramah ibu jari)
+  SIAGA_TABS[3], // Sebar
+  SIAGA_TABS[4] // Fakta
+];
+
+function resolve_initial_tab() {
+  if (typeof window !== "undefined") {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("family_lat") && params.get("family_lon")) {
+      return "peta";
+    }
+  }
+  return "beranda";
+}
+
 export default function App() {
   const [is_genting_mode, set_is_genting_mode] = useState(false);
-  const [active_tab, set_active_tab] = useState("peta");
+  const [active_tab, set_active_tab] = useState(resolve_initial_tab);
+
+  const handle_switch_tab = (next_tab_id) => {
+    set_active_tab(next_tab_id);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  };
 
   if (is_genting_mode) {
     return (
@@ -56,60 +92,51 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] pb-24 text-[#141413] md:pb-10">
-      <header className="sticky top-0 z-50 border-b border-[#E6E5E0] bg-[#FFFFFF]">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#141413] text-[#FFFFFF]">
-                <VolcanoIcon size={18} />
+    <div className="relative z-0 min-h-screen bg-transparent pb-28 text-[#141413] lg:pb-12">
+      <ParallaxBackdrop />
+      <header className="sticky top-0 z-50 border-b border-[#DDD5C5] bg-[#FCF9F2] shadow-[0_4px_16px_-10px_rgba(48,39,27,0.16)]">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => handle_switch_tab("beranda")}
+              className="genting-btn-tactile flex shrink-0 items-center gap-2.5 rounded-full py-1 pl-0.5 pr-2 text-left"
+              aria-label="Kembali ke Beranda GENTING"
+            >
+              <GentingBrandMark size={38} />
+              <span className="flex flex-col">
+                <span className="text-base font-extrabold leading-none tracking-[-0.02em] text-[#141413] sm:text-lg">
+                  GENTING
+                </span>
+                <span className="mt-0.5 hidden text-[9px] font-bold uppercase tracking-[0.14em] text-[#6E675C] sm:block">
+                  Siaga Geologi
+                </span>
               </span>
-              <span className="text-base font-bold tracking-tight text-[#141413] sm:text-lg">
-                GENTING
-              </span>
+            </button>
+            <div className="min-w-0">
+              <OfflineStatusBar />
             </div>
-            <OfflineStatusBar />
           </div>
 
-          <nav
-            aria-label="Navigasi utama"
-            className="hidden items-center gap-1 md:flex"
-          >
-            {SIAGA_TABS.map((tab_item) => {
-              const is_active = active_tab === tab_item.tab_id;
-              const TabIcon = tab_item.icon_component;
-              return (
-                <button
-                  key={tab_item.tab_id}
-                  type="button"
-                  onClick={() => set_active_tab(tab_item.tab_id)}
-                  aria-current={is_active ? "page" : undefined}
-                  className={`genting-btn-tactile relative inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold ${
-                    is_active
-                      ? "bg-[#F7F7F5] text-[#141413]"
-                      : "text-[#5C5C57] hover:bg-[#F7F7F5] hover:text-[#141413]"
-                  }`}
-                >
-                  <TabIcon
-                    size={16}
-                    className={is_active ? "text-[#141413]" : "text-[#5C5C57]"}
-                  />
-                  <span>{tab_item.label}</span>
-                  {is_active ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-3 bottom-0 h-[2px] rounded-full bg-[#141413]"
-                    />
-                  ) : null}
-                </button>
-              );
-            })}
+          <nav aria-label="Navigasi utama" className="hidden lg:block">
+            <MorphPillGroup
+              role_mode="navigation"
+              aria_label="Menu utama GENTING"
+              size="md"
+              active_id={active_tab}
+              on_select={handle_switch_tab}
+              options={SIAGA_TABS.map((tab_item) => ({
+                id: tab_item.tab_id,
+                label: tab_item.label,
+                icon_component: tab_item.icon_component
+              }))}
+            />
           </nav>
 
           <button
             type="button"
             onClick={() => set_is_genting_mode(true)}
-            className="genting-btn-tactile inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg bg-[#C81E1E] px-3.5 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#A61717] sm:text-sm"
+            className="genting-btn-tactile inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-[#C81E1E] px-4 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#A61717] sm:text-sm"
           >
             <AlertOctagonIcon size={16} />
             <span className="sm:hidden">Darurat</span>
@@ -118,8 +145,15 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-7">
         <div key={active_tab} className="genting-panel-enter space-y-6">
+          {active_tab === "beranda" && (
+            <LandingPageView
+              on_navigate_tab={handle_switch_tab}
+              on_enter_genting={() => set_is_genting_mode(true)}
+            />
+          )}
+
           {active_tab === "peta" && (
             <MapViewPanel sidebar_slot={<FamilyTrackerCard />} />
           )}
@@ -127,9 +161,16 @@ export default function App() {
           {active_tab === "posko" && <FamilyForumView />}
           {active_tab === "sebar" && <CommunityShareView />}
           {active_tab === "analitik" && (
-            <div className="grid gap-6 md:grid-cols-2">
-              <AnalyticsViewPanel />
-              <FactCheckPanel />
+            <div className="space-y-6">
+              <SceneryHeaderBanner
+                title="Analitik &amp; Cek Fakta"
+                subtitle="Arsip kejadian resmi PVMBG dan cek kebenaran pesan."
+                banner_src="/assets/banner_analitik_brush.webp"
+              />
+              <div className="grid items-start gap-6 md:grid-cols-2">
+                <AnalyticsViewPanel />
+                <FactCheckPanel />
+              </div>
             </div>
           )}
         </div>
@@ -137,33 +178,39 @@ export default function App() {
 
       <nav
         aria-label="Navigasi bawah seluler"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-[#E6E5E0] bg-[#FFFFFF] md:hidden"
+        className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-full border border-[#2D2B27] bg-[#141413] p-1.5 shadow-[0_14px_30px_-8px_rgba(20,20,19,0.5)] lg:hidden"
       >
-        <div className="mx-auto grid max-w-lg grid-cols-4">
-          {SIAGA_TABS.map((tab_item) => {
+        <div className="grid grid-cols-5 items-center gap-1">
+          {MOBILE_DOCK_TABS.map((tab_item) => {
             const is_active = active_tab === tab_item.tab_id;
             const TabIcon = tab_item.icon_component;
+            const is_center = Boolean(tab_item.is_center_primary);
+
             return (
               <button
                 key={tab_item.tab_id}
                 type="button"
-                onClick={() => set_active_tab(tab_item.tab_id)}
+                onClick={() => handle_switch_tab(tab_item.tab_id)}
                 aria-current={is_active ? "page" : undefined}
-                className={`genting-btn-tactile relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-semibold ${
-                  is_active ? "text-[#141413]" : "text-[#5C5C57] hover:text-[#141413]"
+                className={`genting-btn-tactile flex min-h-[46px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[10px] font-semibold ${
+                  is_active
+                    ? "bg-[#FFFFFF] text-[#141413]"
+                    : is_center
+                      ? "bg-[#15803D] text-[#FFFFFF] hover:bg-[#116932]"
+                      : "text-[#D6D3CB] hover:bg-[#23221F] hover:text-[#FFFFFF]"
                 }`}
               >
-                {is_active ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-4 top-0 h-[2px] rounded-full bg-[#141413]"
-                  />
-                ) : null}
                 <TabIcon
-                  size={20}
-                  className={is_active ? "text-[#C81E1E]" : "text-[#5C5C57]"}
+                  size={17}
+                  className={
+                    is_active
+                      ? "text-[#141413]"
+                      : is_center
+                        ? "text-[#FFFFFF]"
+                        : "text-[#D6D3CB]"
+                  }
                 />
-                <span className="truncate">{tab_item.mobile_label}</span>
+                <span className="max-w-full truncate">{tab_item.mobile_label}</span>
               </button>
             );
           })}

@@ -158,13 +158,13 @@ export default function FactCheckPanel() {
   return (
     <CivicCard
       title="Cek Fakta Pesan Berantai"
-      subtitle="Cocokkan kabar atau pesan berantai kebencanaan dengan catatan dan siaran pers resmi PVMBG."
+      subtitle="Cocokkan pesan atau kabar bencana dengan catatan resmi PVMBG."
     >
-      <section aria-label="Cek Fakta Pesan Berantai" className="space-y-5">
+      <section aria-label="Cek Fakta Pesan Berantai" className="space-y-4">
         {/* Contoh klaim cepat 1-klik */}
-        <div className="space-y-2">
-          <p className="text-xs font-semibold text-[#5C5C57]">
-            Coba contoh klaim cepat (1 klik):
+        <div className="space-y-2.5 rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-4">
+          <p className="text-xs font-bold text-[#141413]">
+            Contoh klaim cepat (1 klik)
           </p>
           <div className="flex flex-wrap gap-2">
             {QUICK_SAMPLE_CLAIMS.map((sample) => (
@@ -173,10 +173,10 @@ export default function FactCheckPanel() {
                 type="button"
                 disabled={is_submitting}
                 onClick={() => handle_quick_claim(sample)}
-                className={`${CHIP_IDLE} text-xs disabled:opacity-50`}
+                className={`${CHIP_IDLE} whitespace-nowrap text-xs disabled:opacity-50`}
               >
-                <FactVerifySealIcon size={14} className="text-[#5C5C57]" />
-                {sample.chip_label}
+                <FactVerifySealIcon size={14} className="text-[#59564F]" />
+                <span>{sample.chip_label}</span>
               </button>
             ))}
           </div>
@@ -186,7 +186,7 @@ export default function FactCheckPanel() {
           <div>
             <label
               htmlFor="fact_check_query_input"
-              className="block text-xs font-bold text-[#141413]"
+              className="block text-xs font-bold uppercase tracking-wider text-[#59564F]"
             >
               Teks Pesan Berantai atau Kabar Kebencanaan
             </label>
@@ -202,22 +202,22 @@ export default function FactCheckPanel() {
                 }
               }}
               placeholder="Contoh: Katanya Gunung Merapi berstatus Awas dan meletus hari ini..."
-              className={`${INPUT_FIELD} text-sm placeholder:text-[#8A8A84]`}
+              className={`${INPUT_FIELD} bg-[#F3EEE3] text-sm placeholder:text-[#8A8478]`}
               aria-describedby="fact_check_char_count"
             />
-            <div className="mt-1.5 flex items-center justify-between text-xs text-[#5C5C57]">
-              <span>Tempelkan pesan WhatsApp atau kabar yang ingin Anda pastikan kebenarannya.</span>
+            <div className="mt-1.5 flex items-center justify-between text-xs text-[#59564F]">
+              <span>Tempelkan pesan WhatsApp atau kabar untuk dicocokkan dengan data PVMBG.</span>
               <span id="fact_check_char_count" className="genting-tabular font-mono">
                 {query_text.length}/{MAX_QUERY_LENGTH}
               </span>
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="min-w-0 flex-1">
               <label
                 htmlFor="fact_check_volcano_select"
-                className="block text-xs font-bold text-[#141413]"
+                className="block text-xs font-bold uppercase tracking-wider text-[#59564F]"
               >
                 Fokus Gunung Api (Opsional)
               </label>
@@ -225,7 +225,7 @@ export default function FactCheckPanel() {
                 id="fact_check_volcano_select"
                 value={selected_volcano}
                 onChange={(e) => set_selected_volcano(e.target.value)}
-                className={`${INPUT_FIELD} text-sm`}
+                className={`${INPUT_FIELD} bg-[#F3EEE3] text-sm font-medium`}
               >
                 {VOLCANO_SELECT_OPTIONS.map((opt) => (
                   <option key={opt.code || "auto"} value={opt.code}>
@@ -235,20 +235,20 @@ export default function FactCheckPanel() {
               </select>
             </div>
 
-            <div className="flex items-end gap-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
               <button
                 type="submit"
                 disabled={is_submitting}
-                className={`${INK_BUTTON} flex-1`}
+                className={`${INK_BUTTON} whitespace-nowrap`}
               >
                 <FactVerifySealIcon size={17} />
-                {is_submitting ? "Memeriksa..." : "Periksa Fakta"}
+                <span>{is_submitting ? "Memeriksa..." : "Periksa Fakta"}</span>
               </button>
               <button
                 type="button"
                 onClick={handle_reset}
                 disabled={is_submitting}
-                className={OUTLINE_BUTTON}
+                className={`${OUTLINE_BUTTON} whitespace-nowrap`}
               >
                 Bersihkan
               </button>
@@ -281,8 +281,8 @@ export default function FactCheckPanel() {
           >
             <article aria-live="polite" className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-3.5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#5C5C57]">
+                <div className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-3.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#59564F]">
                     Pesan yang Diperiksa
                   </p>
                   <p className="mt-1.5 whitespace-pre-wrap break-words text-sm text-[#141413]">
@@ -290,19 +290,19 @@ export default function FactCheckPanel() {
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-3.5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#5C5C57]">
+                <div className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-3.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#59564F]">
                     Catatan Resmi PVMBG
                   </p>
                   <p className="mt-1.5 text-sm text-[#141413]">
                     {verification_result.official_fact_summary}
                   </p>
                   {verification_result.matched_official_status && (
-                    <p className="mt-2 rounded border border-[#E6E5E0] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold text-[#141413]">
+                    <p className="mt-2 rounded-xl border border-[#E4E0D6] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#141413]">
                       {verification_result.matched_official_status.volcano_name}:{" "}
                       {verification_result.matched_official_status.activity_level}
                       {verification_result.matched_official_status.effective_date && (
-                        <span className="genting-tabular ml-1 font-mono font-normal text-[#5C5C57]">
+                        <span className="genting-tabular ml-1 font-mono font-normal text-[#59564F]">
                           (sejak {verification_result.matched_official_status.effective_date})
                         </span>
                       )}
@@ -311,8 +311,8 @@ export default function FactCheckPanel() {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] p-3.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5C5C57]">
+              <div className="rounded-2xl border border-[#E4E0D6] bg-[#FFFFFF] p-4">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#59564F]">
                   Penjelasan Hasil Pemeriksaan
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-[#141413]">
@@ -358,7 +358,7 @@ export default function FactCheckPanel() {
                 </div>
               )}
 
-              <details className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-3.5 py-2.5 text-xs text-[#5C5C57]">
+              <details className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] px-4 py-3 text-xs text-[#59564F]">
                 <summary className="cursor-pointer font-semibold text-[#141413]">
                   Info Sumber &amp; Teknis
                 </summary>

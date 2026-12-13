@@ -5,15 +5,17 @@ import CopyButton from "../../shared_ui/CopyButton.jsx";
 import {
   AlertOctagonIcon,
   CivicCard,
+  FamilyBeaconIcon,
   HazardStatusBadge,
   LandslideIcon,
+  MorphPillGroup,
+  SafeAssemblyIcon,
+  SceneryHeaderBanner,
   SeismicWaveIcon,
   VolcanoIcon,
   WifiSyncIcon
 } from "../../shared_ui/design_system/index.js";
 import {
-  CHIP_ACTIVE,
-  CHIP_IDLE,
   NOTICE_BASE,
   NOTICE_TONE,
   OUTLINE_BUTTON
@@ -39,11 +41,35 @@ import {
 
 const TAG_LABEL = Object.fromEntries(VULNERABLE_TAGS.map((item) => [item.tag, item.label]));
 
-// Warna + bentuk + teks (double-encoding) untuk tiap kategori laporan warga.
+// Warna + bentuk + teks + medali ikon (double-encoding) untuk tiap kategori laporan warga.
 const CATEGORY_DISPLAY = {
-  safe: { rail_color: "bg-[#15803D]", badge_level: "normal", badge_label: "KABAR SELAMAT" },
-  missing: { rail_color: "bg-[#B45309]", badge_level: "siaga", badge_label: "CARI KELUARGA" },
-  need_help: { rail_color: "bg-[#C81E1E]", badge_level: "awas", badge_label: "BUTUH BANTUAN" }
+  safe: {
+    card_tone: "aman",
+    badge_level: "normal",
+    badge_label: "KABAR SELAMAT",
+    icon_component: SafeAssemblyIcon,
+    medallion_bg: "bg-[#EFF7F2]",
+    medallion_border: "border-[#CBE3D2]",
+    medallion_ink: "text-[#15803D]"
+  },
+  missing: {
+    card_tone: "siaga",
+    badge_level: "siaga",
+    badge_label: "CARI KELUARGA",
+    icon_component: FamilyBeaconIcon,
+    medallion_bg: "bg-[#FAF3E6]",
+    medallion_border: "border-[#EBD5B3]",
+    medallion_ink: "text-[#B45309]"
+  },
+  need_help: {
+    card_tone: "awas",
+    badge_level: "awas",
+    badge_label: "BUTUH BANTUAN",
+    icon_component: AlertOctagonIcon,
+    medallion_bg: "bg-[#FCF2F2]",
+    medallion_border: "border-[#EABABA]",
+    medallion_ink: "text-[#C81E1E]"
+  }
 };
 
 const HAZARD_ICON = {
@@ -54,6 +80,7 @@ const HAZARD_ICON = {
 
 function ForumPostCard({ post, outbox_status, children }) {
   const display = CATEGORY_DISPLAY[post.category] || CATEGORY_DISPLAY.safe;
+  const CategoryIcon = display.icon_component;
   const meta_text = [
     post.reporter_name && `Pelapor: ${post.reporter_name}`,
     post.contact_hint && `Kontak: ${post.contact_hint}`
@@ -61,24 +88,43 @@ function ForumPostCard({ post, outbox_status, children }) {
     .filter(Boolean)
     .join(" · ");
 
-  // Rel kiri digambar sebagai elemen sendiri karena border bawaan kartu menimpa border-l.
   return (
-    <article className="relative overflow-hidden rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] py-3.5 pl-5 pr-4">
-      <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 ${display.rail_color}`} />
-      <div className="flex flex-wrap items-center gap-1.5">
-        <HazardStatusBadge level={display.badge_level} label={display.badge_label} compact />
-        {post.vulnerable_tags?.map((tag) => (
-          <HazardStatusBadge key={tag} level="awas" label={TAG_LABEL[tag] || tag} compact />
-        ))}
+    <CivicCard status_tone={display.card_tone} padding="compact" interactive>
+      <div className="flex flex-wrap items-start justify-between gap-2.5">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <span
+            aria-hidden="true"
+            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border ${display.medallion_bg} ${display.medallion_border} ${display.medallion_ink}`}
+          >
+            <CategoryIcon size={18} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-lg font-bold leading-snug text-[#141413]">
+              {post.person_name}
+            </h3>
+            {post.location_note ? (
+              <p className="truncate text-xs font-medium text-[#59564F]">{post.location_note}</p>
+            ) : null}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <HazardStatusBadge level={display.badge_level} label={display.badge_label} compact />
+          {post.vulnerable_tags?.map((tag) => (
+            <HazardStatusBadge key={tag} level="awas" label={TAG_LABEL[tag] || tag} compact />
+          ))}
+        </div>
       </div>
-      <h3 className="mt-2 text-base font-bold text-[#141413]">{post.person_name}</h3>
-      {post.location_note && <p className="text-xs text-[#5C5C57]">{post.location_note}</p>}
-      <div className="mt-2 border-t border-[#E6E5E0] pt-2">
-        <p className="text-sm text-[#141413]">{post.message}</p>
-        {meta_text && <p className="mt-1.5 text-xs text-[#5C5C57]">{meta_text}</p>}
-      </div>
+
+      <p className="mt-3 text-sm leading-relaxed text-[#1F1D1A]">{post.message}</p>
+
+      {meta_text ? (
+        <p className="mt-3.5 rounded-2xl border border-[#E5DEC9] bg-[#F4EFE4] px-3.5 py-2 text-xs font-medium text-[#4D4A43]">
+          {meta_text}
+        </p>
+      ) : null}
+
       {outbox_status && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E6E5E0] pt-3">
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E7DFD0] pt-3">
           {outbox_status === "pending" ? (
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B45309]">
               <WifiSyncIcon size={16} />
@@ -93,7 +139,7 @@ function ForumPostCard({ post, outbox_status, children }) {
           <div className="ml-auto flex gap-2">{children}</div>
         </div>
       )}
-    </article>
+    </CivicCard>
   );
 }
 
@@ -193,13 +239,13 @@ export default function FamilyForumView() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#E6E5E0] border-l-[3px] border-l-[#B45309] bg-[#FFFFFF] px-4 py-3">
-        <HazardStatusBadge level="unverified" />
-        <p className="text-sm font-semibold text-[#141413]">{UNVERIFIED_DISCLAIMER}</p>
-      </div>
-
-      <CivicCard title="Posko Kabar & Pencarian Keluarga" subtitle="Pilih kejadian untuk melihat dan mengirim kabar.">
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <SceneryHeaderBanner
+        title="Posko Kabar Keluarga"
+        subtitle="Pantau dan kirim kabar keluarga untuk tiap kejadian."
+        banner_src="/assets/banner_posko_brush.webp"
+        meta_right={<HazardStatusBadge level="unverified" label={UNVERIFIED_DISCLAIMER} compact />}
+      >
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {incidents.map((incident) => {
             const is_active = incident.incident_id === active_incident_id;
             const IncidentIcon = HAZARD_ICON[incident.hazard_type] || AlertOctagonIcon;
@@ -209,48 +255,47 @@ export default function FamilyForumView() {
                 type="button"
                 onClick={() => set_active_incident_id(incident.incident_id)}
                 aria-pressed={is_active}
-                className={`genting-btn-tactile flex min-h-[56px] items-center gap-3 rounded-lg border px-3 py-2 text-left ${
+                className={`genting-btn-tactile flex min-h-[56px] items-center gap-3 rounded-2xl border px-4 py-3 text-left ${
                   is_active
                     ? "border-[#141413] bg-[#141413] text-[#FFFFFF]"
-                    : "border-[#E6E5E0] bg-[#FFFFFF] text-[#141413] hover:bg-[#F7F7F5]"
+                    : "border-[#DDD5C5] bg-[#FCF9F2] text-[#141413] hover:bg-[#F4EFE4]"
                 }`}
               >
-                <IncidentIcon size={22} className="shrink-0" />
+                <IncidentIcon size={20} className="shrink-0" />
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold">{incident.title}</span>
-                  <span className={`block truncate text-xs ${is_active ? "text-[#E6E5E0]" : "text-[#5C5C57]"}`}>
+                  <span className={`block truncate text-xs ${is_active ? "text-[#E2DDD2]" : "text-[#59564F]"}`}>
                     {incident.location_name}
                   </span>
                 </span>
               </button>
             );
           })}
-          {incidents.length === 0 && <p className="text-sm text-[#5C5C57]">Belum ada posko aktif.</p>}
+          {incidents.length === 0 && <p className="text-sm text-[#59564F]">Belum ada posko aktif.</p>}
         </div>
         {is_mock_data && (
-          <details className="mt-3 text-xs text-[#5C5C57]">
-            <summary className="cursor-pointer select-none font-medium">Info Sumber & Teknis</summary>
+          <details className="mt-3 text-xs text-[#59564F]">
+            <summary className="cursor-pointer select-none font-medium">Info Sumber &amp; Teknis</summary>
             <p className="mt-1">Server posko belum terjangkau, sehingga yang tampil adalah contoh kabar.</p>
           </details>
         )}
-      </CivicCard>
+      </SceneryHeaderBanner>
 
       {active_incident && (
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="grid items-start gap-6 lg:grid-cols-12">
           <section className="space-y-3 lg:col-span-7">
-            <div className="flex flex-wrap gap-2">
-              {[{ category: "all", label: "Semua" }, ...FORUM_CATEGORIES].map((item) => (
-                <button
-                  key={item.category}
-                  type="button"
-                  onClick={() => set_category_filter(item.category)}
-                  aria-pressed={category_filter === item.category}
-                  className={category_filter === item.category ? CHIP_ACTIVE : CHIP_IDLE}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+            <MorphPillGroup
+              role_mode="group"
+              aria_label="Filter kategori kabar warga"
+              size="sm"
+              active_id={category_filter}
+              on_select={set_category_filter}
+              tray_class="inline-flex flex-wrap items-center gap-1 rounded-full border border-[#DDD5C5] bg-[#FCF9F2] p-1"
+              options={[{ category: "all", label: "Semua" }, ...FORUM_CATEGORIES].map((item) => ({
+                id: item.category,
+                label: item.label
+              }))}
+            />
 
             {incident_outbox
               .filter((item) => matches_filter(item.payload))
@@ -273,7 +318,7 @@ export default function FamilyForumView() {
               <ForumPostCard key={post.post_id || post.client_temp_id} post={post} />
             ))}
             {posts.filter(matches_filter).length === 0 && (
-              <p className="rounded-lg border border-dashed border-[#CFCDC6] bg-[#FFFFFF] p-4 text-sm text-[#5C5C57]">
+              <p className="rounded-2xl border border-dashed border-[#CBC1AE] bg-[#FCF9F2] p-4 text-sm text-[#59564F]">
                 Belum ada kabar pada kategori ini.
               </p>
             )}

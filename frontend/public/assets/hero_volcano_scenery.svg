@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 420" fill="none" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky_warm" x1="720" y1="0" x2="720" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FBF8F1" />
+      <stop offset="0.58" stop-color="#F3ECE0" />
+      <stop offset="1" stop-color="#EAE0CF" />
+    </linearGradient>
+    <linearGradient id="mist_band" x1="720" y1="160" x2="720" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FAF7F0" stop-opacity="0" />
+      <stop offset="0.65" stop-color="#FAF7F0" stop-opacity="0.72" />
+      <stop offset="1" stop-color="#FAF7F0" stop-opacity="0.95" />
+    </linearGradient>
+    <radialGradient id="sun_warm" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1060 112) rotate(90) scale(138 138)">
+      <stop offset="0" stop-color="#FDE9C9" stop-opacity="0.88" />
+      <stop offset="0.55" stop-color="#F7D8AD" stop-opacity="0.35" />
+      <stop offset="1" stop-color="#F7D8AD" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="1440" height="420" fill="url(#sky_warm)" />
+  <circle cx="1060" cy="112" r="138" fill="url(#sun_warm)" />
+  <circle cx="1060" cy="112" r="36" fill="#F8DFBA" fill-opacity="0.7" />
+
+  <!-- Garis kontur topografi tipis di langit -->
+  <g stroke="#DDD2BF" stroke-width="1" stroke-linecap="round">
+    <path d="M-20 74C160 56 340 78 510 58C680 38 830 56 990 42C1160 28 1310 46 1460 30" />
+    <path d="M-20 118C180 96 360 120 540 94C710 70 860 92 1030 76C1190 61 1320 82 1460 66" />
+    <path d="M580 156C720 126 860 144 1020 120C1180 96 1320 116 1460 100" />
+  </g>
+
+  <!-- Siluet kepulan uap vulkanik hangat -->
+  <path
+    d="M1110 142C1135 124 1170 118 1204 126C1232 132 1264 122 1296 132C1324 140 1358 138 1388 152L1232 192L1110 142Z"
+    fill="#EFE6D6"
+    fill-opacity="0.72"
+  />
+
+  <!-- Lapisan pegunungan jauh -->
+  <path
+    d="M-20 315L150 264L305 292L490 232L660 278L845 224L1010 268L1168 188L1315 246L1460 214V420H-20V315Z"
+    fill="#E2D5C1"
+  />
+
+  <!-- Puncak gunungapi tengah -->
+  <path
+    d="M-20 356L120 312L295 344L475 276L635 324L790 268L955 314L1104 148L1136 148L1275 282L1395 256L1460 280V420H-20V356Z"
+    fill="#CEBEA6"
+  />
+
+  <!-- Sorotan cahaya lereng kanan -->
+  <path
+    d="M1120 148L1136 148L1275 282L1395 256L1460 280V420H1172L1120 148Z"
+    fill="#D9CBB4"
+    fill-opacity="0.55"
+  />
+
+  <!-- Alur sungai / lembah lereng -->
+  <path
+    d="M1092 178L1044 252L992 316L934 388"
+    stroke="#B5A186"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+  <path
+    d="M1146 184L1196 258L1254 328L1308 394"
+    stroke="#BBA78C"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+
+  <!-- Lereng depan bernuansa batu vulkanik hangat -->
+  <path
+    d="M-20 384C140 356 260 368 415 338C580 306 720 338 890 304C1045 272 1175 292 1320 318C1380 329 1425 336 1460 330V420H-20V384Z"
+    fill="#B29B80"
+  />
+  <path
+    d="M-20 404C180 384 360 398 540 374C730 348 910 378 1105 352C1255 332 1365 348 1460 342V420H-20V404Z"
+    fill="#8C745B"
+  />
+
+  <!-- Kontur terasering lembut di latar depan -->
+  <g stroke="#9F876D" stroke-width="1.2" stroke-linecap="round">
+    <path d="M620 356C760 340 910 358 1060 336C1210 314 1340 334 1460 324" />
+    <path d="M40 392C220 374 410 388 590 368C770 348 940 372 1120 350" />
+  </g>
+
+  <!-- Kabut lembah pagi -->
+  <rect width="1440" height="420" fill="url(#mist_band)" />
+
+  <!-- Marka survei kartografi halus -->
+  <g stroke="#9A8871" stroke-width="1" opacity="0.65">
+    <line x1="920" y1="36" x2="920" y2="396" stroke-dasharray="2 10" />
+    <line x1="1260" y1="36" x2="1260" y2="396" stroke-dasharray="2 10" />
+    <path d="M914 224H926M920 218V230" />
+    <path d="M1254 282H1266M1260 276V288" />
+  </g>
+</svg>

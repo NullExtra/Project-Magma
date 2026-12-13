@@ -9,7 +9,8 @@ import {
 export default function OfflineCompassWidget({
   override_points = null,
   override_origin = null,
-  dark_mode = false
+  dark_mode = false,
+  embedded = false
 }) {
   const [is_simulation_open, set_is_simulation_open] = useState(false);
 
@@ -33,10 +34,12 @@ export default function OfflineCompassWidget({
   } = use_offline_compass({ override_points, override_origin });
 
   const container_class = dark_mode
-    ? "rounded-xl border-2 border-[#FFD60A] bg-[#000000] p-4 text-[#F5F5F2] sm:p-5"
-    : "rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-4 text-[#141413] sm:p-5";
+    ? "rounded-3xl border-2 border-[#FFD60A] bg-[#000000] p-4 text-[#F5F5F2] sm:p-5"
+    : embedded
+      ? "p-4 text-[#141413] sm:p-5"
+      : "rounded-3xl border border-[#E4E0D6] bg-[#FFFFFF] p-4 text-[#141413] sm:p-5";
 
-  const muted_text_class = dark_mode ? "text-[#C7C7BE]" : "text-[#5C5C57]";
+  const muted_text_class = dark_mode ? "text-[#C7C7BE]" : "text-[#59564F]";
 
   if (!target_point || !user_coords) {
     return (
@@ -63,7 +66,7 @@ export default function OfflineCompassWidget({
   const delta_text = delta_num > 0 ? `+${delta_num} m` : `${delta_num} m`;
 
   const arrow_north_fill = dark_mode ? "#FF3B30" : "#C81E1E";
-  const arrow_south_fill = dark_mode ? "#C7C7BE" : "#5C5C57";
+  const arrow_south_fill = dark_mode ? "#C7C7BE" : "#59564F";
   const arrow_pivot_fill = dark_mode ? "#FFD60A" : "#141413";
 
   return (
@@ -80,14 +83,14 @@ export default function OfflineCompassWidget({
         </div>
 
         <span
-          className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold ${
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
             gps_status === "locked"
               ? dark_mode
                 ? "border-[#22C55E] bg-[#141513] text-[#22C55E]"
-                : "border-[#15803D] bg-[#FFFFFF] text-[#15803D]"
+                : "border-[#CBE3D2] bg-[#EDF6F0] text-[#15803D]"
               : dark_mode
                 ? "border-[#FFD60A] bg-[#141513] text-[#FFD60A]"
-                : "border-[#B45309] bg-[#FFFFFF] text-[#B45309]"
+                : "border-[#EBD5B3] bg-[#FDF4E7] text-[#B45309]"
           }`}
         >
           <GpsTargetIcon size={12} />
@@ -105,7 +108,7 @@ export default function OfflineCompassWidget({
             htmlFor={dark_mode ? "compass_target_oled" : "compass_target_siaga"}
             className="block text-xs font-semibold"
           >
-            Tujuan Kompas:
+            Tujuan Kompas
           </label>
           <select
             id={dark_mode ? "compass_target_oled" : "compass_target_siaga"}
@@ -113,8 +116,8 @@ export default function OfflineCompassWidget({
             onChange={(event) => select_target_point(event.target.value)}
             className={
               dark_mode
-                ? "mt-1 min-h-[44px] w-full rounded-lg border border-[#585C52] bg-[#141513] px-3 py-2 text-xs font-medium text-[#F5F5F2]"
-                : "mt-1 min-h-[40px] w-full rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-3 py-2 text-xs font-medium text-[#141413]"
+                ? "mt-1.5 min-h-[44px] w-full rounded-2xl border border-[#585C52] bg-[#141513] px-3.5 py-2 text-xs font-medium text-[#F5F5F2]"
+                : "mt-1.5 min-h-[44px] w-full rounded-2xl border border-[#E4E0D6] bg-[#FAF7F0] px-3.5 py-2 text-xs font-semibold text-[#141413] focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
             }
           >
             {available_points.map((pt) => (
@@ -126,51 +129,84 @@ export default function OfflineCompassWidget({
         </div>
       )}
 
-      <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-5">
+      {/* Dial Kartografi Hangat & Mudah Dibaca Lansia */}
+      <div
+        className={`mt-4 flex flex-col items-center gap-5 rounded-2xl border p-4 sm:flex-row sm:p-5 ${
+          dark_mode
+            ? "border-[#383B35] bg-[#141513]"
+            : "border-[#E4E0D6] bg-[#FAF7F0]"
+        }`}
+      >
         <div
-          className={`relative flex h-28 w-28 shrink-0 items-center justify-center rounded-full border-2 ${
+          className={`relative flex h-36 w-36 shrink-0 items-center justify-center rounded-full border-2 shadow-sm ${
             dark_mode
-              ? "border-[#FFD60A] bg-[#141513] text-[#F5F5F2]"
-              : "border-[#141413] bg-[#F7F7F5] text-[#141413]"
+              ? "border-[#FFD60A] bg-[#000000] text-[#F5F5F2]"
+              : "border-[#141413] bg-[#FFFFFF] text-[#141413]"
           }`}
         >
           <span
-            className={`absolute top-1.5 text-[11px] font-bold ${
+            className={`absolute top-1.5 text-xs font-bold ${
               dark_mode ? "text-[#FFD60A]" : "text-[#C81E1E]"
             }`}
           >
             U
           </span>
-          <span className={`absolute bottom-1.5 text-[10px] font-semibold ${muted_text_class}`}>
+          <span className={`absolute bottom-1.5 text-[11px] font-bold ${muted_text_class}`}>
             S
           </span>
-          <span className={`absolute left-2 text-[10px] font-semibold ${muted_text_class}`}>
+          <span className={`absolute left-2.5 text-[11px] font-bold ${muted_text_class}`}>
             B
           </span>
-          <span className={`absolute right-2 text-[10px] font-semibold ${muted_text_class}`}>
+          <span className={`absolute right-2.5 text-[11px] font-bold ${muted_text_class}`}>
             T
           </span>
+
           <svg
-            viewBox="0 0 64 64"
-            className="h-16 w-16 transition-transform duration-150"
-            style={{ transform: `rotate(${relative_arrow_deg}deg)` }}
+            viewBox="0 0 80 80"
+            className="h-24 w-24"
             aria-label={`Panah arah ${direction_label_id}`}
           >
-            <polygon points="32,4 44,44 32,36 20,44" fill={arrow_north_fill} />
-            <polygon points="32,60 40,40 32,44 24,40" fill={arrow_south_fill} />
-            <circle cx="32" cy="36" r="4.5" fill={arrow_pivot_fill} />
+            {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => {
+              const rad = (deg * Math.PI) / 180;
+              const x1 = 40 + 35 * Math.sin(rad);
+              const y1 = 40 - 35 * Math.cos(rad);
+              const x2 = 40 + 38 * Math.sin(rad);
+              const y2 = 40 - 38 * Math.cos(rad);
+              return (
+                <line
+                  key={deg}
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  stroke={dark_mode ? "#585C52" : "#D6D1C6"}
+                  strokeWidth={deg % 90 === 0 ? "2" : "1.2"}
+                />
+              );
+            })}
+            <g
+              className="transition-transform duration-150"
+              style={{
+                transform: `rotate(${relative_arrow_deg}deg)`,
+                transformOrigin: "40px 40px"
+              }}
+            >
+              <polygon points="40,8 51,48 40,41 29,48" fill={arrow_north_fill} />
+              <polygon points="40,70 48,45 40,49 32,45" fill={arrow_south_fill} />
+              <circle cx="40" cy="41" r="4.5" fill={arrow_pivot_fill} />
+            </g>
           </svg>
         </div>
 
-        <div className="w-full min-w-0 flex-1 space-y-2 text-xs">
-          <div className="text-sm font-bold leading-snug">{target_point.name}</div>
+        <div className="w-full min-w-0 flex-1 space-y-2.5 text-xs">
+          <div className="text-base font-bold leading-snug">{target_point.name}</div>
 
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="genting-tabular font-mono text-2xl font-bold tracking-tight">
+            <span className="genting-tabular font-mono text-3xl font-bold tracking-tight">
               {distance_label}
             </span>
-            <span className={`text-xs font-medium ${muted_text_class}`}>
-              ke arah{" "}
+            <span className={`text-sm font-medium ${muted_text_class}`}>
+              arah{" "}
               <strong className={dark_mode ? "text-[#F5F5F2]" : "text-[#141413]"}>
                 {direction_label_id} (
                 <span className="genting-tabular font-mono">{target_bearing_deg}°</span>)
@@ -179,18 +215,18 @@ export default function OfflineCompassWidget({
           </div>
 
           <div
-            className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-2.5 py-2 ${
+            className={`inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border px-3.5 py-1.5 ${
               dark_mode
-                ? "border-[#383B35] bg-[#141513]"
-                : "border-[#E6E5E0] bg-[#F7F7F5]"
+                ? "border-[#383B35] bg-[#000000]"
+                : "border-[#E4E0D6] bg-[#FFFFFF]"
             }`}
           >
-            <span className="genting-tabular inline-flex items-center gap-1 font-mono font-semibold">
+            <span className="genting-tabular inline-flex items-center gap-1 font-mono font-bold">
               <ElevationSlopeIcon size={14} />
               <span>{target_point.elevation_m} mdpl</span>
             </span>
             <span
-              className={`genting-tabular font-mono font-semibold ${
+              className={`genting-tabular font-mono font-bold ${
                 is_higher
                   ? dark_mode
                     ? "text-[#22C55E]"
@@ -206,7 +242,7 @@ export default function OfflineCompassWidget({
 
           <div className={`flex flex-wrap items-center justify-between gap-2 ${muted_text_class}`}>
             <span>
-              Arah hadap:{" "}
+              Hadap perangkat:{" "}
               <span
                 className={`genting-tabular font-mono font-semibold ${
                   dark_mode ? "text-[#F5F5F2]" : "text-[#141413]"
@@ -224,12 +260,10 @@ export default function OfflineCompassWidget({
                 className={`text-[11px] font-semibold underline underline-offset-2 ${
                   dark_mode
                     ? "text-[#FFD60A] hover:text-[#F5F5F2]"
-                    : "text-[#5C5C57] hover:text-[#141413]"
+                    : "text-[#59564F] hover:text-[#141413]"
                 }`}
               >
-                {is_simulation_open
-                  ? "Tutup Simulasi Manual"
-                  : "Mode Simulasi Manual"}
+                {is_simulation_open ? "Tutup Simulasi Manual" : "Simulasi Manual"}
               </button>
             )}
           </div>
@@ -240,10 +274,10 @@ export default function OfflineCompassWidget({
         <button
           type="button"
           onClick={request_orientation_permission}
-          className={`genting-btn-tactile mt-3 min-h-[44px] w-full rounded-lg px-3.5 py-2 text-xs font-semibold sm:w-auto ${
+          className={`genting-btn-tactile mt-3 min-h-[44px] w-full rounded-full px-5 py-2 text-xs font-semibold sm:w-auto ${
             dark_mode
               ? "bg-[#FFD60A] text-[#000000]"
-              : "bg-[#141413] text-[#FFFFFF] hover:bg-[#2E2E2B]"
+              : "bg-[#141413] text-[#FFFFFF] hover:bg-[#2A2926]"
           }`}
         >
           Aktifkan Sensor Kompas
@@ -252,10 +286,10 @@ export default function OfflineCompassWidget({
 
       {orientation_source === "manual_fallback" && is_simulation_open && (
         <div
-          className={`mt-3 rounded-lg border p-3 text-xs ${
+          className={`mt-3 rounded-2xl border p-3.5 text-xs ${
             dark_mode
               ? "border-[#383B35] bg-[#141513] text-[#F5F5F2]"
-              : "border-[#E6E5E0] bg-[#F7F7F5] text-[#141413]"
+              : "border-[#E4E0D6] bg-[#FAF8F4] text-[#141413]"
           }`}
         >
           <div className="flex items-center justify-between gap-2 font-medium">
