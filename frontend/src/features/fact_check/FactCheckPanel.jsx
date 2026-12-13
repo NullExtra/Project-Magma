@@ -162,7 +162,7 @@ export default function FactCheckPanel() {
     >
       <section aria-label="Cek Fakta Pesan Berantai" className="space-y-4">
         {/* Contoh klaim cepat 1-klik */}
-        <div className="space-y-2 rounded-lg border border-[#E2DDD2] bg-[#FAF8F3] p-3">
+        <div className="space-y-2.5 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-4">
           <p className="text-xs font-semibold text-[#59564F]">
             Coba contoh klaim cepat (1 klik):
           </p>
@@ -281,8 +281,8 @@ export default function FactCheckPanel() {
           >
             <article aria-live="polite" className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-3.5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#5C5C57]">
+                <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#59564F]">
                     Pesan yang Diperiksa
                   </p>
                   <p className="mt-1.5 whitespace-pre-wrap break-words text-sm text-[#141413]">
@@ -290,19 +290,19 @@ export default function FactCheckPanel() {
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-3.5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#5C5C57]">
+                <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#59564F]">
                     Catatan Resmi PVMBG
                   </p>
                   <p className="mt-1.5 text-sm text-[#141413]">
                     {verification_result.official_fact_summary}
                   </p>
                   {verification_result.matched_official_status && (
-                    <p className="mt-2 rounded border border-[#E6E5E0] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold text-[#141413]">
+                    <p className="mt-2 rounded-xl border border-[#E4E0D6] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#141413]">
                       {verification_result.matched_official_status.volcano_name}:{" "}
                       {verification_result.matched_official_status.activity_level}
                       {verification_result.matched_official_status.effective_date && (
-                        <span className="genting-tabular ml-1 font-mono font-normal text-[#5C5C57]">
+                        <span className="genting-tabular ml-1 font-mono font-normal text-[#59564F]">
                           (sejak {verification_result.matched_official_status.effective_date})
                         </span>
                       )}
@@ -311,8 +311,8 @@ export default function FactCheckPanel() {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] p-3.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5C5C57]">
+              <div className="rounded-2xl border border-[#E4E0D6] bg-[#FFFFFF] p-4">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#59564F]">
                   Penjelasan Hasil Pemeriksaan
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-[#141413]">
@@ -358,7 +358,7 @@ export default function FactCheckPanel() {
                 </div>
               )}
 
-              <details className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-3.5 py-2.5 text-xs text-[#5C5C57]">
+              <details className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] px-4 py-3 text-xs text-[#59564F]">
                 <summary className="cursor-pointer font-semibold text-[#141413]">
                   Info Sumber &amp; Teknis
                 </summary>

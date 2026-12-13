@@ -35,14 +35,14 @@ export default function WmsLayerControlPanel({
   );
 
   return (
-    <div className="space-y-3 rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-3.5 text-xs text-[#141413] shadow-lg sm:p-4">
-      <div className="flex items-center justify-between gap-2 border-b border-[#E6E5E0] pb-2.5">
+    <div className="space-y-3 rounded-2xl border border-[#E4E0D6] bg-[#FFFFFF] p-4 text-xs text-[#141413] shadow-xl">
+      <div className="flex items-center justify-between gap-2 border-b border-[#E4E0D6] pb-2.5">
         <div className="min-w-0">
           <h3 className="inline-flex items-center gap-1.5 text-sm font-bold text-[#141413]">
             <LayerStackIcon size={15} />
             <span>Layer &amp; Legenda Peta</span>
           </h3>
-          <p className="text-[11px] text-[#5C5C57]">
+          <p className="text-[11px] text-[#59564F]">
             Atur peta bahaya resmi dan keterangan warna.
           </p>
         </div>
@@ -50,7 +50,7 @@ export default function WmsLayerControlPanel({
           <button
             type="button"
             onClick={on_close}
-            className="genting-btn-tactile min-h-[34px] shrink-0 rounded-md border border-[#E6E5E0] bg-[#FFFFFF] px-2.5 py-1 text-xs font-semibold text-[#141413] hover:bg-[#F7F7F5]"
+            className="genting-btn-tactile min-h-[34px] shrink-0 rounded-full border border-[#E4E0D6] bg-[#FFFFFF] px-3 py-1 text-xs font-semibold text-[#141413] hover:bg-[#FAF8F4]"
           >
             Tutup
           </button>
@@ -61,17 +61,17 @@ export default function WmsLayerControlPanel({
       <div
         role="tablist"
         aria-label="Bagian kontrol peta"
-        className="grid grid-cols-2 gap-1 rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-1"
+        className="grid grid-cols-2 gap-1 rounded-full border border-[#E4E0D6] bg-[#FAF8F4] p-1"
       >
         <button
           type="button"
           role="tab"
           aria-selected={active_section === "layers"}
           onClick={() => set_active_section("layers")}
-          className={`min-h-[34px] rounded-md px-2 py-1 text-xs font-semibold transition-colors ${
+          className={`min-h-[34px] rounded-full px-2 py-1 text-xs font-semibold transition-colors ${
             active_section === "layers"
-              ? "bg-[#FFFFFF] text-[#141413] shadow-sm"
-              : "text-[#5C5C57] hover:text-[#141413]"
+              ? "bg-[#141413] text-[#FFFFFF] shadow-sm"
+              : "text-[#59564F] hover:text-[#141413]"
           }`}
         >
           Layer ({active_layers.length})
@@ -81,10 +81,10 @@ export default function WmsLayerControlPanel({
           role="tab"
           aria-selected={active_section === "legend"}
           onClick={() => set_active_section("legend")}
-          className={`min-h-[34px] rounded-md px-2 py-1 text-xs font-semibold transition-colors ${
+          className={`min-h-[34px] rounded-full px-2 py-1 text-xs font-semibold transition-colors ${
             active_section === "legend"
-              ? "bg-[#FFFFFF] text-[#141413] shadow-sm"
-              : "text-[#5C5C57] hover:text-[#141413]"
+              ? "bg-[#141413] text-[#FFFFFF] shadow-sm"
+              : "text-[#59564F] hover:text-[#141413]"
           }`}
         >
           Legenda ({active_layers.length})

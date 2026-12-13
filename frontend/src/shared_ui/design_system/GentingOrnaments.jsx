@@ -108,7 +108,7 @@ export function HazardStatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center rounded-md border font-semibold ${size_classes} ${BADGE_STYLE_MAP[safe_level]} ${className}`.trim()}
+      className={`inline-flex items-center rounded-full border font-semibold ${size_classes} ${BADGE_STYLE_MAP[safe_level]} ${className}`.trim()}
     >
       <HazardShapeGlyph level={safe_level} />
       <span>{resolved_label}</span>
@@ -122,13 +122,13 @@ const BUTTON_VARIANT_MAP = {
   primary_safe:
     "border-[#15803D] bg-[#15803D] text-[#FFFFFF] hover:bg-[#116932]",
   secondary_instrument:
-    "border-[#CCC5B7] bg-[#FFFFFF] text-[#161513] hover:border-[#9E9585] hover:bg-[#FAF8F3]",
+    "border-[#D6D1C6] bg-[#FFFFFF] text-[#141413] hover:border-[#9E9585] hover:bg-[#FAF8F4]",
   ghost_precision:
-    "border-[#E2DDD2] bg-[#FAF8F3] text-[#161513] hover:border-[#CCC5B7] hover:bg-[#EFECE3]"
+    "border-[#E4E0D6] bg-[#FAF8F4] text-[#141413] hover:border-[#CBC4B5] hover:bg-[#EFECE3]"
 };
 
 const BUTTON_SIZE_MAP = {
-  md: "min-h-[44px] px-4 py-2.5 gap-2 text-sm",
+  md: "min-h-[44px] px-5 py-2.5 gap-2 text-sm",
   lg: "min-h-[48px] px-6 py-3.5 gap-2.5 text-sm sm:text-base",
   emergency: "min-h-[56px] px-6 py-3.5 gap-2.5 text-base"
 };
@@ -155,7 +155,7 @@ export function TactileButton({
       type={type}
       disabled={disabled}
       onClick={onClick}
-      className={`genting-btn-tactile relative inline-flex items-center justify-center rounded-lg border font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${variant_class} ${size_class} ${className}`.trim()}
+      className={`genting-btn-tactile relative inline-flex items-center justify-center rounded-full border font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${variant_class} ${size_class} ${className}`.trim()}
       {...rest_props}
     >
       {show_notch ? (
@@ -204,18 +204,18 @@ export function CivicCard({
 
   return (
     <section
-      className={`genting-surface-card rounded-xl text-[#161513] ${tone_class} ${pad_class} ${interactive_class} ${className}`.trim()}
+      className={`genting-surface-card rounded-3xl text-[#141413] ${tone_class} ${pad_class} ${interactive_class} ${className}`.trim()}
     >
       {has_header ? (
         <div
           className={`flex items-start justify-between gap-3 ${
-            children ? "mb-4 border-b border-[#E2DDD2] pb-3.5" : ""
+            children ? "mb-4 border-b border-[#E4E0D6] pb-3.5" : ""
           }`}
         >
           <div className="min-w-0 flex-1 space-y-1">
             {badge ? <div>{badge}</div> : null}
             {title ? (
-              <h2 className="text-base font-bold leading-snug tracking-tight text-[#161513]">
+              <h2 className="text-base font-bold leading-snug tracking-tight text-[#141413]">
                 {title}
               </h2>
             ) : null}
@@ -242,17 +242,17 @@ export function SceneryHeaderBanner({
 }) {
   return (
     <section
-      className={`relative overflow-hidden rounded-xl border border-[#E2DDD2] bg-[#FAF8F3] ${className}`.trim()}
+      className={`relative overflow-hidden rounded-3xl border border-[#E4E0D6] bg-[#FAF8F4] ${className}`.trim()}
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-cover bg-right opacity-90"
         style={{ backgroundImage: "url('/assets/hero_scenery_brush.webp')" }}
       />
-      <div className="relative bg-gradient-to-r from-[#F5F3ED]/95 via-[#F5F3ED]/70 to-[#F5F3ED]/15 px-4 py-4 sm:px-6 sm:py-5">
+      <div className="relative bg-gradient-to-r from-[#F4F1EA]/95 via-[#F4F1EA]/70 to-[#F4F1EA]/15 px-5 py-5 sm:px-7 sm:py-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="max-w-2xl space-y-1">
-            <h1 className="genting-balance text-xl font-bold tracking-tight text-[#161513] sm:text-2xl">
+            <h1 className="genting-balance text-xl font-bold tracking-tight text-[#141413] sm:text-2xl">
               {title}
             </h1>
             {subtitle ? (
@@ -294,9 +294,9 @@ export function ListRowRail({
       type={onClick ? "button" : undefined}
       onClick={onClick || undefined}
       style={{ "--stagger-index": stagger_index }}
-      className={`genting-stagger-item group relative flex min-h-[52px] w-full items-center gap-3 rounded-lg border border-[#E2DDD2] bg-[#FFFFFF] py-2.5 pl-4 pr-3 text-left transition-colors duration-150 ${
+      className={`genting-stagger-item group relative flex min-h-[54px] w-full items-center gap-3 rounded-2xl border border-[#E4E0D6] bg-[#FFFFFF] py-3 pl-4 pr-3.5 text-left transition-colors duration-150 ${
         onClick
-          ? "genting-btn-tactile hover:border-[#CCC5B7] hover:bg-[#FAF8F3]"
+          ? "genting-btn-tactile hover:border-[#CBC4B5] hover:bg-[#FAF8F4]"
           : ""
       } ${className}`.trim()}
     >
@@ -305,12 +305,12 @@ export function ListRowRail({
         className={`h-2 w-2 shrink-0 rounded-full ${rail_color}`}
       />
       {icon ? (
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E2DDD2] bg-[#FAF8F3] text-[#161513]">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E4E0D6] bg-[#FAF8F4] text-[#141413]">
           {icon}
         </span>
       ) : null}
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold text-[#161513]">{title}</div>
+        <div className="truncate text-sm font-semibold text-[#141413]">{title}</div>
         {subtitle ? (
           <div className="truncate text-xs text-[#59564F]">{subtitle}</div>
         ) : null}

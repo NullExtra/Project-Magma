@@ -171,7 +171,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
     : "Belum diatur";
 
   return (
-    <li className="rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] p-3.5">
+    <li className="rounded-2xl border border-[#E4E0D6] bg-[#FFFFFF] p-3.5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
@@ -185,7 +185,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
               {display_title}
             </span>
           </div>
-          <p className="mt-1 pl-4 text-xs text-[#5C5C57]">{status_text}</p>
+          <p className="mt-1 pl-4 text-xs text-[#59564F]">{status_text}</p>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
@@ -193,7 +193,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
             <button
               type="button"
               onClick={() => set_is_sharing((prev) => !prev)}
-              className="genting-btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#E6E5E0] bg-[#FFFFFF] px-3 text-sm font-semibold text-[#141413] hover:bg-[#F7F7F5]"
+              className="genting-btn-tactile inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#E4E0D6] bg-[#FFFFFF] px-3 text-xs font-semibold text-[#141413] hover:bg-[#FAF8F4]"
             >
               {is_sharing ? "Tutup QR" : "QR"}
             </button>
@@ -204,10 +204,10 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
               set_is_editing((prev) => !prev);
               set_slot_message(null);
             }}
-            className={`genting-btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-md border px-3 text-sm font-semibold ${
+            className={`genting-btn-tactile inline-flex min-h-[40px] items-center justify-center rounded-full border px-3.5 text-xs font-semibold ${
               stored_record
-                ? "border-[#E6E5E0] bg-[#FFFFFF] text-[#141413] hover:bg-[#F7F7F5]"
-                : "border-[#141413] bg-[#F7F7F5] text-[#141413] hover:bg-[#ECEBE6]"
+                ? "border-[#E4E0D6] bg-[#FFFFFF] text-[#141413] hover:bg-[#FAF8F4]"
+                : "border-[#141413] bg-[#141413] text-[#FFFFFF] hover:bg-[#2A2926]"
             }`}
           >
             {is_editing ? "Tutup" : stored_record ? "Ubah" : "+ Atur Lokasi"}
@@ -324,7 +324,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
               type="button"
               onClick={save_and_check}
               disabled={is_busy}
-              className="genting-btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#15803D] px-4 text-sm font-semibold text-[#FFFFFF] hover:bg-[#116932] disabled:opacity-50"
+              className="genting-btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#15803D] px-5 text-sm font-semibold text-[#FFFFFF] hover:bg-[#116932] disabled:opacity-50"
             >
               {is_busy ? "Menyimpan..." : "Simpan Lokasi"}
             </button>
@@ -334,7 +334,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
                 set_is_editing(false);
                 set_slot_message(null);
               }}
-              className="genting-btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-4 text-sm font-semibold text-[#5C5C57] hover:bg-[#F7F7F5]"
+              className="genting-btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#E4E0D6] bg-[#FFFFFF] px-4 text-sm font-semibold text-[#59564F] hover:bg-[#FAF8F4]"
             >
               Batal
             </button>
@@ -370,12 +370,12 @@ export default function FamilyTrackerCard() {
   }, [reload_and_remount]);
 
   return (
-    <section className="rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-5">
+    <section className="rounded-3xl border border-[#E4E0D6] bg-[#FFFFFF] p-5 sm:p-6">
       <div className="flex items-center gap-2">
         <FamilyBeaconIcon size={18} className="text-[#141413]" />
         <h2 className="text-base font-bold text-[#141413]">Titik Keluarga</h2>
       </div>
-      <p className="mt-1 text-xs text-[#5C5C57]">
+      <p className="mt-1 text-xs text-[#59564F]">
         Pantau 3 lokasi penting dan bagikan tautan siaga ke keluarga.
       </p>
 

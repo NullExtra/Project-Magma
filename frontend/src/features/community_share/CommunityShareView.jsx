@@ -53,7 +53,7 @@ export default function CommunityShareView() {
         title="Sebar ke Warga"
         subtitle="Siap dipakai Ketua RT, pengurus masjid, atau keluarga untuk ditempel di pintu rumah dan dibagikan ke grup WA."
         meta_right={
-          <span className="inline-flex items-center rounded-md border border-[#E2DDD2] bg-[#FFFFFF] px-2.5 py-1 text-xs font-semibold text-[#161513]">
+          <span className="inline-flex items-center rounded-full border border-[#E4E0D6] bg-[#FFFFFF] px-3 py-1 text-xs font-semibold text-[#141413]">
             {is_mock ? "Contoh: Merapi" : summary.label}
           </span>
         }
@@ -90,7 +90,7 @@ export default function CommunityShareView() {
               <p className="text-xs font-semibold uppercase tracking-wider text-[#5C5C57]">
                 Naskah ±30 detik
               </p>
-              <p className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-4 text-base leading-relaxed text-[#141413]">
+              <p className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-4 text-base leading-relaxed text-[#141413]">
                 {loudspeaker_script}
               </p>
               {voice_guide.has_failed && (
@@ -123,7 +123,7 @@ export default function CommunityShareView() {
                   {wa_bytes} / {WA_MAX_BYTES} byte
                 </span>
               </p>
-              <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-4 font-sans text-sm text-[#141413]">
+              <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-4 font-sans text-sm text-[#141413]">
                 {wa_message}
               </pre>
               <div className="flex flex-wrap gap-2">
@@ -144,7 +144,7 @@ export default function CommunityShareView() {
         >
           <canvas
             ref={poster_ref}
-            className="h-auto w-full rounded-lg border border-[#E2DDD2]"
+            className="h-auto w-full rounded-2xl border border-[#E4E0D6]"
             aria-label="Pratinjau poster siaga keluarga"
           />
           <button

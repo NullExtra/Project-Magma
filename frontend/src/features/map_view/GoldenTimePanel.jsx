@@ -20,7 +20,7 @@ export default function GoldenTimePanel({
 }) {
   const wrapper_class = embedded
     ? "p-4 sm:p-5"
-    : "rounded-xl border border-[#E2DDD2] bg-[#FFFFFF] p-4 sm:p-5";
+    : "rounded-3xl border border-[#E4E0D6] bg-[#FFFFFF] p-4 sm:p-5";
 
   if (!Array.isArray(evacuation_points) || evacuation_points.length === 0) {
     return (
@@ -111,12 +111,12 @@ export default function GoldenTimePanel({
               type="button"
               onClick={() => on_select_point(point.point_id)}
               aria-pressed={is_active}
-              className={`genting-btn-tactile min-w-0 rounded-lg border border-l-[3px] p-3 text-left text-xs ${
+              className={`genting-btn-tactile min-w-0 rounded-2xl border border-l-[3px] p-3.5 text-left text-xs ${
                 is_health ? "border-l-[#C81E1E]" : "border-l-[#15803D]"
               } ${
                 is_active
-                  ? "border-[#141413] bg-[#F7F7F5]"
-                  : "border-[#E6E5E0] bg-[#FFFFFF] hover:bg-[#F7F7F5]"
+                  ? "border-[#141413] bg-[#FAF8F4]"
+                  : "border-[#E4E0D6] bg-[#FFFFFF] hover:bg-[#FAF8F4]"
               }`}
             >
               <div className="flex items-center justify-between gap-1.5">
@@ -156,24 +156,24 @@ export default function GoldenTimePanel({
         {walking_profiles.map((profile) => (
           <div
             key={profile.profile_id}
-            className={`min-w-0 rounded-lg border border-[#E6E5E0] border-l-[3px] bg-[#FFFFFF] p-3.5 ${profile.accent_border}`}
+            className={`min-w-0 rounded-2xl border border-[#E4E0D6] border-l-[3px] bg-[#FFFFFF] p-3.5 ${profile.accent_border}`}
           >
             <div className="text-xs font-semibold text-[#141413]">
               {profile.label}
             </div>
             <div className="genting-tabular mt-1 font-mono text-2xl font-semibold text-[#141413]">
               {profile.minutes}{" "}
-              <span className="font-sans text-xs font-medium text-[#5C5C57]">
+              <span className="font-sans text-xs font-medium text-[#59564F]">
                 menit
               </span>
             </div>
-            <div className="mt-0.5 text-[11px] text-[#5C5C57]">{profile.hint}</div>
+            <div className="mt-0.5 text-[11px] text-[#59564F]">{profile.hint}</div>
           </div>
         ))}
       </div>
 
       {/* Perbandingan Ketinggian Rumah vs Titik Aman */}
-      <div className="mt-4 rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] p-3.5 text-xs">
+      <div className="mt-4 rounded-2xl border border-[#E4E0D6] bg-[#FFFFFF] p-4 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 font-bold text-[#141413]">
             <ElevationSlopeIcon size={16} />
@@ -191,38 +191,38 @@ export default function GoldenTimePanel({
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-2.5">
-          <div className="min-w-0 rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-3">
-            <div className="text-[11px] font-medium text-[#5C5C57]">
+          <div className="min-w-0 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3">
+            <div className="text-[11px] font-medium text-[#59564F]">
               Lokasi Rumah / Anda
             </div>
             <div className="genting-tabular mt-1 font-mono text-lg font-bold text-[#141413]">
               {elevation_eval.origin_elevation_m}{" "}
-              <span className="font-sans text-xs font-medium text-[#5C5C57]">mdpl</span>
+              <span className="font-sans text-xs font-medium text-[#59564F]">mdpl</span>
             </div>
           </div>
 
           <div
-            className={`min-w-0 rounded-lg border border-[#E6E5E0] border-l-[3px] bg-[#F7F7F5] p-3 ${
+            className={`min-w-0 rounded-2xl border border-[#E4E0D6] border-l-[3px] bg-[#FAF8F4] p-3 ${
               elevation_eval.is_higher_ground
                 ? "border-l-[#15803D]"
                 : "border-l-[#B45309]"
             }`}
           >
-            <div className="truncate text-[11px] font-medium text-[#5C5C57]">
+            <div className="truncate text-[11px] font-medium text-[#59564F]">
               Titik Aman: {selected_point.name}
             </div>
             <div className="genting-tabular mt-1 font-mono text-lg font-bold text-[#141413]">
               {elevation_eval.target_elevation_m}{" "}
-              <span className="font-sans text-xs font-medium text-[#5C5C57]">mdpl</span>
+              <span className="font-sans text-xs font-medium text-[#59564F]">mdpl</span>
             </div>
           </div>
         </div>
 
-        <p className="mt-2.5 text-xs leading-relaxed text-[#5C5C57]">
+        <p className="mt-2.5 text-xs leading-relaxed text-[#59564F]">
           {elevation_eval.recommendation_id}
         </p>
 
-        <div className="mt-3 rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-2.5">
+        <div className="mt-3 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3">
           <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-[#5C5C57]">
             <span>Rumah ({Math.round(elevation_eval.origin_elevation_m)} mdpl)</span>
             <span>Titik Aman ({Math.round(elevation_eval.target_elevation_m)} mdpl)</span>

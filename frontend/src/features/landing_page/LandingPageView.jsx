@@ -33,9 +33,9 @@ const HOW_IT_WORKS_STEPS = [
 ];
 
 const READINESS_FACTS = [
-  { value: "< 2 MB", label: "Panduan offline tersimpan di HP" },
-  { value: "1 Tap", label: "Layar darurat OLED hemat baterai" },
-  { value: "Resmi", label: "Rujukan zona langsung dari PVMBG" }
+  { value: "< 2 MB", label: "Paket aman tersimpan lokal" },
+  { value: "1 Tap", label: "Layar darurat OLED hemat daya" },
+  { value: "Resmi", label: "Rujukan langsung PVMBG" }
 ];
 
 export default function LandingPageView({
@@ -50,10 +50,10 @@ export default function LandingPageView({
   };
 
   return (
-    <div className="space-y-10 sm:space-y-12">
-      {/* Seksi 2: Hero Section dengan Latar Panorama Vulkanik Nusantara Bergaya Kuas */}
-      <section className="overflow-hidden rounded-2xl border border-[#E2DDD2] bg-[#F5F3ED]">
-        <div className="relative overflow-hidden">
+    <div className="space-y-8 sm:space-y-10">
+      {/* Seksi 1: Hero Full-Bleed Atmosferik Berbingkai Membulat */}
+      <div className="space-y-4">
+        <section className="relative overflow-hidden rounded-[32px] border border-[#E4E0D6] bg-[#F4F1EA]">
           <img
             src="/assets/hero_scenery_brush.webp"
             alt=""
@@ -63,15 +63,22 @@ export default function LandingPageView({
             className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
           />
 
-          <div className="relative z-10 bg-gradient-to-r from-[#F5F3ED]/90 via-[#F5F3ED]/45 to-transparent px-5 py-8 sm:px-8 sm:py-12">
-            <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="relative z-10 flex min-h-[380px] flex-col justify-between bg-gradient-to-r from-[#F4F1EA]/95 via-[#F4F1EA]/60 to-transparent p-6 sm:min-h-[430px] sm:p-10">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#E4E0D6] bg-[#FFFFFF] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#141413]">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#15803D]" />
+                <span>Siaga Geologi · Offline-First</span>
+              </span>
+            </div>
+
+            <div className="mt-8 grid gap-7 lg:grid-cols-12 lg:items-end">
               <div className="space-y-5 lg:col-span-8">
-                <h1 className="genting-balance text-3xl font-bold leading-[1.12] tracking-[-0.02em] text-[#161513] sm:text-4xl lg:text-[2.75rem]">
+                <h1 className="genting-balance text-4xl font-bold leading-[1.06] tracking-[-0.03em] text-[#141413] sm:text-5xl lg:text-[3.25rem]">
                   Siaga Bencana Geologi, Tetap Jalan Tanpa Sinyal.
                 </h1>
 
                 <p className="genting-pretty max-w-xl text-base leading-relaxed text-[#3D3A34] sm:text-lg">
-                  Cek zona resmi PVMBG, simpan rute evakuasi, dan buka layar darurat kapan saja.
+                  Cek zona resmi PVMBG, simpan rute evakuasi, dan buka layar darurat dalam satu sentuhan.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -98,18 +105,22 @@ export default function LandingPageView({
 
               <aside
                 aria-label="Ringkasan kesiapan aplikasi"
-                className="rounded-xl border border-[#E4E2DA] bg-[#FFFFFF] shadow-[0_10px_24px_-10px_rgba(22,21,19,0.22),0_2px_6px_rgba(22,21,19,0.08)] lg:col-span-4"
+                className="rounded-3xl border border-[#2C2B28] bg-[#141413] p-5 text-[#FFFFFF] shadow-[0_18px_34px_-12px_rgba(20,20,19,0.45)] lg:col-span-4"
               >
-                <dl className="divide-y divide-[#E4E2DA]">
+                <div className="mb-3 flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.08em] text-[#D6D1C6]">
+                  <span>Kesiapan Perangkat</span>
+                  <span className="h-2 w-2 rounded-full bg-[#22C55E]" aria-hidden="true" />
+                </div>
+                <dl className="divide-y divide-[#2C2B28]">
                   {READINESS_FACTS.map((fact) => (
                     <div
                       key={fact.value}
-                      className="flex items-baseline justify-between gap-4 px-4 py-3.5"
+                      className="flex items-baseline justify-between gap-4 py-2.5 first:pt-1 last:pb-0"
                     >
-                      <dt className="genting-tabular shrink-0 font-mono text-sm font-bold text-[#161513]">
+                      <dt className="genting-tabular shrink-0 font-mono text-base font-bold text-[#FFFFFF]">
                         {fact.value}
                       </dt>
-                      <dd className="text-right text-xs font-medium leading-snug text-[#4A4741]">
+                      <dd className="text-right text-xs font-medium leading-snug text-[#D6D1C6]">
                         {fact.label}
                       </dd>
                     </div>
@@ -118,15 +129,15 @@ export default function LandingPageView({
               </aside>
             </div>
           </div>
-        </div>
+        </section>
 
         <VolcanoStatusStrip />
-      </section>
+      </div>
 
-      {/* Seksi 3: Cara Kerja dalam 3 Langkah (Ilustrasi Kuas) */}
+      {/* Seksi 2: Cara Kerja dalam 3 Langkah (Kartu Editorial) */}
       <section id="cara-kerja" className="scroll-mt-20 space-y-5">
         <div className="space-y-1">
-          <h2 className="genting-balance text-xl font-bold tracking-tight text-[#161513] sm:text-2xl">
+          <h2 className="genting-balance text-xl font-bold tracking-tight text-[#141413] sm:text-2xl">
             Cara Kerja dalam 3 Langkah
           </h2>
           <p className="text-sm text-[#59564F]">
@@ -138,9 +149,9 @@ export default function LandingPageView({
           {HOW_IT_WORKS_STEPS.map((step) => (
             <article
               key={step.step_num}
-              className="genting-surface-card overflow-hidden rounded-xl"
+              className="genting-surface-card overflow-hidden rounded-3xl"
             >
-              <div className="border-b border-[#E2DDD2] bg-[#F5F3ED]">
+              <div className="border-b border-[#E4E0D6] bg-[#FAF8F4]">
                 <img
                   src={step.image_src}
                   alt={step.image_alt}
@@ -150,16 +161,16 @@ export default function LandingPageView({
                   className="h-44 w-full object-cover"
                 />
               </div>
-              <div className="p-5">
-                <div className="flex items-center gap-2">
-                  <span className="genting-tabular rounded border border-[#E2DDD2] bg-[#FAF8F3] px-1.5 py-0.5 font-mono text-xs font-semibold text-[#161513]">
+              <div className="p-5 sm:p-6">
+                <div className="flex items-center gap-2.5">
+                  <span className="genting-tabular rounded-full border border-[#E4E0D6] bg-[#141413] px-2.5 py-0.5 font-mono text-xs font-bold text-[#FFFFFF]">
                     {step.step_num}
                   </span>
-                  <h3 className="text-base font-bold text-[#161513]">
+                  <h3 className="text-base font-bold text-[#141413]">
                     {step.title}
                   </h3>
                 </div>
-                <p className="genting-pretty mt-2 text-sm text-[#59564F]">
+                <p className="genting-pretty mt-2.5 text-sm text-[#59564F]">
                   {step.description}
                 </p>
               </div>
@@ -168,12 +179,12 @@ export default function LandingPageView({
         </div>
       </section>
 
-      {/* Seksi 4: Pilih Sesuai Situasi Anda */}
+      {/* Seksi 3: Pilih Sesuai Situasi Anda */}
       <section className="space-y-5">
         <MapScaleDivider label="SKENARIO PENGGUNAAN" scale_text="PILIH SITUASI" />
 
         <div className="space-y-1">
-          <h2 className="genting-balance text-xl font-bold tracking-tight text-[#161513] sm:text-2xl">
+          <h2 className="genting-balance text-xl font-bold tracking-tight text-[#141413] sm:text-2xl">
             Pilih Sesuai Situasi Anda
           </h2>
           <p className="text-sm text-[#59564F]">
@@ -195,7 +206,7 @@ export default function LandingPageView({
                 width={56}
                 height={56}
                 loading="lazy"
-                className="h-14 w-14 shrink-0 rounded-xl border border-[#E4E2DA] bg-[#FAF8F3] object-cover"
+                className="h-14 w-14 shrink-0 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] object-cover"
               />
             }
             className="flex h-full flex-col justify-between"
@@ -225,7 +236,7 @@ export default function LandingPageView({
                 width={56}
                 height={56}
                 loading="lazy"
-                className="h-14 w-14 shrink-0 rounded-xl border border-[#E4E2DA] bg-[#FAF8F3] object-cover"
+                className="h-14 w-14 shrink-0 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] object-cover"
               />
             }
             className="flex h-full flex-col justify-between"
@@ -255,7 +266,7 @@ export default function LandingPageView({
                 width={56}
                 height={56}
                 loading="lazy"
-                className="h-14 w-14 shrink-0 rounded-xl border border-[#E4E2DA] bg-[#FAF8F3] object-cover"
+                className="h-14 w-14 shrink-0 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] object-cover"
               />
             }
             className="flex h-full flex-col justify-between"
@@ -285,7 +296,7 @@ export default function LandingPageView({
                 width={56}
                 height={56}
                 loading="lazy"
-                className="h-14 w-14 shrink-0 rounded-xl border border-[#E4E2DA] bg-[#FAF8F3] object-cover"
+                className="h-14 w-14 shrink-0 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] object-cover"
               />
             }
             className="flex h-full flex-col justify-between"
@@ -312,11 +323,11 @@ export default function LandingPageView({
         </div>
       </section>
 
-      {/* Seksi 5: Transparansi Sumber Data & Footer */}
-      <section className="rounded-xl border border-[#E2DDD2] bg-[#FFFFFF] p-5 sm:p-6">
-        <div className="grid gap-5 md:grid-cols-3 md:divide-x md:divide-[#E2DDD2]">
+      {/* Seksi 4: Transparansi Sumber Data & Footer */}
+      <section className="rounded-3xl border border-[#E4E0D6] bg-[#FFFFFF] p-6 sm:p-7">
+        <div className="grid gap-5 md:grid-cols-3 md:divide-x md:divide-[#E4E0D6]">
           <div className="space-y-1 md:pr-4">
-            <h3 className="text-sm font-bold text-[#161513]">
+            <h3 className="text-sm font-bold text-[#141413]">
               Data Bahaya Resmi PVMBG
             </h3>
             <p className="text-xs text-[#59564F]">
@@ -324,7 +335,7 @@ export default function LandingPageView({
             </p>
           </div>
           <div className="space-y-1 md:px-4">
-            <h3 className="text-sm font-bold text-[#161513]">
+            <h3 className="text-sm font-bold text-[#141413]">
               Cuaca &amp; Elevasi Terpisah
             </h3>
             <p className="text-xs text-[#59564F]">
@@ -332,7 +343,7 @@ export default function LandingPageView({
             </p>
           </div>
           <div className="space-y-1 md:pl-4">
-            <h3 className="text-sm font-bold text-[#161513]">
+            <h3 className="text-sm font-bold text-[#141413]">
               Kabar Warga Terlabel
             </h3>
             <p className="text-xs text-[#59564F]">
@@ -341,36 +352,36 @@ export default function LandingPageView({
           </div>
         </div>
 
-        <footer className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2DDD2] pt-4 text-xs text-[#59564F]">
-          <div className="font-semibold text-[#161513]">
+        <footer className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E4E0D6] pt-5 text-xs text-[#59564F]">
+          <div className="font-semibold text-[#141413]">
             GENTING — Navigasi Geologi Siaga
           </div>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => on_navigate_tab("peta")}
-              className="genting-btn-tactile rounded px-1 py-0.5 font-semibold text-[#161513] underline-offset-4 hover:underline"
+              className="genting-btn-tactile rounded-full border border-[#E4E0D6] bg-[#FAF8F4] px-3 py-1.5 font-semibold text-[#141413] hover:bg-[#EFECE3]"
             >
               Peta &amp; Lokasi
             </button>
             <button
               type="button"
               onClick={() => on_navigate_tab("posko")}
-              className="genting-btn-tactile rounded px-1 py-0.5 font-semibold text-[#161513] underline-offset-4 hover:underline"
+              className="genting-btn-tactile rounded-full border border-[#E4E0D6] bg-[#FAF8F4] px-3 py-1.5 font-semibold text-[#141413] hover:bg-[#EFECE3]"
             >
               Posko Keluarga
             </button>
             <button
               type="button"
               onClick={() => on_navigate_tab("analitik")}
-              className="genting-btn-tactile rounded px-1 py-0.5 font-semibold text-[#161513] underline-offset-4 hover:underline"
+              className="genting-btn-tactile rounded-full border border-[#E4E0D6] bg-[#FAF8F4] px-3 py-1.5 font-semibold text-[#141413] hover:bg-[#EFECE3]"
             >
               Cek Fakta
             </button>
             <button
               type="button"
               onClick={on_enter_genting}
-              className="genting-btn-tactile rounded px-1 py-0.5 font-semibold text-[#C81E1E] underline-offset-4 hover:underline"
+              className="genting-btn-tactile rounded-full bg-[#C81E1E] px-3.5 py-1.5 font-semibold text-[#FFFFFF] hover:bg-[#A61717]"
             >
               Mode GENTING
             </button>

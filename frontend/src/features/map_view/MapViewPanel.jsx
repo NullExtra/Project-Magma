@@ -8,7 +8,6 @@ import {
 import {
   ClockGoldenIcon,
   CompassArrowIcon,
-  ElevationSlopeIcon,
   GpsTargetIcon,
   LayerStackIcon,
   OfflineShieldIcon,
@@ -321,85 +320,50 @@ export default function MapViewPanel({ sidebar_slot = null }) {
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-12">
-      {/* Kolom Utama Peta-Pertama */}
+      {/* Kolom Utama Peta-Pertama (Terinspirasi Map-First Floating Solid Pills) */}
       <div className="space-y-6 lg:col-span-8">
-        <section className="overflow-hidden rounded-xl border border-[#E6E5E0] bg-[#FFFFFF]">
-          {/* Bar Pencarian & Aksi Cepat */}
-          <div className="space-y-3 border-b border-[#E6E5E0] p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2 text-sm">
-                <SearchPinIcon size={16} className="text-[#5C5C57]" />
-                <span className="truncate font-semibold text-[#141413]">
-                  {active_location.label}
-                </span>
-                <span className="genting-tabular inline-flex items-center gap-1 rounded-md border border-[#E6E5E0] bg-[#F7F7F5] px-2 py-0.5 font-mono text-xs font-medium text-[#5C5C57]">
-                  <ElevationSlopeIcon size={12} />
-                  {Math.round(origin_elevation_m)} mdpl
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={handle_save_offline_pack}
-                disabled={is_saving_pack || !is_online}
-                className="genting-btn-tactile inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#15803D] px-3.5 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#116932] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <OfflineShieldIcon size={16} />
-                <span>{is_saving_pack ? "Menyimpan..." : "Amankan Offline"}</span>
-              </button>
-            </div>
-
-            <form onSubmit={handle_search_submit} className="flex flex-wrap gap-2">
+        <section className="overflow-hidden rounded-3xl border border-[#E4E0D6] bg-[#FFFFFF]">
+          {/* Bar Pencarian Kompak Khusus Layar Kecil (< 640px) agar Peta Tetap Lega */}
+          <div className="space-y-2.5 border-b border-[#E4E0D6] bg-[#FFFFFF] p-3.5 sm:hidden">
+            <form onSubmit={handle_search_submit} className="flex items-center gap-1.5 rounded-full border border-[#E4E0D6] bg-[#FAF8F4] p-1">
+              <SearchPinIcon size={15} className="ml-2 shrink-0 text-[#59564F]" />
               <input
                 type="text"
                 value={search_input}
                 onChange={(event) => set_search_input(event.target.value)}
-                placeholder="Cari desa, kecamatan, atau kota..."
+                placeholder="Cari desa, kecamatan..."
                 aria-label="Cari alamat atau wilayah"
-                className="min-w-[140px] flex-1 rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-3 py-2 text-sm text-[#141413] placeholder:text-[#5C5C57] focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent px-1.5 py-1.5 text-sm text-[#141413] placeholder:text-[#59564F] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={is_searching}
-                className="genting-btn-tactile min-h-[40px] shrink-0 rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#141413] hover:bg-[#F7F7F5] disabled:opacity-50"
+                className="genting-btn-tactile min-h-[36px] shrink-0 rounded-full bg-[#141413] px-3.5 text-xs font-semibold text-[#FFFFFF] disabled:opacity-50"
               >
-                {is_searching ? "Mencari..." : "Cari"}
+                {is_searching ? "..." : "Cari"}
               </button>
               <button
                 type="button"
                 onClick={handle_use_gps_location}
-                className="genting-btn-tactile inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#141413] hover:bg-[#F7F7F5]"
+                aria-label="Gunakan lokasi GPS"
+                className="genting-btn-tactile inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border border-[#E4E0D6] bg-[#FFFFFF] px-3 text-xs font-semibold text-[#141413]"
               >
-                <GpsTargetIcon size={14} />
+                <GpsTargetIcon size={13} />
                 <span>GPS</span>
               </button>
             </form>
 
-            {save_pack_feedback ? (
-              <p className="border-l-2 border-[#15803D] pl-2.5 text-xs font-medium text-[#141413]">
-                {save_pack_feedback}
-              </p>
-            ) : null}
-
-            {gps_feedback ? (
-              <p className="text-xs text-[#5C5C57]">{gps_feedback}</p>
-            ) : null}
-
-            {search_message ? (
-              <p className="text-xs text-[#5C5C57]">{search_message}</p>
-            ) : null}
-
             {search_results.length > 0 && (
-              <ul className="divide-y divide-[#E6E5E0] rounded-lg border border-[#E6E5E0] bg-[#FFFFFF]">
+              <ul className="divide-y divide-[#E4E0D6] overflow-hidden rounded-2xl border border-[#E4E0D6] bg-[#FFFFFF]">
                 {search_results.map((item, idx) => (
                   <li key={`${item.lat}_${item.lng}_${idx}`}>
                     <button
                       type="button"
                       onClick={() => handle_select_search_result(item)}
-                      className="w-full px-3 py-2.5 text-left text-xs text-[#141413] hover:bg-[#F7F7F5]"
+                      className="w-full px-3.5 py-2.5 text-left text-xs text-[#141413] hover:bg-[#FAF8F4]"
                     >
                       <div className="font-semibold">{item.display_name}</div>
-                      <div className="genting-tabular font-mono text-[11px] text-[#5C5C57]">
+                      <div className="genting-tabular font-mono text-[11px] text-[#59564F]">
                         {item.lat.toFixed(4)}, {item.lng.toFixed(4)}
                       </div>
                     </button>
@@ -407,41 +371,115 @@ export default function MapViewPanel({ sidebar_slot = null }) {
                 ))}
               </ul>
             )}
-
-            {!is_online && (
-              <p className="border-l-2 border-[#B45309] pl-2.5 text-xs text-[#5C5C57]">
-                Mode offline aktif — rute evakuasi tersimpan dan kompas tetap dapat dipakai.
-              </p>
-            )}
           </div>
 
           {/* Stage Peta Terisolasi (isolation: isolate; z-index: 0) */}
-          <div className="genting-map-stage h-[420px] w-full bg-[#F1F0EC] sm:h-[500px]">
+          <div className="genting-map-stage h-[450px] w-full bg-[#F1F0EC] sm:h-[560px]">
             <div
               ref={map_container_ref}
               className="h-full w-full"
               aria-label="Peta interaktif wilayah dan rute evakuasi"
             />
 
-            {/* Tombol Layer Peta Mengambang (Tertutup Default) */}
-            <div className="absolute right-3 top-3 z-[1000]">
-              <button
-                type="button"
-                onClick={() => set_is_layer_popover_open((prev) => !prev)}
-                aria-expanded={is_layer_popover_open}
-                className="genting-btn-tactile inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#141413] shadow-sm hover:bg-[#F7F7F5]"
-              >
-                <LayerStackIcon size={15} />
-                <span>Layer Peta</span>
-                <span className="genting-tabular rounded bg-[#F7F7F5] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#141413]">
-                  {active_wms_ids.length}
-                </span>
-              </button>
+            {/* Baris Kontrol Pil Mengambang Atas (Solid Kontras Tinggi, Offset dari Zoom Leaflet) */}
+            <div className="pointer-events-none absolute inset-x-3 top-3 z-[1000] flex items-start justify-end gap-2 sm:left-14 sm:justify-between">
+              {/* Pil Pencarian Alamat Mengambang (Desktop/Tablet) */}
+              <div className="pointer-events-auto relative hidden w-full max-w-md sm:block">
+                <form
+                  onSubmit={handle_search_submit}
+                  className="flex items-center gap-1.5 rounded-full border border-[#E4E0D6] bg-[#FFFFFF] p-1 shadow-[0_8px_20px_-6px_rgba(20,20,19,0.22)]"
+                >
+                  <SearchPinIcon size={15} className="ml-2.5 shrink-0 text-[#59564F]" />
+                  <input
+                    type="text"
+                    value={search_input}
+                    onChange={(event) => set_search_input(event.target.value)}
+                    placeholder="Cari desa, kecamatan, atau kota..."
+                    aria-label="Cari alamat atau wilayah di peta"
+                    className="min-w-0 flex-1 bg-transparent px-1.5 py-1.5 text-sm text-[#141413] placeholder:text-[#59564F] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={is_searching}
+                    className="genting-btn-tactile min-h-[36px] shrink-0 rounded-full bg-[#141413] px-4 text-xs font-semibold text-[#FFFFFF] hover:bg-[#2A2926] disabled:opacity-50"
+                  >
+                    {is_searching ? "..." : "Cari"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handle_use_gps_location}
+                    className="genting-btn-tactile inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border border-[#E4E0D6] bg-[#FAF8F4] px-3 text-xs font-semibold text-[#141413] hover:bg-[#EFECE3]"
+                  >
+                    <GpsTargetIcon size={13} />
+                    <span>GPS</span>
+                  </button>
+                </form>
+
+                {search_results.length > 0 && (
+                  <ul className="mt-2 divide-y divide-[#E4E0D6] overflow-hidden rounded-2xl border border-[#E4E0D6] bg-[#FFFFFF] shadow-lg">
+                    {search_results.map((item, idx) => (
+                      <li key={`desktop_${item.lat}_${item.lng}_${idx}`}>
+                        <button
+                          type="button"
+                          onClick={() => handle_select_search_result(item)}
+                          className="w-full px-3.5 py-2.5 text-left text-xs text-[#141413] hover:bg-[#FAF8F4]"
+                        >
+                          <div className="font-semibold">{item.display_name}</div>
+                          <div className="genting-tabular font-mono text-[11px] text-[#59564F]">
+                            {item.lat.toFixed(4)}, {item.lng.toFixed(4)}
+                          </div>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {/* Pil Aksi Kanan Atas: Layer Peta & Amankan Offline */}
+              <div className="pointer-events-auto flex shrink-0 flex-wrap items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => set_is_layer_popover_open((prev) => !prev)}
+                  aria-expanded={is_layer_popover_open}
+                  className="genting-btn-tactile inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#E4E0D6] bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-semibold text-[#141413] shadow-[0_8px_20px_-6px_rgba(20,20,19,0.2)] hover:bg-[#FAF8F4]"
+                >
+                  <LayerStackIcon size={15} />
+                  <span>Layer Peta</span>
+                  <span className="genting-tabular rounded-full bg-[#141413] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#FFFFFF]">
+                    {active_wms_ids.length}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handle_save_offline_pack}
+                  disabled={is_saving_pack || !is_online}
+                  className="genting-btn-tactile inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#15803D] px-3.5 py-1.5 text-xs font-semibold text-[#FFFFFF] shadow-[0_8px_20px_-6px_rgba(21,128,61,0.35)] hover:bg-[#116932] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <OfflineShieldIcon size={15} />
+                  <span>{is_saving_pack ? "Menyimpan..." : "Amankan Offline"}</span>
+                </button>
+              </div>
             </div>
+
+            {/* Pil Lokasi Aktif Kiri Bawah */}
+            {!feature_info_loading && !feature_info_result && (
+              <div className="pointer-events-none absolute bottom-3 left-3 z-[900] max-w-[calc(100%-6rem)]">
+                <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#E4E0D6] bg-[#FFFFFF] px-3.5 py-1.5 text-xs shadow-[0_8px_20px_-6px_rgba(20,20,19,0.2)]">
+                  <SearchPinIcon size={14} className="shrink-0 text-[#15803D]" />
+                  <span className="truncate font-semibold text-[#141413]">
+                    {active_location.label}
+                  </span>
+                  <span className="genting-tabular shrink-0 rounded-full bg-[#FAF8F4] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#59564F]">
+                    {Math.round(origin_elevation_m)} mdpl
+                  </span>
+                </div>
+              </div>
+            )}
 
             {/* Popover Layer & Legenda Responsif (Pas di layar 360px maupun desktop) */}
             {is_layer_popover_open && (
-              <div className="absolute inset-x-3 top-14 z-[1000] max-h-[calc(100%-4.25rem)] overflow-y-auto sm:left-auto sm:right-3 sm:w-80">
+              <div className="absolute inset-x-3 top-16 z-[1000] max-h-[calc(100%-4.75rem)] overflow-y-auto sm:left-auto sm:right-3 sm:w-80">
                 <WmsLayerControlPanel
                   wms_catalog={wms_catalog}
                   active_wms_ids={active_wms_ids}
@@ -459,7 +497,7 @@ export default function MapViewPanel({ sidebar_slot = null }) {
 
             {/* Info Ringkas Titik yang Diketuk */}
             {(feature_info_loading || feature_info_result) && (
-              <div className="absolute bottom-3 left-3 right-3 z-[1000] rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-3 text-xs text-[#141413] shadow-lg sm:right-auto sm:max-w-sm">
+              <div className="absolute bottom-3 left-3 right-3 z-[1000] rounded-2xl border border-[#E4E0D6] bg-[#FFFFFF] p-3.5 text-xs text-[#141413] shadow-lg sm:right-auto sm:max-w-sm">
                 <div className="flex items-start justify-between gap-2">
                   <span className="font-semibold text-[#141413]">
                     Info Titik Peta
@@ -467,27 +505,27 @@ export default function MapViewPanel({ sidebar_slot = null }) {
                   <button
                     type="button"
                     onClick={() => set_feature_info_result(null)}
-                    className="rounded border border-[#E6E5E0] px-1.5 py-0.5 text-[11px] font-medium text-[#5C5C57] hover:bg-[#F7F7F5]"
+                    className="rounded-full border border-[#E4E0D6] px-2.5 py-0.5 text-[11px] font-semibold text-[#59564F] hover:bg-[#FAF8F4]"
                   >
                     Tutup
                   </button>
                 </div>
                 {feature_info_loading ? (
-                  <p className="mt-1 text-[#5C5C57]">Memeriksa kondisi zona di titik ini...</p>
+                  <p className="mt-1 text-[#59564F]">Memeriksa kondisi zona di titik ini...</p>
                 ) : (
-                  <div className="mt-1 space-y-1.5">
-                    <p className="text-[#5C5C57]">{feature_info_result.message_id}</p>
+                  <div className="mt-1.5 space-y-1.5">
+                    <p className="text-[#59564F]">{feature_info_result.message_id}</p>
                     {Array.isArray(feature_info_result.features) &&
                       feature_info_result.features.slice(0, 1).map((feat, idx) => (
                         <div
                           key={`${feat.id}_${idx}`}
-                          className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-2 text-[11px]"
+                          className="rounded-xl border border-[#E4E0D6] bg-[#FAF8F4] p-2.5 text-[11px]"
                         >
                           {Object.entries(feat.properties || {})
                             .slice(0, 4)
                             .map(([prop_key, prop_val]) => (
                               <div key={prop_key} className="truncate">
-                                <span className="font-medium text-[#5C5C57]">
+                                <span className="font-medium text-[#59564F]">
                                   {prop_key}:
                                 </span>{" "}
                                 <span className="font-semibold text-[#141413]">
@@ -503,24 +541,42 @@ export default function MapViewPanel({ sidebar_slot = null }) {
             )}
           </div>
 
-          <div className="border-t border-[#E2DDD2] bg-[#FAF8F3] px-4 py-2 text-xs text-[#59564F]">
-            Ketuk peta untuk cek zona di titik tersebut, atau klik penanda titik aman untuk rute.
+          <div className="space-y-1.5 border-t border-[#E4E0D6] bg-[#FAF8F4] px-4 py-2.5 text-xs text-[#59564F]">
+            <p>
+              Ketuk peta untuk cek zona di titik tersebut, atau klik penanda titik aman untuk rute.
+            </p>
+            {save_pack_feedback ? (
+              <p className="border-l-2 border-[#15803D] pl-2.5 font-semibold text-[#141413]">
+                {save_pack_feedback}
+              </p>
+            ) : null}
+            {gps_feedback ? <p>{gps_feedback}</p> : null}
+            {search_message ? <p>{search_message}</p> : null}
+            {!is_online && (
+              <p className="border-l-2 border-[#B45309] pl-2.5 font-medium text-[#141413]">
+                Mode offline aktif — rute evakuasi tersimpan dan kompas tetap dapat dipakai.
+              </p>
+            )}
           </div>
         </section>
 
         {/* Panel Instrumen Evakuasi Terpadu (Rute & Waktu | Kompas Offline) */}
-        <section className="overflow-hidden rounded-xl border border-[#E2DDD2] bg-[#FFFFFF]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2DDD2] bg-[#FAF8F3] px-4 py-2.5">
-            <div role="tablist" aria-label="Alat bantu evakuasi" className="flex items-center gap-1.5">
+        <section className="overflow-hidden rounded-3xl border border-[#E4E0D6] bg-[#FFFFFF]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E0D6] bg-[#FAF8F4] px-4 py-3">
+            <div
+              role="tablist"
+              aria-label="Alat bantu evakuasi"
+              className="inline-flex items-center gap-1 rounded-full border border-[#E4E0D6] bg-[#FFFFFF] p-1"
+            >
               <button
                 type="button"
                 role="tab"
                 aria-selected={active_evac_tool === "rute"}
                 onClick={() => set_active_evac_tool("rute")}
-                className={`genting-btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                className={`genting-btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold ${
                   active_evac_tool === "rute"
-                    ? "border-[#161513] bg-[#161513] text-[#FFFFFF]"
-                    : "border-[#E2DDD2] bg-[#FFFFFF] text-[#59564F] hover:text-[#161513]"
+                    ? "bg-[#141413] text-[#FFFFFF]"
+                    : "text-[#59564F] hover:text-[#141413]"
                 }`}
               >
                 <ClockGoldenIcon size={15} />
@@ -531,10 +587,10 @@ export default function MapViewPanel({ sidebar_slot = null }) {
                 role="tab"
                 aria-selected={active_evac_tool === "kompas"}
                 onClick={() => set_active_evac_tool("kompas")}
-                className={`genting-btn-tactile inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                className={`genting-btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold ${
                   active_evac_tool === "kompas"
-                    ? "border-[#161513] bg-[#161513] text-[#FFFFFF]"
-                    : "border-[#E2DDD2] bg-[#FFFFFF] text-[#59564F] hover:text-[#161513]"
+                    ? "bg-[#141413] text-[#FFFFFF]"
+                    : "text-[#59564F] hover:text-[#141413]"
                 }`}
               >
                 <CompassArrowIcon size={15} />
@@ -543,7 +599,7 @@ export default function MapViewPanel({ sidebar_slot = null }) {
             </div>
 
             {evacuation_points.length > 0 && (
-              <span className="genting-tabular font-mono text-[11px] font-medium text-[#59564F]">
+              <span className="genting-tabular rounded-full border border-[#E4E0D6] bg-[#FFFFFF] px-3 py-1 font-mono text-[11px] font-semibold text-[#59564F]">
                 {evacuation_points.length} titik terdekat siap
               </span>
             )}
@@ -568,11 +624,11 @@ export default function MapViewPanel({ sidebar_slot = null }) {
         </section>
 
         {/* Accordion Teknis Tertutup Default */}
-        <details className="rounded-xl border border-[#E2DDD2] bg-[#FFFFFF] px-4 py-3 text-xs text-[#59564F]">
+        <details className="rounded-2xl border border-[#E4E0D6] bg-[#FFFFFF] px-4 py-3 text-xs text-[#59564F]">
           <summary className="cursor-pointer select-none font-semibold text-[#141413]">
             Info Sumber &amp; Teknis
           </summary>
-          <div className="mt-3 space-y-1.5 border-t border-[#E6E5E0] pt-3">
+          <div className="mt-3 space-y-1.5 border-t border-[#E4E0D6] pt-3">
             <div>
               Sumber status bahaya resmi:{" "}
               <span className="font-medium text-[#141413]">
@@ -606,78 +662,80 @@ export default function MapViewPanel({ sidebar_slot = null }) {
 
       {/* Kolom Pendamping Sticky (Status Bahaya + Cuaca + 3 Titik Keluarga) */}
       <aside className="space-y-5 lg:sticky lg:top-[84px] lg:col-span-4">
-        <section className="rounded-xl border border-[#E6E5E0] bg-[#FFFFFF] p-5">
+        <section className="rounded-3xl border border-[#E4E0D6] bg-[#FFFFFF] p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5C5C57]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#59564F]">
               Status Bahaya
             </h2>
-            <span className="text-[11px] font-medium text-[#5C5C57]">Resmi PVMBG</span>
+            <span className="rounded-full border border-[#E4E0D6] bg-[#FAF8F4] px-2.5 py-0.5 text-[11px] font-semibold text-[#59564F]">
+              Resmi PVMBG
+            </span>
           </div>
 
           <div
-            className={`mt-3 border-l-[3px] pl-3.5 ${
+            className={`mt-3.5 border-l-[3px] pl-3.5 ${
               TONE_LEFT_BORDER[hazard_summary.tone] || TONE_LEFT_BORDER.neutral
             }`}
           >
             <div className="text-lg font-bold leading-snug text-[#141413]">
               {hazard_summary.headline}
             </div>
-            <p className="mt-1 text-xs leading-relaxed text-[#5C5C57]">
+            <p className="mt-1 text-xs leading-relaxed text-[#59564F]">
               {hazard_summary.action_line}
             </p>
           </div>
 
           {official_hazard && (
-            <details className="mt-3 border-t border-[#E6E5E0] pt-2.5 text-xs">
-              <summary className="cursor-pointer select-none font-medium text-[#5C5C57] hover:text-[#141413]">
+            <details className="mt-3.5 border-t border-[#E4E0D6] pt-3 text-xs">
+              <summary className="cursor-pointer select-none font-medium text-[#59564F] hover:text-[#141413]">
                 Lihat rincian zona lainnya
               </summary>
               <div className="mt-2.5 space-y-2 text-[#141413]">
                 {official_hazard.volcano_krb && (
-                  <div className="rounded-lg border border-[#E6E5E0] p-2.5">
+                  <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3">
                     <div className="font-semibold">
                       Gunungapi: {official_hazard.volcano_krb.volcano_name} (KRB-
                       {official_hazard.volcano_krb.krb_level})
                     </div>
-                    <p className="mt-0.5 text-[#5C5C57]">
+                    <p className="mt-0.5 text-[#59564F]">
                       {official_hazard.volcano_krb.remark}
                     </p>
                   </div>
                 )}
                 {official_hazard.ground_movement_zkgt && (
-                  <div className="rounded-lg border border-[#E6E5E0] p-2.5">
+                  <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3">
                     <div className="font-semibold">
                       Gerakan Tanah: {official_hazard.ground_movement_zkgt.level}
                     </div>
-                    <p className="mt-0.5 text-[#5C5C57]">
+                    <p className="mt-0.5 text-[#59564F]">
                       {official_hazard.ground_movement_zkgt.description}
                     </p>
                   </div>
                 )}
                 {official_hazard.earthquake_krb && (
-                  <div className="rounded-lg border border-[#E6E5E0] p-2.5">
+                  <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3">
                     <div className="font-semibold">
                       {official_hazard.earthquake_krb.class_name}
                     </div>
-                    <p className="mt-0.5 text-[#5C5C57]">
+                    <p className="mt-0.5 text-[#59564F]">
                       {official_hazard.earthquake_krb.mmi_description}
                     </p>
                   </div>
                 )}
                 {official_hazard.tsunami_krb && (
-                  <div className="rounded-lg border border-[#E6E5E0] p-2.5">
+                  <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3">
                     <div className="font-semibold">
                       {official_hazard.tsunami_krb.class_name}
                     </div>
-                    <p className="mt-0.5 text-[#5C5C57]">
+                    <p className="mt-0.5 text-[#59564F]">
                       {official_hazard.tsunami_krb.remark}
                     </p>
                   </div>
                 )}
                 {official_hazard.volcano_advisory?.remark && (
-                  <div className="rounded-lg border border-[#E6E5E0] p-2.5">
+                  <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3">
                     <div className="font-semibold">Informasi Tambahan</div>
-                    <p className="mt-0.5 text-[#5C5C57]">
+                    <p className="mt-0.5 text-[#59564F]">
                       {official_hazard.volcano_advisory.remark}
                     </p>
                   </div>
@@ -686,46 +744,46 @@ export default function MapViewPanel({ sidebar_slot = null }) {
             </details>
           )}
 
-          <div className="my-4 border-t border-[#E6E5E0]" />
+          <div className="my-4 border-t border-[#E4E0D6]" />
 
           <div className="flex items-center justify-between gap-2">
-            <h3 className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#5C5C57]">
+            <h3 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#59564F]">
               <WindDirectionIcon size={14} />
               <span>Cuaca &amp; Angin</span>
             </h3>
-            <span className="text-[11px] text-[#5C5C57]">Terpisah</span>
+            <span className="text-[11px] font-medium text-[#59564F]">Terpisah</span>
           </div>
 
           {weather_context ? (
-            <div className="mt-3 grid grid-cols-2 divide-y divide-[#E6E5E0] rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-              <div className="min-w-0 p-2.5">
-                <div className="text-[11px] text-[#5C5C57]">Hujan</div>
-                <div className="genting-tabular mt-0.5 font-mono text-sm font-semibold text-[#141413]">
+            <div className="mt-3 grid grid-cols-2 divide-y divide-[#E4E0D6] overflow-hidden rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              <div className="min-w-0 p-3">
+                <div className="text-[11px] text-[#59564F]">Hujan</div>
+                <div className="genting-tabular mt-0.5 font-mono text-sm font-bold text-[#141413]">
                   {weather_context.rain_current_mm} mm
                 </div>
-                <div className="genting-tabular font-mono text-[10px] text-[#5C5C57]">
+                <div className="genting-tabular font-mono text-[10px] text-[#59564F]">
                   24j: {weather_context.rain_24h_mm} mm
                 </div>
               </div>
-              <div className="min-w-0 border-l border-[#E6E5E0] p-2.5 sm:border-l-0">
-                <div className="text-[11px] text-[#5C5C57]">Angin</div>
-                <div className="genting-tabular mt-0.5 font-mono text-sm font-semibold text-[#141413]">
+              <div className="min-w-0 border-l border-[#E4E0D6] p-3 sm:border-l-0">
+                <div className="text-[11px] text-[#59564F]">Angin</div>
+                <div className="genting-tabular mt-0.5 font-mono text-sm font-bold text-[#141413]">
                   {weather_context.wind_speed_kmh} km/j
                 </div>
-                <div className="text-[10px] text-[#5C5C57]">Kecepatan</div>
+                <div className="text-[10px] text-[#59564F]">Kecepatan</div>
               </div>
-              <div className="col-span-2 min-w-0 p-2.5 sm:col-span-1">
-                <div className="text-[11px] text-[#5C5C57]">Arah Abu</div>
-                <div className="mt-0.5 break-words text-sm font-semibold text-[#141413]">
+              <div className="col-span-2 min-w-0 p-3 sm:col-span-1">
+                <div className="text-[11px] text-[#59564F]">Arah Abu</div>
+                <div className="mt-0.5 break-words text-sm font-bold text-[#141413]">
                   {weather_context.wind_direction_label}
                 </div>
-                <div className="genting-tabular font-mono text-[10px] text-[#5C5C57]">
+                <div className="genting-tabular font-mono text-[10px] text-[#59564F]">
                   {weather_context.wind_direction_deg}°
                 </div>
               </div>
             </div>
           ) : (
-            <p className="mt-2 text-xs text-[#5C5C57]">Memuat data cuaca...</p>
+            <p className="mt-2 text-xs text-[#59564F]">Memuat data cuaca...</p>
           )}
         </section>
 

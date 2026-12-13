@@ -207,10 +207,10 @@ export default function FamilyForumView() {
                 type="button"
                 onClick={() => set_active_incident_id(incident.incident_id)}
                 aria-pressed={is_active}
-                className={`genting-btn-tactile flex min-h-[56px] items-center gap-3 rounded-lg border px-3.5 py-2.5 text-left ${
+                className={`genting-btn-tactile flex min-h-[56px] items-center gap-3 rounded-2xl border px-4 py-3 text-left ${
                   is_active
-                    ? "border-[#161513] bg-[#161513] text-[#FFFFFF]"
-                    : "border-[#E2DDD2] bg-[#FFFFFF] text-[#161513] hover:bg-[#FAF8F3]"
+                    ? "border-[#141413] bg-[#141413] text-[#FFFFFF]"
+                    : "border-[#E4E0D6] bg-[#FFFFFF] text-[#141413] hover:bg-[#FAF8F4]"
                 }`}
               >
                 <IncidentIcon size={20} className="shrink-0" />
@@ -271,7 +271,7 @@ export default function FamilyForumView() {
               <ForumPostCard key={post.post_id || post.client_temp_id} post={post} />
             ))}
             {posts.filter(matches_filter).length === 0 && (
-              <p className="rounded-lg border border-dashed border-[#CFCDC6] bg-[#FFFFFF] p-4 text-sm text-[#5C5C57]">
+              <p className="rounded-2xl border border-dashed border-[#CBC4B5] bg-[#FFFFFF] p-4 text-sm text-[#59564F]">
                 Belum ada kabar pada kategori ini.
               </p>
             )}

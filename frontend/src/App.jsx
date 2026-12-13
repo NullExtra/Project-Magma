@@ -52,6 +52,14 @@ const SIAGA_TABS = [
   }
 ];
 
+const MOBILE_DOCK_TABS = [
+  SIAGA_TABS[0], // Beranda
+  SIAGA_TABS[2], // Posko
+  { ...SIAGA_TABS[1], is_center_primary: true }, // Peta (anchor tengah ramah ibu jari)
+  SIAGA_TABS[3], // Sebar
+  SIAGA_TABS[4] // Fakta
+];
+
 function resolve_initial_tab() {
   if (typeof window !== "undefined") {
     const params = new URLSearchParams(window.location.search);
@@ -82,20 +90,20 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-transparent pb-24 text-[#161513] lg:pb-12">
-      <header className="sticky top-0 z-50 border-b border-[#E2DDD2] bg-[#FFFFFF]">
+    <div className="min-h-screen bg-transparent pb-28 text-[#141413] lg:pb-12">
+      <header className="sticky top-0 z-50 border-b border-[#E4E0D6] bg-[#FFFFFF]">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => handle_switch_tab("beranda")}
-              className="genting-btn-tactile flex shrink-0 items-center gap-2 rounded-lg px-1 py-1 text-left"
+              className="genting-btn-tactile flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-2 text-left"
               aria-label="Kembali ke Beranda GENTING"
             >
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#161513] text-[#FFFFFF]">
-                <VolcanoIcon size={18} />
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#141413] text-[#FFFFFF]">
+                <VolcanoIcon size={17} />
               </span>
-              <span className="text-base font-bold tracking-tight text-[#161513] sm:text-lg">
+              <span className="text-base font-bold tracking-tight text-[#141413] sm:text-lg">
                 GENTING
               </span>
             </button>
@@ -106,7 +114,7 @@ export default function App() {
 
           <nav
             aria-label="Navigasi utama"
-            className="hidden items-center gap-1 lg:flex"
+            className="hidden items-center gap-1 rounded-full border border-[#E4E0D6] bg-[#F4F1EA] p-1 lg:flex"
           >
             {SIAGA_TABS.map((tab_item) => {
               const is_active = active_tab === tab_item.tab_id;
@@ -117,23 +125,17 @@ export default function App() {
                   type="button"
                   onClick={() => handle_switch_tab(tab_item.tab_id)}
                   aria-current={is_active ? "page" : undefined}
-                  className={`genting-btn-tactile relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold ${
+                  className={`genting-btn-tactile inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ${
                     is_active
-                      ? "bg-[#FAF8F3] text-[#161513]"
-                      : "text-[#59564F] hover:bg-[#FAF8F3] hover:text-[#161513]"
+                      ? "bg-[#141413] text-[#FFFFFF] shadow-sm"
+                      : "text-[#59564F] hover:bg-[#FFFFFF] hover:text-[#141413]"
                   }`}
                 >
                   <TabIcon
-                    size={16}
-                    className={is_active ? "text-[#161513]" : "text-[#59564F]"}
+                    size={15}
+                    className={is_active ? "text-[#FFFFFF]" : "text-[#59564F]"}
                   />
                   <span>{tab_item.label}</span>
-                  {is_active ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-2.5 bottom-0 h-[2px] rounded-full bg-[#161513]"
-                    />
-                  ) : null}
                 </button>
               );
             })}
@@ -142,7 +144,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => set_is_genting_mode(true)}
-            className="genting-btn-tactile inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg bg-[#C81E1E] px-3 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#A61717] sm:px-3.5 sm:text-sm"
+            className="genting-btn-tactile inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-[#C81E1E] px-4 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#A61717] sm:text-sm"
           >
             <AlertOctagonIcon size={16} />
             <span className="sm:hidden">Darurat</span>
@@ -151,7 +153,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-6">
+      <main className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-7">
         <div key={active_tab} className="genting-panel-enter space-y-6">
           {active_tab === "beranda" && (
             <LandingPageView
@@ -183,31 +185,37 @@ export default function App() {
 
       <nav
         aria-label="Navigasi bawah seluler"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-[#E2DDD2] bg-[#FFFFFF] lg:hidden"
+        className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-full border border-[#2D2B27] bg-[#141413] p-1.5 shadow-[0_14px_30px_-8px_rgba(20,20,19,0.5)] lg:hidden"
       >
-        <div className="mx-auto grid max-w-xl grid-cols-5">
-          {SIAGA_TABS.map((tab_item) => {
+        <div className="grid grid-cols-5 items-center gap-1">
+          {MOBILE_DOCK_TABS.map((tab_item) => {
             const is_active = active_tab === tab_item.tab_id;
             const TabIcon = tab_item.icon_component;
+            const is_center = Boolean(tab_item.is_center_primary);
+
             return (
               <button
                 key={tab_item.tab_id}
                 type="button"
                 onClick={() => handle_switch_tab(tab_item.tab_id)}
                 aria-current={is_active ? "page" : undefined}
-                className={`genting-btn-tactile relative flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-semibold ${
-                  is_active ? "text-[#161513]" : "text-[#59564F] hover:text-[#161513]"
+                className={`genting-btn-tactile flex min-h-[46px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[10px] font-semibold ${
+                  is_active
+                    ? "bg-[#FFFFFF] text-[#141413]"
+                    : is_center
+                      ? "bg-[#15803D] text-[#FFFFFF] hover:bg-[#116932]"
+                      : "text-[#D6D3CB] hover:bg-[#23221F] hover:text-[#FFFFFF]"
                 }`}
               >
-                {is_active ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-3 top-0 h-[2px] rounded-full bg-[#161513]"
-                  />
-                ) : null}
                 <TabIcon
-                  size={19}
-                  className={is_active ? "text-[#C81E1E]" : "text-[#59564F]"}
+                  size={17}
+                  className={
+                    is_active
+                      ? "text-[#141413]"
+                      : is_center
+                        ? "text-[#FFFFFF]"
+                        : "text-[#D6D3CB]"
+                  }
                 />
                 <span className="max-w-full truncate">{tab_item.mobile_label}</span>
               </button>
