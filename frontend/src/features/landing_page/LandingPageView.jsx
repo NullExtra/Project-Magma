@@ -1,12 +1,8 @@
 import {
-  AlertOctagonIcon,
   ChevronRailIcon,
   CivicCard,
   FactVerifySealIcon,
-  FamilyBeaconIcon,
-  LayerStackIcon,
   MapScaleDivider,
-  MegaphoneIcon,
   SearchPinIcon,
   TactileButton
 } from "../../shared_ui/design_system/index.js";
@@ -67,7 +63,7 @@ export default function LandingPageView({
             className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
           />
 
-          <div className="relative z-10 bg-gradient-to-r from-[#F5F3ED]/88 via-[#F5F3ED]/45 to-transparent px-5 py-8 sm:px-8 sm:py-12">
+          <div className="relative z-10 bg-gradient-to-r from-[#F5F3ED]/90 via-[#F5F3ED]/45 to-transparent px-5 py-8 sm:px-8 sm:py-12">
             <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
               <div className="space-y-5 lg:col-span-8">
                 <h1 className="genting-balance text-3xl font-bold leading-[1.12] tracking-[-0.02em] text-[#161513] sm:text-4xl lg:text-[2.75rem]">
@@ -102,18 +98,18 @@ export default function LandingPageView({
 
               <aside
                 aria-label="Ringkasan kesiapan aplikasi"
-                className="rounded-xl border border-[#E2DDD2] bg-[#FFFFFF]/92 lg:col-span-4"
+                className="rounded-xl border border-[#E4E2DA] bg-[#FFFFFF] shadow-[0_10px_24px_-10px_rgba(22,21,19,0.22),0_2px_6px_rgba(22,21,19,0.08)] lg:col-span-4"
               >
-                <dl className="divide-y divide-[#E2DDD2]">
+                <dl className="divide-y divide-[#E4E2DA]">
                   {READINESS_FACTS.map((fact) => (
                     <div
                       key={fact.value}
-                      className="flex items-baseline justify-between gap-4 px-4 py-3"
+                      className="flex items-baseline justify-between gap-4 px-4 py-3.5"
                     >
-                      <dt className="genting-tabular shrink-0 font-mono text-sm font-semibold text-[#161513]">
+                      <dt className="genting-tabular shrink-0 font-mono text-sm font-bold text-[#161513]">
                         {fact.value}
                       </dt>
-                      <dd className="text-right text-xs leading-snug text-[#59564F]">
+                      <dd className="text-right text-xs font-medium leading-snug text-[#4A4741]">
                         {fact.label}
                       </dd>
                     </div>
@@ -192,9 +188,15 @@ export default function LandingPageView({
             title="Sebelum Bencana: Cek Zona & Simpan Peta"
             subtitle="Lihat kawasan rawan di sekitar alamat dan amankan rute ke tempat tinggi."
             header_rail={
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E2DDD2] bg-[#FAF8F3] text-[#15803D]">
-                <LayerStackIcon size={20} />
-              </span>
+              <img
+                src="/assets/icon_map_brush.webp"
+                alt=""
+                aria-hidden="true"
+                width={56}
+                height={56}
+                loading="lazy"
+                className="h-14 w-14 shrink-0 rounded-xl border border-[#E4E2DA] bg-[#FAF8F3] object-cover"
+              />
             }
             className="flex h-full flex-col justify-between"
           >
@@ -216,9 +218,15 @@ export default function LandingPageView({
             title="Saat Listrik atau Sinyal Mati: Layar Darurat"
             subtitle="Masuk tampilan gelap OLED hemat baterai dengan kompas, peluit SOS, dan SMS 2G."
             header_rail={
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E2DDD2] bg-[#FAF8F3] text-[#C81E1E]">
-                <AlertOctagonIcon size={20} />
-              </span>
+              <img
+                src="/assets/icon_genting_brush.webp"
+                alt=""
+                aria-hidden="true"
+                width={56}
+                height={56}
+                loading="lazy"
+                className="h-14 w-14 shrink-0 rounded-xl border border-[#E4E2DA] bg-[#FAF8F3] object-cover"
+              />
             }
             className="flex h-full flex-col justify-between"
           >
@@ -240,9 +248,15 @@ export default function LandingPageView({
             title="Cari & Kabari Keluarga Terdekat"
             subtitle="Kirim kabar selamat atau cari anggota keluarga, tetap tersimpan meski offline."
             header_rail={
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E2DDD2] bg-[#FAF8F3] text-[#0B6E8A]">
-                <FamilyBeaconIcon size={20} />
-              </span>
+              <img
+                src="/assets/icon_family_brush.webp"
+                alt=""
+                aria-hidden="true"
+                width={56}
+                height={56}
+                loading="lazy"
+                className="h-14 w-14 shrink-0 rounded-xl border border-[#E4E2DA] bg-[#FAF8F3] object-cover"
+              />
             }
             className="flex h-full flex-col justify-between"
           >
@@ -264,9 +278,15 @@ export default function LandingPageView({
             title="Bantu Warga Sekitar & Cek Kebenaran Kabar"
             subtitle="Siapkan pengumuman RT, poster rumah A4, atau periksa pesan berantai."
             header_rail={
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E2DDD2] bg-[#FAF8F3] text-[#B45309]">
-                <MegaphoneIcon size={20} />
-              </span>
+              <img
+                src="/assets/icon_share_brush.webp"
+                alt=""
+                aria-hidden="true"
+                width={56}
+                height={56}
+                loading="lazy"
+                className="h-14 w-14 shrink-0 rounded-xl border border-[#E4E2DA] bg-[#FAF8F3] object-cover"
+              />
             }
             className="flex h-full flex-col justify-between"
           >

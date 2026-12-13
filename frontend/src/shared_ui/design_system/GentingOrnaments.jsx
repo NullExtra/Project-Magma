@@ -249,7 +249,7 @@ export function SceneryHeaderBanner({
         className="pointer-events-none absolute inset-0 bg-cover bg-right opacity-90"
         style={{ backgroundImage: "url('/assets/hero_scenery_brush.webp')" }}
       />
-      <div className="relative bg-gradient-to-r from-[#F5F3ED]/92 via-[#F5F3ED]/68 to-[#F5F3ED]/15 px-4 py-4 sm:px-6 sm:py-5">
+      <div className="relative bg-gradient-to-r from-[#F5F3ED]/95 via-[#F5F3ED]/70 to-[#F5F3ED]/15 px-4 py-4 sm:px-6 sm:py-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="max-w-2xl space-y-1">
             <h1 className="genting-balance text-xl font-bold tracking-tight text-[#161513] sm:text-2xl">

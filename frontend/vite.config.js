@@ -16,7 +16,11 @@ export default defineConfig({
         "assets/hero_scenery_brush.webp",
         "assets/step_01_zone_brush.webp",
         "assets/step_02_offline_brush.webp",
-        "assets/step_03_emergency_brush.webp"
+        "assets/step_03_emergency_brush.webp",
+        "assets/icon_map_brush.webp",
+        "assets/icon_genting_brush.webp",
+        "assets/icon_family_brush.webp",
+        "assets/icon_share_brush.webp"
       ],
       manifest: {
         name: "GENTING — Navigasi Geologi Siaga",

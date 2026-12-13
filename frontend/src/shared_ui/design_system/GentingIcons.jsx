@@ -20,7 +20,7 @@ export function VolcanoIcon(props) {
   return (
     <SvgFrame {...props}>
       <path d="M9 9L3 20H21L15 9H9Z" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M9 9L10.5 11.5L12 9.5L13.5 11.5L15 9" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M9 9L10.5 11.5L12 9.5L13.5 11.5L15 9" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
       <path d="M12 6.5V3M8.5 6.8L6.5 4.2M15.5 6.8L17.5 4.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </SvgFrame>
   );
@@ -29,7 +29,7 @@ export function VolcanoIcon(props) {
 export function SeismicWaveIcon(props) {
   return (
     <SvgFrame {...props}>
-      <rect x="2.5" y="4" width="19" height="16" rx="2" stroke="currentColor" strokeWidth="1.8" />
+      <rect x="2.5" y="4" width="19" height="16" rx="2" stroke="currentColor" strokeWidth="2" />
       <path d="M4.5 12H7.5L9.5 6.5L12 17.5L14.5 8.5L16.5 14L17.8 12H19.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </SvgFrame>
   );
@@ -169,8 +169,8 @@ export function FamilyBeaconIcon(props) {
 export function FactVerifySealIcon(props) {
   return (
     <SvgFrame {...props}>
-      <path d="M12 2.8L14.8 4.4L18 4.2L19.4 7.2L21.6 9.6L20.4 12.6L21.2 15.8L18.4 17.5L17.4 20.6L14.2 20.4L12 22L9.8 20.4L6.6 20.6L5.6 17.5L2.8 15.8L3.6 12.6L2.4 9.6L4.6 7.2L6 4.2L9.2 4.4L12 2.8Z" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
-      <path d="M8.5 12.2L11 14.6L15.8 9.6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 2.8L14.8 4.4L18 4.2L19.4 7.2L21.6 9.6L20.4 12.6L21.2 15.8L18.4 17.5L17.4 20.6L14.2 20.4L12 22L9.8 20.4L6.6 20.6L5.6 17.5L2.8 15.8L3.6 12.6L2.4 9.6L4.6 7.2L6 4.2L9.2 4.4L12 2.8Z" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M8.5 12.2L11 14.6L15.8 9.6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </SvgFrame>
   );
 }

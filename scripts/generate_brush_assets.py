@@ -1,8 +1,8 @@
-"""Generator aset ilustrasi bergaya lukisan kuas (gouache / ink-wash) lokal.
+"""Generator aset ilustrasi dan ikon bergaya lukisan kuas (gouache / ink-wash) lokal.
 
-Menghasilkan lima file `.webp` ke `frontend/public/assets/` memakai Pillow dan NumPy
-tanpa panggilan API eksternal, lalu memverifikasi integritas, dimensi, dan batas
-ukuran agar ramah PWA offline.
+Menghasilkan lima latar/ilustrasi langkah dan empat ikon emblem fitur `.webp` ke
+`frontend/public/assets/` memakai Pillow dan NumPy tanpa panggilan API eksternal,
+lalu memverifikasi integritas, dimensi, dan batas ukuran ramah PWA offline.
 """
 
 from __future__ import annotations
@@ -16,13 +16,18 @@ from PIL import Image, ImageDraw, ImageFilter
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = REPO_ROOT / "frontend" / "public" / "assets"
 MAX_WEBP_BYTES = 148 * 1024
+MAX_ICON_BYTES = 15 * 1024
 
 EXPECTED_SPECS = (
-    ("page_backdrop_brush.webp", (1920, 1080)),
-    ("hero_scenery_brush.webp", (1600, 720)),
-    ("step_01_zone_brush.webp", (720, 360)),
-    ("step_02_offline_brush.webp", (720, 360)),
-    ("step_03_emergency_brush.webp", (720, 360)),
+    ("page_backdrop_brush.webp", (1920, 1080), MAX_WEBP_BYTES),
+    ("hero_scenery_brush.webp", (1600, 720), MAX_WEBP_BYTES),
+    ("step_01_zone_brush.webp", (720, 360), MAX_WEBP_BYTES),
+    ("step_02_offline_brush.webp", (720, 360), MAX_WEBP_BYTES),
+    ("step_03_emergency_brush.webp", (720, 360), MAX_WEBP_BYTES),
+    ("icon_map_brush.webp", (160, 160), MAX_ICON_BYTES),
+    ("icon_genting_brush.webp", (160, 160), MAX_ICON_BYTES),
+    ("icon_family_brush.webp", (160, 160), MAX_ICON_BYTES),
+    ("icon_share_brush.webp", (160, 160), MAX_ICON_BYTES),
 )
 
 
@@ -792,18 +797,184 @@ def generate_step_03_emergency_brush(output_path: Path) -> int:
     return save_webp_under_limit(final_img, output_path)
 
 
+def create_watercolor_stamp_canvas(
+    size: int,
+    wash_rgb: tuple[int, int, int],
+    edge_rgb: tuple[int, int, int],
+    rng: np.random.Generator,
+) -> Image.Image:
+    """Buat kanvas stempel cat air hangat di atas kertas #FAF8F3 (2x supersampled)."""
+    canvas = create_mineral_paper(size, size, (250, 248, 243), rng, grain_strength=3.6)
+
+    yy, xx = np.mgrid[0:size, 0:size]
+    nx = (xx - size * 0.5) / (size * 0.42)
+    ny = (yy - size * 0.5) / (size * 0.42)
+    dist = np.sqrt(nx * nx + ny * ny)
+
+    organic = create_fbm_noise(size, size, ((4, 4, 0.6), (10, 10, 0.4)), rng)
+    bristles = create_bristle_texture(size, size, -28.0, rng, scale_along=6, scale_across=55)
+    perturbed_dist = dist + (organic - 0.5) * 0.28 + (bristles - 0.5) * 0.12
+
+    blotch_mask = np.clip((0.94 - perturbed_dist) / 0.16, 0.0, 1.0)
+    wet_ring = np.exp(-((perturbed_dist - 0.84) ** 2) / 0.018) * blotch_mask
+
+    wash_arr = np.zeros((size, size, 4), dtype=np.float32)
+    for idx in range(3):
+        channel = wash_rgb[idx] * (1.0 - wet_ring * 0.45) + edge_rgb[idx] * (wet_ring * 0.45)
+        wash_arr[:, :, idx] = np.clip(channel + (bristles - 0.5) * 14.0, 0.0, 255.0)
+    wash_arr[:, :, 3] = np.clip(blotch_mask * (0.76 + 0.20 * bristles) * 235.0, 0.0, 255.0)
+
+    return Image.alpha_composite(canvas, Image.fromarray(wash_arr.astype(np.uint8), mode="RGBA"))
+
+
+def generate_icon_map_brush(output_path: Path) -> int:
+    """Ikon emblem 1: Peta multi-bahaya & kontur (160x160)."""
+    size = 320
+    rng = np.random.default_rng(6101)
+    canvas = create_watercolor_stamp_canvas(size, (228, 240, 230), (168, 200, 175), rng)
+
+    paint = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(paint, "RGBA")
+    cx, cy = size * 0.5, size * 0.54
+
+    # Lapisan peta berlapis miring bergaya tinta kuas
+    for dy, fill_col, stroke_col in (
+        (46.0, (194, 219, 200, 235), (45, 82, 60)),
+        (16.0, (112, 168, 128, 235), (21, 128, 61)),
+        (-16.0, (21, 128, 61, 242), (22, 21, 19)),
+    ):
+        pts = [
+            (cx, cy + dy - 42.0),
+            (cx + 88.0, cy + dy),
+            (cx, cy + dy + 42.0),
+            (cx - 88.0, cy + dy),
+        ]
+        draw.polygon(pts, fill=fill_col)
+        draw_bristle_polyline(paint, pts + [pts[0]], stroke_col, 6.5, 230, rng, bristles=4, jitter=1.1)
+
+    # Pin lokasi kecil di atas lapisan peta atas
+    pin_x, pin_y = cx, cy - 26.0
+    pin_pts = [(pin_x, pin_y)]
+    for deg in np.linspace(208.0, -28.0, 24):
+        rad = math.radians(float(deg))
+        pin_pts.append((pin_x + 28.0 * math.cos(rad), pin_y - 48.0 - 28.0 * math.sin(rad)))
+    draw.polygon(pin_pts, fill=(22, 21, 19, 248))
+    draw.ellipse((pin_x - 10, pin_y - 58, pin_x + 10, pin_y - 38), fill=(250, 248, 243, 255))
+
+    paint = paint.filter(ImageFilter.GaussianBlur(radius=0.5))
+    canvas = Image.alpha_composite(canvas, paint)
+    return save_webp_under_limit(canvas.resize((160, 160), resample=Image.Resampling.LANCZOS), output_path, MAX_ICON_BYTES)
+
+
+def generate_icon_genting_brush(output_path: Path) -> int:
+    """Ikon emblem 2: Mode GENTING darurat merah tegas (160x160)."""
+    size = 320
+    rng = np.random.default_rng(6202)
+    canvas = create_watercolor_stamp_canvas(size, (248, 224, 222), (226, 168, 165), rng)
+
+    paint = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(paint, "RGBA")
+    cx, cy, r = size * 0.5, size * 0.5, 102.0
+
+    # Oktagon ISO 3864-1 bergaya sapuan gouache merah & tinta arang
+    oct_pts = []
+    for idx in range(8):
+        angle = math.radians(22.5 + idx * 45.0)
+        oct_pts.append((cx + r * math.cos(angle), cy + r * math.sin(angle)))
+
+    draw.polygon(oct_pts, fill=(200, 30, 30, 246))
+    draw_bristle_polyline(paint, oct_pts + [oct_pts[0]], (22, 21, 19), 7.5, 245, rng, bristles=5, jitter=1.2)
+
+    # Tanda seru kontras tinggi putih kertas di tengah
+    draw_bristle_polyline(paint, [(cx, cy - 48.0), (cx, cy + 12.0)], (250, 248, 243), 18.0, 255, rng, bristles=4, jitter=0.7)
+    draw.ellipse((cx - 11.5, cy + 30.0, cx + 11.5, cy + 53.0), fill=(250, 248, 243, 255))
+
+    paint = paint.filter(ImageFilter.GaussianBlur(radius=0.5))
+    canvas = Image.alpha_composite(canvas, paint)
+    return save_webp_under_limit(canvas.resize((160, 160), resample=Image.Resampling.LANCZOS), output_path, MAX_ICON_BYTES)
+
+
+def generate_icon_family_brush(output_path: Path) -> int:
+    """Ikon emblem 3: Posko & komunitas keluarga petrol hangat (160x160)."""
+    size = 320
+    rng = np.random.default_rng(6303)
+    canvas = create_watercolor_stamp_canvas(size, (223, 238, 242), (160, 198, 210), rng)
+
+    paint = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(paint, "RGBA")
+    cx, cy = size * 0.5, size * 0.52
+
+    # Atap posko pelindung bergaya kuas petrol & arang
+    roof_pts = [(cx - 102.0, cy - 18.0), (cx, cy - 98.0), (cx + 102.0, cy - 18.0)]
+    draw_bristle_polyline(paint, roof_pts, (11, 110, 138), 14.0, 245, rng, bristles=5, jitter=1.2)
+    draw_bristle_polyline(paint, [(cx - 86.0, cy + 78.0), (cx + 86.0, cy + 78.0)], (22, 21, 19), 7.5, 220, rng, bristles=4, jitter=1.0)
+
+    # Dua figur keluarga terlindungi di bawah atap posko
+    # Figur utama (kiri)
+    draw.ellipse((cx - 56, cy - 28, cx - 12, cy + 16), fill=(11, 110, 138, 245))
+    draw.chord((cx - 72, cy + 20, cx + 4, cy + 116), start=180, end=360, fill=(11, 110, 138, 245))
+    # Figur kedua (kanan)
+    draw.ellipse((cx + 16, cy - 14, cx + 54, cy + 24), fill=(22, 21, 19, 238))
+    draw.chord((cx + 2, cy + 28, cx + 68, cy + 112), start=180, end=360, fill=(22, 21, 19, 238))
+
+    paint = paint.filter(ImageFilter.GaussianBlur(radius=0.5))
+    canvas = Image.alpha_composite(canvas, paint)
+    return save_webp_under_limit(canvas.resize((160, 160), resample=Image.Resampling.LANCZOS), output_path, MAX_ICON_BYTES)
+
+
+def generate_icon_share_brush(output_path: Path) -> int:
+    """Ikon emblem 4: Megafon & cek fakta warga oranye hangat (160x160)."""
+    size = 320
+    rng = np.random.default_rng(6404)
+    canvas = create_watercolor_stamp_canvas(size, (248, 234, 214), (222, 184, 132), rng)
+
+    paint = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(paint, "RGBA")
+
+    # Corong megafon sapuan kuas oranye hangat & tinta arang
+    cone_pts = [(74.0, 146.0), (186.0, 96.0), (186.0, 218.0), (74.0, 174.0)]
+    draw.polygon(cone_pts, fill=(180, 83, 9, 240))
+    draw_bristle_polyline(paint, cone_pts + [cone_pts[0]], (22, 21, 19), 7.5, 242, rng, bristles=4, jitter=1.1)
+    # Gagang megafon
+    draw_bristle_polyline(paint, [(96.0, 178.0), (112.0, 228.0), (132.0, 228.0)], (22, 21, 19), 9.5, 240, rng, bristles=3, jitter=0.9)
+
+    # Gelombang siaran warga & lencana cek fakta hijau di kanan
+    for rad in (34.0, 62.0):
+        draw_bristle_ellipse(
+            paint,
+            (196.0 - rad, 156.0 - rad, 196.0 + rad, 156.0 + rad),
+            (180, 83, 9),
+            8.5,
+            230,
+            rng,
+            start_deg=-44.0,
+            end_deg=44.0,
+            steps=24,
+            wobble=1.4,
+        )
+
+    # Segel centang verifikasi kecil di kanan bawah
+    bx, by = 228.0, 216.0
+    draw.ellipse((bx - 28, by - 28, bx + 28, by + 28), fill=(21, 128, 61, 248))
+    draw_bristle_polyline(paint, [(bx - 12, by), (bx - 2, by + 10), (bx + 14, by - 10)], (255, 255, 255), 6.5, 255, rng, bristles=3, jitter=0.5)
+
+    paint = paint.filter(ImageFilter.GaussianBlur(radius=0.5))
+    canvas = Image.alpha_composite(canvas, paint)
+    return save_webp_under_limit(canvas.resize((160, 160), resample=Image.Resampling.LANCZOS), output_path, MAX_ICON_BYTES)
+
+
 def verify_generated_assets() -> None:
-    """Verifikasi seluruh 5 aset .webp tidak korup, dimensi tepat, dan < 150 KB."""
+    """Verifikasi seluruh 9 aset .webp tidak korup, dimensi tepat, dan lolos batas ukuran."""
     print(f"{'Nama File':<30} | {'Dimensi':<12} | {'Ukuran':>9} | {'Status'}")
     print("-" * 68)
-    for filename, expected_size in EXPECTED_SPECS:
+    for filename, expected_size, max_bytes in EXPECTED_SPECS:
         file_path = OUTPUT_DIR / filename
         if not file_path.exists():
             raise FileNotFoundError(f"File tidak ditemukan: {file_path}")
 
         size_bytes = file_path.stat().st_size
-        if size_bytes >= 150 * 1024:
-            raise ValueError(f"{filename} melebihi batas 150 KB ({size_bytes} bytes)")
+        if size_bytes >= max_bytes:
+            raise ValueError(f"{filename} melebihi batas ukuran ({size_bytes} >= {max_bytes} bytes)")
 
         with Image.open(file_path) as img:
             img.verify()
@@ -820,13 +991,17 @@ def verify_generated_assets() -> None:
 
 
 def main() -> None:
-    """Generate lima ilustrasi kuas lalu verifikasi hasilnya."""
+    """Generate sembilan aset kuas lalu verifikasi hasilnya."""
     generators = (
         ("page_backdrop_brush.webp", generate_page_backdrop_brush),
         ("hero_scenery_brush.webp", generate_hero_scenery_brush),
         ("step_01_zone_brush.webp", generate_step_01_zone_brush),
         ("step_02_offline_brush.webp", generate_step_02_offline_brush),
         ("step_03_emergency_brush.webp", generate_step_03_emergency_brush),
+        ("icon_map_brush.webp", generate_icon_map_brush),
+        ("icon_genting_brush.webp", generate_icon_genting_brush),
+        ("icon_family_brush.webp", generate_icon_family_brush),
+        ("icon_share_brush.webp", generate_icon_share_brush),
     )
     for filename, builder in generators:
         builder(OUTPUT_DIR / filename)

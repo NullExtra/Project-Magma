@@ -24,11 +24,34 @@ export function describe_weather(weather_context) {
   return `Hujan 24 jam ${weather_context.rain_24h_mm} mm, angin ${weather_context.wind_speed_kmh} km/jam arah ${weather_context.wind_direction_label}`;
 }
 
+const VOLCANO_LEVEL_LABELS = {
+  1: "Level I (Normal)",
+  2: "Level II (Waspada)",
+  3: "Level III (Siaga)",
+  4: "Level IV (Awas)"
+};
+
+export function normalize_volcano_status(raw_status) {
+  if (!raw_status || typeof raw_status !== "object") return null;
+  const level_num = Number(raw_status.status_level);
+  const resolved_label =
+    raw_status.status_label ||
+    raw_status.activity_level ||
+    VOLCANO_LEVEL_LABELS[level_num] ||
+    "Status Resmi PVMBG";
+
+  return {
+    ...raw_status,
+    volcano_name: raw_status.volcano_name || "Gunung Api",
+    status_label: resolved_label
+  };
+}
+
 export function summarize_pack(pack) {
   const location_risk = pack?.location_risk || {};
   const coordinates = location_risk.coordinates || {};
   const area = location_risk.administrative_area || {};
-  const volcano_status = pack?.latest_alerts?.var_summary?.[0] || null;
+  const volcano_status = normalize_volcano_status(pack?.latest_alerts?.var_summary?.[0] || null);
   const nearest_point = pack?.evacuation_points?.[0] || null;
   const elevation_delta_m =
     nearest_point && coordinates.elevation_m != null
