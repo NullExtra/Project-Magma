@@ -38,3 +38,5 @@ export {
 export { MorphPillGroup } from "./MorphPillGroup.jsx";
 
 export { GentingBrandMark } from "./GentingBrandMark.jsx";
+
+export { ParallaxBackdrop } from "./ParallaxBackdrop.jsx";

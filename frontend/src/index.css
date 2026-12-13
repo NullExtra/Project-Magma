@@ -15,11 +15,6 @@ body {
   letter-spacing: -0.005em;
   caret-color: #141413;
   background-color: #f4f1ea;
-  background-image: url("/assets/page_backdrop_brush.webp");
-  background-size: cover;
-  background-position: center bottom;
-  background-attachment: fixed;
-  background-repeat: no-repeat;
 }
 
 ::selection {

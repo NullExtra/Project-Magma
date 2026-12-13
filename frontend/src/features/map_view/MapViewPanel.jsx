@@ -316,10 +316,6 @@ export default function MapViewPanel({ sidebar_slot = null }) {
   const active_hazard_type = official_hazard?.tsunami_krb ? "tsunami" : "volcano";
   const hazard_summary = derive_primary_hazard_summary(official_hazard);
 
-  const active_layer_names = wms_catalog
-    .filter((item) => active_wms_ids.includes(item.layer_id))
-    .map((item) => item.layer_name);
-
   return (
     <div className="grid items-start gap-6 lg:grid-cols-12">
       {/* Kolom Utama Peta-Pertama (Terinspirasi Map-First Floating Solid Pills) */}
@@ -602,42 +598,6 @@ export default function MapViewPanel({ sidebar_slot = null }) {
             />
           )}
         </section>
-
-        {/* Accordion Teknis Tertutup Default */}
-        <details className="genting-surface-card rounded-2xl px-4 py-3 text-xs text-[#59564F]">
-          <summary className="cursor-pointer select-none font-semibold text-[#141413]">
-            Info Sumber &amp; Teknis
-          </summary>
-          <div className="mt-3 space-y-1.5 border-t border-[#E4E0D6] pt-3">
-            <div>
-              Sumber status bahaya resmi:{" "}
-              <span className="font-medium text-[#141413]">
-                {official_hazard?.source_label || "PVMBG Badan Geologi ESDM (data asli tidak dimodifikasi)"}
-              </span>
-            </div>
-            <div>
-              Sumber cuaca &amp; elevasi:{" "}
-              <span className="font-medium text-[#141413]">
-                {weather_context?.source_label || "Open-Meteo (terpisah dari klasifikasi KRB/ZKGT)"}
-              </span>
-            </div>
-            <div className="genting-tabular font-mono">
-              Koordinat aktif: {active_location.lat.toFixed(5)}, {active_location.lng.toFixed(5)}
-            </div>
-            <div>
-              Status muat lokasi:{" "}
-              <span className="font-mono text-[#141413]">
-                {is_loading_location ? "loading" : data_origin}
-              </span>
-            </div>
-            <div>
-              Kode layer peta aktif:{" "}
-              <span className="font-mono text-[#141413]">
-                {active_layer_names.length > 0 ? active_layer_names.join(", ") : "-"}
-              </span>
-            </div>
-          </div>
-        </details>
       </div>
 
       {/* Kolom Pendamping Sticky (Status Bahaya + Cuaca + 3 Titik Keluarga) */}

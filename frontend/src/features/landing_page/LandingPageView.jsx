@@ -1,7 +1,6 @@
 import {
   ChevronRailIcon,
   FactVerifySealIcon,
-  GentingBrandMark,
   MapScaleDivider,
   SearchPinIcon,
   TactileButton
@@ -63,15 +62,8 @@ export default function LandingPageView({
             className="genting-ambient-drift pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
           />
 
-          <div className="relative z-10 flex min-h-[380px] flex-col justify-between bg-gradient-to-r from-[#F4F1EA]/95 via-[#F4F1EA]/60 to-transparent p-6 sm:min-h-[430px] sm:p-10">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#E2D9C8] bg-[#FAF7F0] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#1F1D1A]">
-                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#15803D]" />
-                <span>Siaga Geologi · Offline-First</span>
-              </span>
-            </div>
-
-            <div className="mt-8 grid gap-7 lg:grid-cols-12 lg:items-end">
+          <div className="relative z-10 flex min-h-[360px] flex-col justify-center bg-gradient-to-r from-[#F4F1EA]/95 via-[#F4F1EA]/60 to-transparent p-6 sm:min-h-[410px] sm:p-10">
+            <div className="grid gap-7 lg:grid-cols-12 lg:items-end">
               <div className="space-y-5 lg:col-span-8">
                 <h1 className="genting-balance text-4xl font-bold leading-[1.06] tracking-[-0.03em] text-[#141413] sm:text-5xl lg:text-[3.25rem]">
                   Siaga Bencana Geologi, Tetap Jalan Tanpa Sinyal.
@@ -390,73 +382,6 @@ export default function LandingPageView({
             </div>
           </article>
         </div>
-      </section>
-
-      {/* Seksi 4: Transparansi Sumber Data & Footer */}
-      <section className="genting-surface-card rounded-3xl p-6 sm:p-7">
-        <div className="grid gap-5 md:grid-cols-3 md:divide-x md:divide-[#E5DEC9]">
-          <div className="space-y-1 md:pr-4">
-            <h3 className="text-sm font-bold text-[#141413]">
-              Data Bahaya Resmi PVMBG
-            </h3>
-            <p className="text-xs text-[#59564F]">
-              Status gunung api dan zona rawan bersumber asli dari PVMBG tanpa modifikasi.
-            </p>
-          </div>
-          <div className="space-y-1 md:px-4">
-            <h3 className="text-sm font-bold text-[#141413]">
-              Cuaca &amp; Elevasi Terpisah
-            </h3>
-            <p className="text-xs text-[#59564F]">
-              Hujan, angin abu, dan ketinggian Open-Meteo terpisah dari klasifikasi resmi.
-            </p>
-          </div>
-          <div className="space-y-1 md:pl-4">
-            <h3 className="text-sm font-bold text-[#141413]">
-              Kabar Warga Terlabel
-            </h3>
-            <p className="text-xs text-[#59564F]">
-              Laporan Posko ditandai jelas sebagai kabar warga yang belum terverifikasi petugas.
-            </p>
-          </div>
-        </div>
-
-        <footer className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5DEC9] pt-5 text-xs text-[#59564F]">
-          <div className="inline-flex items-center gap-2.5 font-semibold text-[#141413]">
-            <GentingBrandMark size={28} />
-            <span>GENTING — Navigasi Geologi Siaga</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => on_navigate_tab("peta")}
-              className="genting-btn-tactile rounded-full border border-[#DFD7C8] bg-[#F4EFE4] px-3 py-1.5 font-semibold text-[#141413] hover:bg-[#EAE2D3]"
-            >
-              Peta &amp; Lokasi
-            </button>
-            <button
-              type="button"
-              onClick={() => on_navigate_tab("posko")}
-              className="genting-btn-tactile rounded-full border border-[#DFD7C8] bg-[#F4EFE4] px-3 py-1.5 font-semibold text-[#141413] hover:bg-[#EAE2D3]"
-            >
-              Posko Keluarga
-            </button>
-            <button
-              type="button"
-              onClick={() => on_navigate_tab("analitik")}
-              className="genting-btn-tactile rounded-full border border-[#DFD7C8] bg-[#F4EFE4] px-3 py-1.5 font-semibold text-[#141413] hover:bg-[#EAE2D3]"
-            >
-              Cek Fakta
-            </button>
-            <button
-              type="button"
-              onClick={on_enter_genting}
-              className="genting-btn-tactile rounded-full bg-[#C81E1E] px-3.5 py-1.5 font-semibold text-[#FFFFFF] hover:bg-[#A61717]"
-            >
-              Mode GENTING
-            </button>
-          </div>
-        </footer>
       </section>
     </div>
   );
