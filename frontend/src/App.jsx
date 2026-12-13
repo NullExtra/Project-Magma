@@ -12,12 +12,12 @@ import {
   AlertOctagonIcon,
   FactVerifySealIcon,
   FamilyBeaconIcon,
+  GentingBrandMark,
   LayerStackIcon,
   MegaphoneIcon,
   MorphPillGroup,
   SafeAssemblyIcon,
-  SceneryHeaderBanner,
-  VolcanoIcon
+  SceneryHeaderBanner
 } from "./shared_ui/design_system/index.js";
 
 const SIAGA_TABS = [
@@ -98,14 +98,17 @@ export default function App() {
             <button
               type="button"
               onClick={() => handle_switch_tab("beranda")}
-              className="genting-btn-tactile flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-2 text-left"
+              className="genting-btn-tactile flex shrink-0 items-center gap-2.5 rounded-full py-1 pl-0.5 pr-2 text-left"
               aria-label="Kembali ke Beranda GENTING"
             >
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#141413] text-[#FFFFFF]">
-                <VolcanoIcon size={17} />
-              </span>
-              <span className="text-base font-bold tracking-tight text-[#141413] sm:text-lg">
-                GENTING
+              <GentingBrandMark size={38} />
+              <span className="flex flex-col">
+                <span className="text-base font-extrabold leading-none tracking-[-0.02em] text-[#141413] sm:text-lg">
+                  GENTING
+                </span>
+                <span className="mt-0.5 hidden text-[9px] font-bold uppercase tracking-[0.14em] text-[#6E675C] sm:block">
+                  Siaga Geologi
+                </span>
               </span>
             </button>
             <div className="min-w-0">

@@ -1,6 +1,7 @@
 import {
   ChevronRailIcon,
   FactVerifySealIcon,
+  GentingBrandMark,
   MapScaleDivider,
   SearchPinIcon,
   TactileButton
@@ -421,8 +422,9 @@ export default function LandingPageView({
         </div>
 
         <footer className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5DEC9] pt-5 text-xs text-[#59564F]">
-          <div className="font-semibold text-[#141413]">
-            GENTING — Navigasi Geologi Siaga
+          <div className="inline-flex items-center gap-2.5 font-semibold text-[#141413]">
+            <GentingBrandMark size={28} />
+            <span>GENTING — Navigasi Geologi Siaga</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button

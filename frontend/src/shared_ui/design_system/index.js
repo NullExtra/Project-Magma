@@ -36,3 +36,5 @@ export {
 } from "./GentingOrnaments.jsx";
 
 export { MorphPillGroup } from "./MorphPillGroup.jsx";
+
+export { GentingBrandMark } from "./GentingBrandMark.jsx";
