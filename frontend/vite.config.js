@@ -11,14 +11,19 @@ export default defineConfig({
         "icon.svg",
         "assets/geo_relief_backdrop.svg",
         "assets/geo_relief_dark.svg",
-        "assets/hero_volcano_scenery.svg"
+        "assets/hero_volcano_scenery.svg",
+        "assets/page_backdrop_brush.webp",
+        "assets/hero_scenery_brush.webp",
+        "assets/step_01_zone_brush.webp",
+        "assets/step_02_offline_brush.webp",
+        "assets/step_03_emergency_brush.webp"
       ],
       manifest: {
         name: "GENTING — Navigasi Geologi Siaga",
         short_name: "GENTING",
         description: "Panduan siaga bencana geologi dan rute evakuasi offline-first berbasis data resmi PVMBG",
         theme_color: "#161513",
-        background_color: "#F4F1EA",
+        background_color: "#F5F3ED",
         display: "standalone",
         start_url: "/",
         icons: [
@@ -31,7 +36,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,webp,woff2}"],
         runtimeCaching: [
           {
             // Hanya cache aset statis lokal; dilarang melakukan bulk caching tile WMS PVMBG

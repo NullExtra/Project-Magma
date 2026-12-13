@@ -10,11 +10,6 @@ import {
   SearchPinIcon,
   TactileButton
 } from "../../shared_ui/design_system/index.js";
-import {
-  StepCheckZoneDiagram,
-  StepReadyOfflineDiagram,
-  StepSaveOfflineDiagram
-} from "./StepIllustrations.jsx";
 import VolcanoStatusStrip from "./VolcanoStatusStrip.jsx";
 
 const HOW_IT_WORKS_STEPS = [
@@ -22,19 +17,22 @@ const HOW_IT_WORKS_STEPS = [
     step_num: "01",
     title: "Cek Zona Wilayah",
     description: "Cari alamat untuk lihat zona PVMBG dan waktu evakuasi.",
-    diagram: StepCheckZoneDiagram
+    image_src: "/assets/step_01_zone_brush.webp",
+    image_alt: "Ilustrasi kuas pin lokasi di atas cincin zona bahaya PVMBG"
   },
   {
     step_num: "02",
     title: "Simpan Saat Ada Wi-Fi",
     description: "Unduh paket aman ringan (< 2 MB) ke memori ponsel.",
-    diagram: StepSaveOfflineDiagram
+    image_src: "/assets/step_02_offline_brush.webp",
+    image_alt: "Ilustrasi kuas sinyal Wi-Fi menyimpan paket aman ke ponsel"
   },
   {
     step_num: "03",
     title: "Siap Tanpa Sinyal",
     description: "Buka Mode GENTING, kompas aman, dan SMS 2G kapan saja.",
-    diagram: StepReadyOfflineDiagram
+    image_src: "/assets/step_03_emergency_brush.webp",
+    image_alt: "Ilustrasi kuas kompas evakuasi dan sinyal darurat malam hari"
   }
 ];
 
@@ -57,74 +55,79 @@ export default function LandingPageView({
 
   return (
     <div className="space-y-10 sm:space-y-12">
-      {/* Seksi 2: Hero Section dengan Latar Panorama Vulkanik Nusantara */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#E2DDD2] bg-[#FAF8F3]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-cover bg-right opacity-95"
-          style={{ backgroundImage: "url('/assets/hero_volcano_scenery.svg')" }}
-        />
+      {/* Seksi 2: Hero Section dengan Latar Panorama Vulkanik Nusantara Bergaya Kuas */}
+      <section className="overflow-hidden rounded-2xl border border-[#E2DDD2] bg-[#F5F3ED]">
+        <div className="relative overflow-hidden">
+          <img
+            src="/assets/hero_scenery_brush.webp"
+            alt=""
+            aria-hidden="true"
+            width={1600}
+            height={720}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
+          />
 
-        <div className="relative bg-gradient-to-r from-[#FAF8F3] via-[#FAF8F3]/92 to-[#FAF8F3]/35 px-5 py-8 sm:px-8 sm:py-12">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-            <div className="space-y-5 lg:col-span-8">
-              <h1 className="genting-balance text-3xl font-bold leading-[1.12] tracking-[-0.02em] text-[#161513] sm:text-4xl lg:text-[2.75rem]">
-                Siaga Bencana Geologi, Tetap Jalan Tanpa Sinyal.
-              </h1>
+          <div className="relative z-10 bg-gradient-to-r from-[#F5F3ED]/88 via-[#F5F3ED]/45 to-transparent px-5 py-8 sm:px-8 sm:py-12">
+            <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+              <div className="space-y-5 lg:col-span-8">
+                <h1 className="genting-balance text-3xl font-bold leading-[1.12] tracking-[-0.02em] text-[#161513] sm:text-4xl lg:text-[2.75rem]">
+                  Siaga Bencana Geologi, Tetap Jalan Tanpa Sinyal.
+                </h1>
 
-              <p className="genting-pretty max-w-xl text-base leading-relaxed text-[#59564F] sm:text-lg">
-                Cek zona resmi PVMBG, simpan rute evakuasi, dan buka layar darurat kapan saja.
-              </p>
+                <p className="genting-pretty max-w-xl text-base leading-relaxed text-[#3D3A34] sm:text-lg">
+                  Cek zona resmi PVMBG, simpan rute evakuasi, dan buka layar darurat kapan saja.
+                </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <TactileButton
-                  variant="primary_safe"
-                  size="lg"
-                  icon_left={<SearchPinIcon size={18} />}
-                  onClick={() => on_navigate_tab("peta")}
-                  className="w-full sm:w-auto"
-                >
-                  Cek Risiko Lokasi Saya
-                </TactileButton>
-
-                <TactileButton
-                  variant="secondary_instrument"
-                  size="lg"
-                  onClick={handle_scroll_to_steps}
-                  className="w-full sm:w-auto"
-                >
-                  Cara Kerja
-                </TactileButton>
-              </div>
-            </div>
-
-            <aside
-              aria-label="Ringkasan kesiapan aplikasi"
-              className="rounded-xl border border-[#E2DDD2] bg-[#FFFFFF]/95 lg:col-span-4"
-            >
-              <dl className="divide-y divide-[#E2DDD2]">
-                {READINESS_FACTS.map((fact) => (
-                  <div
-                    key={fact.value}
-                    className="flex items-baseline justify-between gap-4 px-4 py-3"
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <TactileButton
+                    variant="primary_safe"
+                    size="lg"
+                    icon_left={<SearchPinIcon size={18} />}
+                    onClick={() => on_navigate_tab("peta")}
+                    className="w-full sm:w-auto"
                   >
-                    <dt className="genting-tabular shrink-0 font-mono text-sm font-semibold text-[#161513]">
-                      {fact.value}
-                    </dt>
-                    <dd className="text-right text-xs leading-snug text-[#59564F]">
-                      {fact.label}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </aside>
+                    Cek Risiko Lokasi Saya
+                  </TactileButton>
+
+                  <TactileButton
+                    variant="secondary_instrument"
+                    size="lg"
+                    onClick={handle_scroll_to_steps}
+                    className="w-full sm:w-auto"
+                  >
+                    Cara Kerja
+                  </TactileButton>
+                </div>
+              </div>
+
+              <aside
+                aria-label="Ringkasan kesiapan aplikasi"
+                className="rounded-xl border border-[#E2DDD2] bg-[#FFFFFF]/92 lg:col-span-4"
+              >
+                <dl className="divide-y divide-[#E2DDD2]">
+                  {READINESS_FACTS.map((fact) => (
+                    <div
+                      key={fact.value}
+                      className="flex items-baseline justify-between gap-4 px-4 py-3"
+                    >
+                      <dt className="genting-tabular shrink-0 font-mono text-sm font-semibold text-[#161513]">
+                        {fact.value}
+                      </dt>
+                      <dd className="text-right text-xs leading-snug text-[#59564F]">
+                        {fact.label}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </aside>
+            </div>
           </div>
         </div>
 
         <VolcanoStatusStrip />
       </section>
 
-      {/* Seksi 3: Cara Kerja dalam 3 Langkah (Visual Diagram) */}
+      {/* Seksi 3: Cara Kerja dalam 3 Langkah (Ilustrasi Kuas) */}
       <section id="cara-kerja" className="scroll-mt-20 space-y-5">
         <div className="space-y-1">
           <h2 className="genting-balance text-xl font-bold tracking-tight text-[#161513] sm:text-2xl">
@@ -136,32 +139,36 @@ export default function LandingPageView({
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
-          {HOW_IT_WORKS_STEPS.map((step) => {
-            const DiagramComponent = step.diagram;
-            return (
-              <article
-                key={step.step_num}
-                className="genting-surface-card overflow-hidden rounded-xl"
-              >
-                <div className="border-b border-[#E2DDD2] bg-[#FAF8F3]">
-                  <DiagramComponent />
+          {HOW_IT_WORKS_STEPS.map((step) => (
+            <article
+              key={step.step_num}
+              className="genting-surface-card overflow-hidden rounded-xl"
+            >
+              <div className="border-b border-[#E2DDD2] bg-[#F5F3ED]">
+                <img
+                  src={step.image_src}
+                  alt={step.image_alt}
+                  width={720}
+                  height={360}
+                  loading="lazy"
+                  className="h-44 w-full object-cover"
+                />
+              </div>
+              <div className="p-5">
+                <div className="flex items-center gap-2">
+                  <span className="genting-tabular rounded border border-[#E2DDD2] bg-[#FAF8F3] px-1.5 py-0.5 font-mono text-xs font-semibold text-[#161513]">
+                    {step.step_num}
+                  </span>
+                  <h3 className="text-base font-bold text-[#161513]">
+                    {step.title}
+                  </h3>
                 </div>
-                <div className="p-5">
-                  <div className="flex items-center gap-2">
-                    <span className="genting-tabular rounded border border-[#E2DDD2] bg-[#FAF8F3] px-1.5 py-0.5 font-mono text-xs font-semibold text-[#161513]">
-                      {step.step_num}
-                    </span>
-                    <h3 className="text-base font-bold text-[#161513]">
-                      {step.title}
-                    </h3>
-                  </div>
-                  <p className="genting-pretty mt-2 text-sm text-[#59564F]">
-                    {step.description}
-                  </p>
-                </div>
-              </article>
-            );
-          })}
+                <p className="genting-pretty mt-2 text-sm text-[#59564F]">
+                  {step.description}
+                </p>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 

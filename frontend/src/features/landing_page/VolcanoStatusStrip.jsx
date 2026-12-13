@@ -61,7 +61,7 @@ export default function VolcanoStatusStrip() {
   }, []);
 
   return (
-    <div className="min-h-[116px] border-t border-[#E2DDD2] bg-[#FAF8F3] px-4 py-4 sm:px-8 sm:py-5">
+    <div className="relative z-10 min-h-[116px] border-t border-[#E2DDD2] bg-[#FAF8F3] px-4 py-4 sm:px-8 sm:py-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-[#161513]">
           <VolcanoIcon size={15} className="text-[#161513]" />
