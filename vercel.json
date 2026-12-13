@@ -1,13 +1,7 @@
 {
   "functions": {
-    "api/index.py": {
+    "index.py": {
       "includeFiles": "backend/**"
     }
-  },
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/index.py"
-    }
-  ]
+  }
 }

@@ -490,10 +490,10 @@ def test_live_mode_sets_vercel_cdn_cache_control_headers(
 
 
 def test_vercel_api_index_exports_fastapi_app(isolated_client: TestClient) -> None:
-    """Memastikan api/index.py mengekspor objek FastAPI app yang valid."""
+    """Memastikan index.py di root mengekspor objek FastAPI app yang valid."""
     import importlib
     from fastapi import FastAPI
 
-    vercel_entry = importlib.import_module("api.index")
+    vercel_entry = importlib.import_module("index")
     assert isinstance(vercel_entry.app, FastAPI)
     assert vercel_entry.app is app
