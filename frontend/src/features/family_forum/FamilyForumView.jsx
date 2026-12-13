@@ -145,6 +145,8 @@ function ForumPostCard({ post, outbox_status, children }) {
 
 export default function FamilyForumView() {
   const [incidents, set_incidents] = useState([]);
+  const [is_loading_incidents, set_is_loading_incidents] = useState(true);
+  const [is_loading_posts, set_is_loading_posts] = useState(false);
   const [is_mock_data, set_is_mock_data] = useState(false);
   const [active_incident_id, set_active_incident_id] = useState(null);
   const [posts, set_posts] = useState([]);
@@ -159,11 +161,14 @@ export default function FamilyForumView() {
 
   const load_posts = useCallback(async (incident_id) => {
     if (!incident_id) return;
+    set_is_loading_posts(true);
     try {
       const data = await api_get(build_posts_path(incident_id), { allow_mock_fallback: false });
       set_posts(data.posts || []);
     } catch {
       set_posts(MOCK_FORUM_DATA.posts.filter((post) => post.incident_id === incident_id));
+    } finally {
+      set_is_loading_posts(false);
     }
   }, []);
 
@@ -180,20 +185,33 @@ export default function FamilyForumView() {
   }, [refresh_outbox]);
 
   useEffect(() => {
+    let is_cancelled = false;
     (async () => {
+      set_is_loading_incidents(true);
       try {
         const data = await api_get("/api/family-forum/incidents", { allow_mock_fallback: false });
-        set_incidents(data.incidents || []);
-        set_active_incident_id(data.incidents?.[0]?.incident_id || null);
+        if (!is_cancelled) {
+          set_incidents(data.incidents || []);
+          set_active_incident_id(data.incidents?.[0]?.incident_id || null);
+        }
       } catch {
-        set_incidents(MOCK_FORUM_DATA.incidents);
-        set_active_incident_id(MOCK_FORUM_DATA.incidents[0]?.incident_id || null);
-        set_is_mock_data(true);
+        if (!is_cancelled) {
+          set_incidents(MOCK_FORUM_DATA.incidents);
+          set_active_incident_id(MOCK_FORUM_DATA.incidents[0]?.incident_id || null);
+          set_is_mock_data(true);
+        }
+      } finally {
+        if (!is_cancelled) {
+          set_is_loading_incidents(false);
+        }
       }
     })();
     sync_outbox();
     window.addEventListener("online", sync_outbox);
-    return () => window.removeEventListener("online", sync_outbox);
+    return () => {
+      is_cancelled = true;
+      window.removeEventListener("online", sync_outbox);
+    };
   }, [sync_outbox]);
 
   useEffect(() => {
@@ -246,32 +264,57 @@ export default function FamilyForumView() {
         meta_right={<HazardStatusBadge level="unverified" label={UNVERIFIED_DISCLAIMER} compact />}
       >
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {incidents.map((incident) => {
-            const is_active = incident.incident_id === active_incident_id;
-            const IncidentIcon = HAZARD_ICON[incident.hazard_type] || AlertOctagonIcon;
-            return (
-              <button
-                key={incident.incident_id}
-                type="button"
-                onClick={() => set_active_incident_id(incident.incident_id)}
-                aria-pressed={is_active}
-                className={`genting-btn-tactile flex min-h-[56px] items-center gap-3 rounded-2xl border px-4 py-3 text-left ${
-                  is_active
-                    ? "border-[#141413] bg-[#141413] text-[#FFFFFF]"
-                    : "border-[#DDD5C5] bg-[#FCF9F2] text-[#141413] hover:bg-[#F4EFE4]"
-                }`}
-              >
-                <IncidentIcon size={20} className="shrink-0" />
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold">{incident.title}</span>
-                  <span className={`block truncate text-xs ${is_active ? "text-[#E2DDD2]" : "text-[#59564F]"}`}>
-                    {incident.location_name}
+          {is_loading_incidents ? (
+            <>
+              <p role="status" className="col-span-full text-sm font-medium text-[#59564F]">
+                Memuat daftar posko aktif...
+              </p>
+              {[0, 1, 2].map((idx) => (
+                <div
+                  key={idx}
+                  aria-hidden="true"
+                  className="flex min-h-[56px] animate-pulse items-center gap-3 rounded-2xl border border-[#DDD5C5] bg-[#FCF9F2] p-3.5"
+                >
+                  <span className="h-5 w-5 shrink-0 rounded-full bg-[#E5DEC9]" />
+                  <span className="flex-1 space-y-1.5">
+                    <span className="block h-3.5 w-3/4 rounded-full bg-[#E5DEC9]" />
+                    <span className="block h-2.5 w-1/2 rounded-full bg-[#F4EFE4]" />
                   </span>
-                </span>
-              </button>
-            );
-          })}
-          {incidents.length === 0 && <p className="text-sm text-[#59564F]">Belum ada posko aktif.</p>}
+                </div>
+              ))}
+            </>
+          ) : (
+            <>
+              {incidents.map((incident) => {
+                const is_active = incident.incident_id === active_incident_id;
+                const IncidentIcon = HAZARD_ICON[incident.hazard_type] || AlertOctagonIcon;
+                return (
+                  <button
+                    key={incident.incident_id}
+                    type="button"
+                    onClick={() => set_active_incident_id(incident.incident_id)}
+                    aria-pressed={is_active}
+                    className={`genting-btn-tactile flex min-h-[56px] items-center gap-3 rounded-2xl border px-4 py-3 text-left ${
+                      is_active
+                        ? "border-[#141413] bg-[#141413] text-[#FFFFFF]"
+                        : "border-[#DDD5C5] bg-[#FCF9F2] text-[#141413] hover:bg-[#F4EFE4]"
+                    }`}
+                  >
+                    <IncidentIcon size={20} className="shrink-0" />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold">{incident.title}</span>
+                      <span className={`block truncate text-xs ${is_active ? "text-[#E2DDD2]" : "text-[#59564F]"}`}>
+                        {incident.location_name}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+              {incidents.length === 0 && (
+                <p className="text-sm text-[#59564F]">Belum ada posko aktif.</p>
+              )}
+            </>
+          )}
         </div>
         {is_mock_data && (
           <details className="mt-3 text-xs text-[#59564F]">
@@ -314,13 +357,24 @@ export default function FamilyForumView() {
                 </ForumPostCard>
               ))}
 
-            {posts.filter(matches_filter).map((post) => (
-              <ForumPostCard key={post.post_id || post.client_temp_id} post={post} />
-            ))}
-            {posts.filter(matches_filter).length === 0 && (
-              <p className="rounded-2xl border border-dashed border-[#CBC1AE] bg-[#FCF9F2] p-4 text-sm text-[#59564F]">
-                Belum ada kabar pada kategori ini.
+            {is_loading_posts && posts.length === 0 ? (
+              <p
+                role="status"
+                className="rounded-2xl border border-[#DDD5C5] bg-[#FCF9F2] p-4 text-sm font-medium text-[#59564F]"
+              >
+                Memuat kabar warga...
               </p>
+            ) : (
+              <>
+                {posts.filter(matches_filter).map((post) => (
+                  <ForumPostCard key={post.post_id || post.client_temp_id} post={post} />
+                ))}
+                {!is_loading_posts && posts.filter(matches_filter).length === 0 && (
+                  <p className="rounded-2xl border border-dashed border-[#CBC1AE] bg-[#FCF9F2] p-4 text-sm text-[#59564F]">
+                    Belum ada kabar pada kategori ini.
+                  </p>
+                )}
+              </>
             )}
           </section>
 
