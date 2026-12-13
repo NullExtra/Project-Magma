@@ -91,7 +91,7 @@ async def get_magma_dashboard(response: Response) -> dict:
     data, data_source, age_seconds = await fetch_magma_resource(
         mock_key="dashboard",
         upstream_path="/api/v2/home/esdm",
-        ttl_seconds=300,
+        ttl_seconds=900,
     )
     _apply_cache_headers(response, data_source, age_seconds)
     return data
@@ -104,7 +104,7 @@ async def get_volcano_list_status(response: Response) -> dict:
     data, data_source, age_seconds = await fetch_magma_resource(
         mock_key="volcano_list_status",
         upstream_path="/api/v2/volcano/list/status",
-        ttl_seconds=300,
+        ttl_seconds=900,
     )
     _apply_cache_headers(response, data_source, age_seconds)
     return data
@@ -116,7 +116,7 @@ async def get_volcano_var_list(response: Response) -> list:
     data, data_source, age_seconds = await fetch_magma_resource(
         mock_key="volcano_var",
         upstream_path="/api/v2/volcano/var",
-        ttl_seconds=300,
+        ttl_seconds=1200,
     )
     _apply_cache_headers(response, data_source, age_seconds)
     return data
@@ -128,7 +128,7 @@ async def get_volcano_ven_latest(response: Response) -> dict:
     data, data_source, age_seconds = await fetch_magma_resource(
         mock_key="volcano_ven_latest",
         upstream_path="/api/v2/volcano/ven/latest",
-        ttl_seconds=180,
+        ttl_seconds=900,
     )
     _apply_cache_headers(response, data_source, age_seconds)
     return data
@@ -140,7 +140,7 @@ async def get_volcano_vona_latest(response: Response) -> dict:
     data, data_source, age_seconds = await fetch_magma_resource(
         mock_key="volcano_vona_latest",
         upstream_path="/api/v2/volcano/vona/latest",
-        ttl_seconds=180,
+        ttl_seconds=900,
     )
     _apply_cache_headers(response, data_source, age_seconds)
     return data
@@ -163,7 +163,7 @@ async def get_volcano_visual(
     data, data_source, age_seconds = await fetch_magma_resource(
         mock_key="volcano_visual",
         upstream_path="/api/v2/volcano/visual",
-        ttl_seconds=180,
+        ttl_seconds=900,
         params=params,
     )
     _apply_cache_headers(response, data_source, age_seconds)
@@ -187,7 +187,7 @@ async def get_volcano_helicorder(
     data, data_source, age_seconds = await fetch_magma_resource(
         mock_key="volcano_helicorder",
         upstream_path="/api/v2/volcano/helicorder",
-        ttl_seconds=180,
+        ttl_seconds=900,
         params=params,
     )
     _apply_cache_headers(response, data_source, age_seconds)
@@ -201,7 +201,7 @@ async def get_ground_movement_latest(response: Response) -> dict:
     data, data_source, age_seconds = await fetch_magma_resource(
         mock_key="ground_movement_latest",
         upstream_path="/api/v2/ground-movement/latest",
-        ttl_seconds=300,
+        ttl_seconds=1200,
     )
     _apply_cache_headers(response, data_source, age_seconds)
     return data
@@ -214,7 +214,7 @@ async def get_earthquake_tsunami_latest(response: Response) -> dict:
     data, data_source, age_seconds = await fetch_magma_resource(
         mock_key="earthquake_latest",
         upstream_path="/api/v2/earthquake-tsunami/latest",
-        ttl_seconds=180,
+        ttl_seconds=900,
     )
     _apply_cache_headers(response, data_source, age_seconds)
     return data
@@ -238,7 +238,7 @@ async def get_press_release_list(
     data, data_source, age_seconds = await fetch_magma_resource(
         mock_key="press_release",
         upstream_path="/api/v2/press-release",
-        ttl_seconds=300,
+        ttl_seconds=1800,
         params=params,
     )
     _apply_cache_headers(response, data_source, age_seconds)
@@ -252,7 +252,7 @@ async def get_cap_feed(response: Response) -> dict:
     data, data_source, age_seconds = await fetch_magma_resource(
         mock_key="cap_feed",
         upstream_path="/api/public/cap/feed",
-        ttl_seconds=60,
+        ttl_seconds=900,
         requires_auth=False,
         is_xml=True,
     )

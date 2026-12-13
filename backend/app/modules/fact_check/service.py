@@ -428,7 +428,7 @@ async def _load_live_cached_official_data() -> Tuple[Dict[str, Any], Dict[str, A
     status_payload, status_src, status_age = await _safe_fetch(
         mock_key="volcano_list_status",
         upstream_path="/api/v2/volcano/list/status",
-        ttl_seconds=300,
+        ttl_seconds=900,
     )
     normalized_statuses = _normalize_live_volcano_status_summary(status_payload, base_dashboard)
     if normalized_statuses:
@@ -439,7 +439,7 @@ async def _load_live_cached_official_data() -> Tuple[Dict[str, Any], Dict[str, A
     ven_payload, ven_src, ven_age = await _safe_fetch(
         mock_key="volcano_ven_latest",
         upstream_path="/api/v2/volcano/ven/latest",
-        ttl_seconds=180,
+        ttl_seconds=900,
     )
     normalized_ven = _normalize_live_ven(ven_payload)
     if normalized_ven:
@@ -450,7 +450,7 @@ async def _load_live_cached_official_data() -> Tuple[Dict[str, Any], Dict[str, A
     eq_payload, eq_src, eq_age = await _safe_fetch(
         mock_key="earthquake_latest",
         upstream_path="/api/v2/earthquake-tsunami/latest",
-        ttl_seconds=180,
+        ttl_seconds=900,
     )
     normalized_eq = _normalize_live_earthquake(eq_payload)
     if normalized_eq:
@@ -461,7 +461,7 @@ async def _load_live_cached_official_data() -> Tuple[Dict[str, Any], Dict[str, A
     gm_payload, gm_src, gm_age = await _safe_fetch(
         mock_key="ground_movement_latest",
         upstream_path="/api/v2/ground-movement/latest",
-        ttl_seconds=300,
+        ttl_seconds=1200,
     )
     normalized_gm = _normalize_live_ground_movement(gm_payload)
     if normalized_gm:
@@ -472,7 +472,7 @@ async def _load_live_cached_official_data() -> Tuple[Dict[str, Any], Dict[str, A
     pr_payload, pr_src, pr_age = await _safe_fetch(
         mock_key="press_release",
         upstream_path="/api/v2/press-release",
-        ttl_seconds=300,
+        ttl_seconds=1800,
         params={"page": 1, "limit": 15},
     )
     normalized_prs = _normalize_live_press_releases(pr_payload)

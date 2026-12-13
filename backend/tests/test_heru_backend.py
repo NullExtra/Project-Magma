@@ -395,3 +395,57 @@ def test_offline_pack_deterministic_hash_under_2mb_and_source_status(
         "evacuation_points",
         "routing_sources",
     }.issubset(first_pack["source_status"].keys())
+
+
+def test_cache_manager_single_flight_coalesces_concurrent_fetches(
+    isolated_client: TestClient,
+) -> None:
+    """Memastikan beberapa pemanggil paralel ke kunci cache dingin hanya memicu 1 fetch."""
+    cache_mgr = ResponseCacheManager()
+    fetch_calls = 0
+
+    async def fake_fetch() -> dict:
+        nonlocal fetch_calls
+        fetch_calls += 1
+        await asyncio.sleep(0.03)
+        return {"ok": True, "call_number": fetch_calls}
+
+    async def run_concurrent() -> list:
+        return await asyncio.gather(
+            *[
+                cache_mgr.get_or_fetch(
+                    namespace="test_single_flight",
+                    endpoint="/api/v2/volcano/list/status",
+                    ttl_seconds=900,
+                    fetcher=fake_fetch,
+                )
+                for _ in range(5)
+            ]
+        )
+
+    results = asyncio.run(run_concurrent())
+    assert fetch_calls == 1
+    assert len(results) == 5
+    sources = [src for _payload, src, _age in results]
+    assert sources.count("live") == 1
+    assert sources.count("cache") == 4
+    assert all(payload["call_number"] == 1 for payload, _src, _age in results)
+
+
+def test_cors_origins_parses_comma_separated_and_trims_slashes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Memastikan CORS_ORIGINS dipisah koma dengan spasi/trailing slash terurai bersih."""
+    monkeypatch.setenv(
+        "CORS_ORIGINS",
+        "http://localhost:5173, https://genting.web.app/ , https://genting.firebaseapp.com/",
+    )
+    config_module.get_settings.cache_clear()
+    try:
+        assert config_module.get_cors_origins_list() == [
+            "http://localhost:5173",
+            "https://genting.web.app",
+            "https://genting.firebaseapp.com",
+        ]
+    finally:
+        config_module.get_settings.cache_clear()

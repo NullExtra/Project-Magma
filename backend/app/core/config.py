@@ -27,7 +27,7 @@ class Settings(BaseSettings):
 
     SQLITE_DB_PATH: str = "./backend/.genting_store.sqlite3"
     TOKEN_CACHE_PATH: str = "./backend/.token_cache.json"
-    CACHE_TTL_SECONDS: int = 300
+    CACHE_TTL_SECONDS: int = 900
     OFFLINE_PACK_TTL_SECONDS: int = 7200
     MIN_POLL_INTERVAL_SECONDS: int = 60
 
@@ -75,4 +75,4 @@ def get_snapshots_dir() -> Path:
 def get_cors_origins_list() -> List[str]:
     """Mengurai daftar origin CORS yang diizinkan dari string dipisah koma."""
     settings = get_settings()
-    return [origin.strip() for origin in settings.CORS_ORIGINS.split(",") if origin.strip()]
+    return [origin.strip().rstrip("/") for origin in settings.CORS_ORIGINS.split(",") if origin.strip()]

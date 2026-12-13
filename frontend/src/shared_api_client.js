@@ -4,8 +4,7 @@
  * fitur frontend dapat berjalan paralel sebelum seluruh modul backend selesai.
  */
 
-const RAW_API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+const RAW_API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").trim();
 
 const API_ORIGIN_BASE = RAW_API_BASE_URL.replace(/\/api\/?$/, "").replace(
   /\/+$/,

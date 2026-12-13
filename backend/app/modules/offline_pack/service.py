@@ -97,17 +97,17 @@ async def build_offline_survival_pack(
     var_raw, _v_src, _v_age = await fetch_magma_resource(
         mock_key="volcano_var",
         upstream_path="/api/v2/volcano/var",
-        ttl_seconds=300,
+        ttl_seconds=1200,
     )
     ven_raw, _vn_src, _vn_age = await fetch_magma_resource(
         mock_key="volcano_ven_latest",
         upstream_path="/api/v2/volcano/ven/latest",
-        ttl_seconds=180,
+        ttl_seconds=900,
     )
     cap_raw, _c_src, _c_age = await fetch_magma_resource(
         mock_key="cap_feed",
         upstream_path="/api/public/cap/feed",
-        ttl_seconds=60,
+        ttl_seconds=900,
         requires_auth=False,
         is_xml=True,
     )

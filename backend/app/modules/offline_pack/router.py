@@ -2,7 +2,7 @@
 
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Response
 
 from app.core.config import get_settings
 from app.modules.offline_pack.service import build_offline_survival_pack
@@ -26,6 +26,7 @@ def _resolve_lng(lng: Optional[float], lon: Optional[float]) -> float:
 
 @router.get("")
 async def get_offline_pack(
+    response: Response,
     lat: float = Query(..., description="Latitude lokasi"),
     lon: Optional[float] = Query(default=None, description="Longitude lokasi"),
     lng: Optional[float] = Query(default=None, description="Alias longitude"),
@@ -34,12 +35,15 @@ async def get_offline_pack(
 ) -> dict:
     """Mengunduh paket offline ringan (< 2 MB) tanpa tile WMS PVMBG."""
     resolved_lng = _resolve_lng(lng, lon)
-    return await build_offline_survival_pack(
+    pack = await build_offline_survival_pack(
         lat=lat,
         lng=resolved_lng,
         label=label,
         radius_m=radius_m,
     )
+    data_source = str(pack.get("location_risk", {}).get("data_source") or "mock")
+    response.headers["X-Data-Source"] = data_source
+    return pack
 
 
 @router.get("/check")

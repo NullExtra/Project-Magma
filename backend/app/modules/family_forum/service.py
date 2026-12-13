@@ -77,7 +77,7 @@ async def ensure_auto_seeded_incidents() -> None:
     ven_resp, _s1, _a1 = await fetch_magma_resource(
         mock_key="volcano_ven_latest",
         upstream_path="/api/v2/volcano/ven/latest",
-        ttl_seconds=180,
+        ttl_seconds=900,
     )
     ven_data = (ven_resp.get("data") if isinstance(ven_resp, dict) else None) or {}
     if ven_data.get("id"):
@@ -97,7 +97,7 @@ async def ensure_auto_seeded_incidents() -> None:
     eq_resp, _s2, _a2 = await fetch_magma_resource(
         mock_key="earthquake_latest",
         upstream_path="/api/v2/earthquake-tsunami/latest",
-        ttl_seconds=180,
+        ttl_seconds=900,
     )
     eq_data = (eq_resp.get("data") if isinstance(eq_resp, dict) else None) or {}
     if eq_data.get("id"):
@@ -117,7 +117,7 @@ async def ensure_auto_seeded_incidents() -> None:
     gm_resp, _s3, _a3 = await fetch_magma_resource(
         mock_key="ground_movement_latest",
         upstream_path="/api/v2/ground-movement/latest",
-        ttl_seconds=300,
+        ttl_seconds=1200,
     )
     gm_outer = (gm_resp.get("data") if isinstance(gm_resp, dict) else None) or {}
     gm_laporan = gm_outer.get("laporan") if isinstance(gm_outer, dict) else None

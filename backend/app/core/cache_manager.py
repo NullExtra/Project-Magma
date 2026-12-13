@@ -1,5 +1,6 @@
 """Manajemen cache respons API berbasis SQLite WAL dengan TTL dan guard anti-polling."""
 
+import asyncio
 import hashlib
 import json
 import time
@@ -15,10 +16,21 @@ class ResponseCacheManager:
 
     def __init__(self) -> None:
         self._last_upstream_call_by_group: Dict[str, float] = {}
+        self._in_flight_locks: Dict[Tuple[int, str], asyncio.Lock] = {}
 
     def reset_rate_guards(self) -> None:
-        """Mengosongkan histori jeda upstream untuk kebutuhan pengujian terisolasi."""
+        """Mengosongkan histori jeda upstream dan lock sementara untuk pengujian terisolasi."""
         self._last_upstream_call_by_group.clear()
+        self._in_flight_locks.clear()
+
+    def _get_key_lock(self, cache_key: str) -> asyncio.Lock:
+        """Mengembalikan lock tunggal per event-loop dan cache_key untuk coalescing."""
+        loop_key = (id(asyncio.get_running_loop()), cache_key)
+        lock = self._in_flight_locks.get(loop_key)
+        if lock is None:
+            lock = asyncio.Lock()
+            self._in_flight_locks[loop_key] = lock
+        return lock
 
     @staticmethod
     def make_cache_key(namespace: str, endpoint: str, params: Optional[dict] = None) -> str:
@@ -105,24 +117,29 @@ class ResponseCacheManager:
         if cached is not None:
             return cached
 
-        stale = self.get_entry(cache_key, allow_stale=True)
-        effective_rate_group = rate_group or f"{namespace}:{endpoint}"
-        if not self.can_call_upstream(effective_rate_group):
-            if stale is not None:
-                return stale
-            if fallback_loader is not None:
-                return fallback_loader(), fallback_source_label, 0
+        async with self._get_key_lock(cache_key):
+            cached = self.get_entry(cache_key, allow_stale=False)
+            if cached is not None:
+                return cached
 
-        try:
-            fresh_payload = await fetcher()
-            self.set_entry(cache_key, endpoint, fresh_payload, "live", ttl_seconds)
-            return fresh_payload, "live", 0
-        except Exception:
-            if stale is not None:
-                return stale
-            if fallback_loader is not None:
-                return fallback_loader(), fallback_source_label, 0
-            raise
+            stale = self.get_entry(cache_key, allow_stale=True)
+            effective_rate_group = rate_group or f"{namespace}:{endpoint}"
+            if not self.can_call_upstream(effective_rate_group):
+                if stale is not None:
+                    return stale
+                if fallback_loader is not None:
+                    return fallback_loader(), fallback_source_label, 0
+
+            try:
+                fresh_payload = await fetcher()
+                self.set_entry(cache_key, endpoint, fresh_payload, "live", ttl_seconds)
+                return fresh_payload, "live", 0
+            except Exception:
+                if stale is not None:
+                    return stale
+                if fallback_loader is not None:
+                    return fallback_loader(), fallback_source_label, 0
+                raise
 
 
 _cache_manager_singleton: Optional[ResponseCacheManager] = None

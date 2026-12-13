@@ -22,9 +22,11 @@ AGENTS.md
 .env
 .env.*
 !.env.example
+!frontend/.env.example
 *.env.local
 *.env.production
 *.env.development
+.firebase
 *secret*
 *credential*
 *credentials*
