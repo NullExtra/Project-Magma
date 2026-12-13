@@ -31,16 +31,16 @@ function FamilyLinkShare({ location_record }) {
   }, [family_link]);
 
   return (
-    <div className="mt-3 space-y-2 rounded-lg border border-dashed border-[#CFCDC6] bg-[#F7F7F5] p-3">
-      <p className="break-all font-mono text-[11px] text-[#5C5C57]">{family_link}</p>
+    <div className="mt-3 space-y-2 rounded-2xl border border-dashed border-[#C5BA9F] bg-[#F4EFE4] p-3">
+      <p className="break-all font-mono text-[11px] text-[#59564F]">{family_link}</p>
       <CopyButton
         text={family_link}
         label="Salin Tautan"
-        class_name="genting-btn-tactile rounded-md border border-[#E6E5E0] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold text-[#141413] hover:bg-[#F7F7F5]"
+        class_name="genting-btn-tactile rounded-full border border-[#DFD7C8] bg-[#FCF9F2] px-3 py-1.5 text-xs font-semibold text-[#141413] hover:bg-[#EAE2D3]"
       />
       <canvas
         ref={canvas_ref}
-        className="h-auto w-36 rounded border border-[#E6E5E0] bg-[#FFFFFF] p-1"
+        className="h-auto w-36 rounded-xl border border-[#DFD7C8] bg-[#FFFFFF] p-1"
         aria-label="QR tautan siaga keluarga"
       />
     </div>
@@ -171,14 +171,14 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
     : "Belum diatur";
 
   return (
-    <li className="rounded-2xl border border-[#E4E0D6] bg-[#FFFFFF] p-3.5">
+    <li className="rounded-2xl border border-[#DFD7C8] bg-[#F6F1E7] p-3.5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span
               aria-hidden="true"
               className={`h-2 w-2 shrink-0 rounded-full ${
-                stored_record ? "bg-[#15803D]" : "bg-[#CFCDC6]"
+                stored_record ? "bg-[#15803D]" : "bg-[#C5BA9F]"
               }`}
             />
             <span className="truncate text-sm font-semibold text-[#141413]">
@@ -193,7 +193,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
             <button
               type="button"
               onClick={() => set_is_sharing((prev) => !prev)}
-              className="genting-btn-tactile inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#E4E0D6] bg-[#FFFFFF] px-3 text-xs font-semibold text-[#141413] hover:bg-[#FAF8F4]"
+              className="genting-btn-tactile inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#DFD7C8] bg-[#FCF9F2] px-3 text-xs font-semibold text-[#141413] hover:bg-[#EAE2D3]"
             >
               {is_sharing ? "Tutup QR" : "QR"}
             </button>
@@ -206,7 +206,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
             }}
             className={`genting-btn-tactile inline-flex min-h-[40px] items-center justify-center rounded-full border px-3.5 text-xs font-semibold ${
               stored_record
-                ? "border-[#E4E0D6] bg-[#FFFFFF] text-[#141413] hover:bg-[#FAF8F4]"
+                ? "border-[#DFD7C8] bg-[#FCF9F2] text-[#141413] hover:bg-[#EAE2D3]"
                 : "border-[#141413] bg-[#141413] text-[#FFFFFF] hover:bg-[#2A2926]"
             }`}
           >
@@ -216,22 +216,22 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
       </div>
 
       {is_editing && (
-        <div className="mt-3 space-y-2.5 border-t border-[#E6E5E0] pt-3 text-xs">
+        <div className="mt-3 space-y-2.5 border-t border-[#DFD7C8] pt-3 text-xs">
           <div>
-            <label className="mb-1 block font-medium text-[#5C5C57]">
+            <label className="mb-1 block font-medium text-[#59564F]">
               Nama Lokasi
             </label>
             <input
               value={draft.label}
               onChange={update_draft("label")}
               maxLength={60}
-              className="min-h-[44px] w-full rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-3 py-2 text-sm font-medium text-[#141413] focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
+              className="min-h-[44px] w-full rounded-2xl border border-[#DFD7C8] bg-[#F3EEE3] px-3 py-2 text-sm font-medium text-[#141413] focus:border-[#141413] focus:bg-[#FCF9F2] focus:outline-none"
               aria-label="Nama titik"
             />
           </div>
 
           <div>
-            <label className="mb-1 block font-medium text-[#5C5C57]">
+            <label className="mb-1 block font-medium text-[#59564F]">
               Cari Alamat atau Gunakan GPS
             </label>
             <div className="flex gap-1.5">
@@ -246,20 +246,20 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
                   }
                 }}
                 placeholder="Ketik nama desa / kota..."
-                className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-3 py-2 text-sm text-[#141413] focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none"
+                className="min-h-[44px] min-w-0 flex-1 rounded-2xl border border-[#DFD7C8] bg-[#F3EEE3] px-3 py-2 text-sm text-[#141413] focus:border-[#141413] focus:bg-[#FCF9F2] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handle_search_address}
                 disabled={is_searching_addr}
-                className="genting-btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3 text-sm font-semibold text-[#141413] hover:bg-[#F7F7F5]"
+                className="genting-btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#DFD7C8] bg-[#FCF9F2] px-3.5 text-sm font-semibold text-[#141413] hover:bg-[#EAE2D3]"
               >
                 {is_searching_addr ? "..." : "Cari"}
               </button>
               <button
                 type="button"
                 onClick={fill_from_gps}
-                className="genting-btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-3 text-sm font-semibold text-[#141413] hover:bg-[#F7F7F5]"
+                className="genting-btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#DFD7C8] bg-[#FCF9F2] px-3.5 text-sm font-semibold text-[#141413] hover:bg-[#EAE2D3]"
               >
                 GPS
               </button>
@@ -267,7 +267,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
           </div>
 
           {address_results.length > 0 && (
-            <ul className="divide-y divide-[#E6E5E0] rounded-lg border border-[#E6E5E0] bg-[#FFFFFF]">
+            <ul className="divide-y divide-[#DFD7C8] overflow-hidden rounded-2xl border border-[#DFD7C8] bg-[#FCF9F2]">
               {address_results.map((item, idx) => (
                 <li key={`${item.lat}_${item.lng}_${idx}`}>
                   <button
@@ -282,7 +282,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
                       set_address_results([]);
                       set_slot_message(`Titik dipilih: ${item.label}`);
                     }}
-                    className="min-h-[44px] w-full px-3 py-2 text-left text-sm text-[#141413] hover:bg-[#F7F7F5]"
+                    className="min-h-[44px] w-full px-3 py-2 text-left text-sm text-[#141413] hover:bg-[#F4EFE4]"
                   >
                     {item.label}
                   </button>
@@ -291,7 +291,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
             </ul>
           )}
 
-          <details className="text-[11px] text-[#5C5C57]">
+          <details className="text-[11px] text-[#59564F]">
             <summary className="cursor-pointer select-none font-medium hover:text-[#141413]">
               Isi koordinat manual
             </summary>
@@ -301,7 +301,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
                 onChange={update_draft("lat")}
                 inputMode="decimal"
                 placeholder="Lintang"
-                className="genting-tabular min-h-[44px] w-full rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-3 py-2 font-mono text-sm text-[#141413]"
+                className="genting-tabular min-h-[44px] w-full rounded-2xl border border-[#DFD7C8] bg-[#F3EEE3] px-3 py-2 font-mono text-sm text-[#141413]"
                 aria-label="Lintang"
               />
               <input
@@ -309,7 +309,7 @@ function FamilySlotItem({ slot, stored_record, on_saved }) {
                 onChange={update_draft("lng")}
                 inputMode="decimal"
                 placeholder="Bujur"
-                className="genting-tabular min-h-[44px] w-full rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] px-3 py-2 font-mono text-sm text-[#141413]"
+                className="genting-tabular min-h-[44px] w-full rounded-2xl border border-[#DFD7C8] bg-[#F3EEE3] px-3 py-2 font-mono text-sm text-[#141413]"
                 aria-label="Bujur"
               />
             </div>
@@ -370,7 +370,7 @@ export default function FamilyTrackerCard() {
   }, [reload_and_remount]);
 
   return (
-    <section className="rounded-3xl border border-[#E4E0D6] bg-[#FFFFFF] p-5 sm:p-6">
+    <section className="genting-surface-card rounded-3xl p-5 sm:p-6">
       <div className="flex items-center gap-2">
         <FamilyBeaconIcon size={18} className="text-[#141413]" />
         <h2 className="text-base font-bold text-[#141413]">Titik Keluarga</h2>

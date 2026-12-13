@@ -92,7 +92,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-transparent pb-28 text-[#141413] lg:pb-12">
-      <header className="sticky top-0 z-50 border-b border-[#E4E0D6] bg-[#FFFFFF]">
+      <header className="sticky top-0 z-50 border-b border-[#DDD5C5] bg-[#FCF9F2] shadow-[0_4px_16px_-10px_rgba(48,39,27,0.16)]">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button

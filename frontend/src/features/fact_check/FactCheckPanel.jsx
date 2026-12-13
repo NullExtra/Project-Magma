@@ -162,7 +162,7 @@ export default function FactCheckPanel() {
     >
       <section aria-label="Cek Fakta Pesan Berantai" className="space-y-4">
         {/* Contoh klaim cepat 1-klik */}
-        <div className="space-y-2.5 rounded-2xl border border-[#E4E0D6] bg-[#FAF7F0] p-4">
+        <div className="space-y-2.5 rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-4">
           <p className="text-xs font-bold text-[#141413]">
             Contoh klaim cepat (1 klik)
           </p>
@@ -202,7 +202,7 @@ export default function FactCheckPanel() {
                 }
               }}
               placeholder="Contoh: Katanya Gunung Merapi berstatus Awas dan meletus hari ini..."
-              className={`${INPUT_FIELD} bg-[#F7F5F0] text-sm placeholder:text-[#8A8478]`}
+              className={`${INPUT_FIELD} bg-[#F3EEE3] text-sm placeholder:text-[#8A8478]`}
               aria-describedby="fact_check_char_count"
             />
             <div className="mt-1.5 flex items-center justify-between text-xs text-[#59564F]">
@@ -225,7 +225,7 @@ export default function FactCheckPanel() {
                 id="fact_check_volcano_select"
                 value={selected_volcano}
                 onChange={(e) => set_selected_volcano(e.target.value)}
-                className={`${INPUT_FIELD} bg-[#F7F5F0] text-sm font-medium`}
+                className={`${INPUT_FIELD} bg-[#F3EEE3] text-sm font-medium`}
               >
                 {VOLCANO_SELECT_OPTIONS.map((opt) => (
                   <option key={opt.code || "auto"} value={opt.code}>
@@ -281,7 +281,7 @@ export default function FactCheckPanel() {
           >
             <article aria-live="polite" className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3.5">
+                <div className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-3.5">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#59564F]">
                     Pesan yang Diperiksa
                   </p>
@@ -290,7 +290,7 @@ export default function FactCheckPanel() {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3.5">
+                <div className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-3.5">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#59564F]">
                     Catatan Resmi PVMBG
                   </p>

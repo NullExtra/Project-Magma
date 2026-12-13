@@ -85,11 +85,12 @@ function derive_primary_hazard_summary(official_hazard) {
 }
 
 const TONE_LEFT_BORDER = {
-  awas: "border-l-[#C81E1E]",
-  siaga: "border-l-[#B45309]",
-  waspada: "border-l-[#B45309]",
-  aman: "border-l-[#15803D]",
-  neutral: "border-l-[#CFCDC6]"
+  awas: "bg-[#C81E1E]",
+  siaga: "bg-[#D97706]",
+  waspada: "bg-[#D97706]",
+  aman: "bg-[#15803D]",
+  context: "bg-[#0B6E8A]",
+  neutral: "bg-[#CBC1AE]"
 };
 
 export default function MapViewPanel({ sidebar_slot = null }) {
@@ -323,10 +324,10 @@ export default function MapViewPanel({ sidebar_slot = null }) {
     <div className="grid items-start gap-6 lg:grid-cols-12">
       {/* Kolom Utama Peta-Pertama (Terinspirasi Map-First Floating Solid Pills) */}
       <div className="space-y-6 lg:col-span-8">
-        <section className="overflow-hidden rounded-3xl border border-[#E4E0D6] bg-[#FFFFFF]">
+        <section className="genting-surface-card overflow-hidden rounded-3xl">
           {/* Bar Pencarian Kompak Khusus Layar Kecil (< 640px) agar Peta Tetap Lega */}
-          <div className="space-y-2.5 border-b border-[#E4E0D6] bg-[#FFFFFF] p-3.5 sm:hidden">
-            <form onSubmit={handle_search_submit} className="flex items-center gap-1.5 rounded-full border border-[#E4E0D6] bg-[#FAF8F4] p-1">
+          <div className="space-y-2.5 border-b border-[#DFD7C8] bg-[#FCF9F2] p-3.5 sm:hidden">
+            <form onSubmit={handle_search_submit} className="flex items-center gap-1.5 rounded-full border border-[#DFD7C8] bg-[#F4EFE4] p-1">
               <SearchPinIcon size={15} className="ml-2 shrink-0 text-[#59564F]" />
               <input
                 type="text"
@@ -388,7 +389,7 @@ export default function MapViewPanel({ sidebar_slot = null }) {
               <div className="pointer-events-auto relative hidden w-full max-w-md sm:block">
                 <form
                   onSubmit={handle_search_submit}
-                  className="flex items-center gap-1.5 rounded-full border border-[#E4E0D6] bg-[#FFFFFF] p-1 shadow-[0_8px_20px_-6px_rgba(20,20,19,0.22)]"
+                  className="flex items-center gap-1.5 rounded-full border border-[#DFD7C8] bg-[#FCF9F2] p-1 shadow-[0_8px_20px_-6px_rgba(20,20,19,0.22)]"
                 >
                   <SearchPinIcon size={15} className="ml-2.5 shrink-0 text-[#59564F]" />
                   <input
@@ -542,7 +543,7 @@ export default function MapViewPanel({ sidebar_slot = null }) {
             )}
           </div>
 
-          <div className="space-y-1.5 border-t border-[#E4E0D6] bg-[#FAF8F4] px-4 py-2.5 text-xs text-[#59564F]">
+          <div className="space-y-1.5 border-t border-[#DFD7C8] bg-[#F4EFE4] px-4 py-2.5 text-xs text-[#59564F]">
             <p>
               Ketuk peta untuk cek zona di titik tersebut, atau klik penanda titik aman untuk rute.
             </p>
@@ -562,15 +563,15 @@ export default function MapViewPanel({ sidebar_slot = null }) {
         </section>
 
         {/* Panel Instrumen Evakuasi Terpadu (Rute & Waktu | Kompas Offline) */}
-        <section className="overflow-hidden rounded-3xl border border-[#E4E0D6] bg-[#FFFFFF]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E0D6] bg-[#FAF8F4] px-4 py-3">
+        <section className="genting-surface-card overflow-hidden rounded-3xl">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFD7C8] bg-[#F4EFE4] px-4 py-3">
             <MorphPillGroup
               role_mode="tablist"
               aria_label="Alat bantu evakuasi"
               size="sm"
               active_id={active_evac_tool}
               on_select={set_active_evac_tool}
-              tray_class="inline-flex items-center gap-1 rounded-full border border-[#E4E0D6] bg-[#FFFFFF] p-1"
+              tray_class="inline-flex items-center gap-1 rounded-full border border-[#DFD7C8] bg-[#FCF9F2] p-1"
               options={[
                 { id: "rute", label: "Rute & Waktu", icon_component: ClockGoldenIcon },
                 { id: "kompas", label: "Kompas Offline", icon_component: CompassArrowIcon }
@@ -578,7 +579,7 @@ export default function MapViewPanel({ sidebar_slot = null }) {
             />
 
             {evacuation_points.length > 0 && (
-              <span className="genting-tabular rounded-full border border-[#E4E0D6] bg-[#FFFFFF] px-3 py-1 font-mono text-[11px] font-semibold text-[#59564F]">
+              <span className="genting-tabular rounded-full border border-[#DFD7C8] bg-[#FCF9F2] px-3 py-1 font-mono text-[11px] font-semibold text-[#59564F]">
                 {evacuation_points.length} titik terdekat siap
               </span>
             )}
@@ -603,7 +604,7 @@ export default function MapViewPanel({ sidebar_slot = null }) {
         </section>
 
         {/* Accordion Teknis Tertutup Default */}
-        <details className="rounded-2xl border border-[#E4E0D6] bg-[#FFFFFF] px-4 py-3 text-xs text-[#59564F]">
+        <details className="genting-surface-card rounded-2xl px-4 py-3 text-xs text-[#59564F]">
           <summary className="cursor-pointer select-none font-semibold text-[#141413]">
             Info Sumber &amp; Teknis
           </summary>
@@ -641,21 +642,23 @@ export default function MapViewPanel({ sidebar_slot = null }) {
 
       {/* Kolom Pendamping Sticky (Status Bahaya + Cuaca + 3 Titik Keluarga) */}
       <aside className="space-y-5 lg:sticky lg:top-[84px] lg:col-span-4">
-        <section className="rounded-3xl border border-[#E4E0D6] bg-[#FFFFFF] p-5 sm:p-6">
+        <section className="genting-surface-card rounded-3xl p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#59564F]">
               Status Bahaya
             </h2>
-            <span className="rounded-full border border-[#E4E0D6] bg-[#FAF8F4] px-2.5 py-0.5 text-[11px] font-semibold text-[#59564F]">
+            <span className="rounded-full border border-[#DFD7C8] bg-[#F4EFE4] px-2.5 py-0.5 text-[11px] font-semibold text-[#59564F]">
               Resmi PVMBG
             </span>
           </div>
 
-          <div
-            className={`mt-3.5 border-l-[3px] pl-3.5 ${
-              TONE_LEFT_BORDER[hazard_summary.tone] || TONE_LEFT_BORDER.neutral
-            }`}
-          >
+          <div className="relative mt-3.5 pl-4">
+            <span
+              aria-hidden="true"
+              className={`absolute inset-y-0 left-0 w-1 rounded-full ${
+                TONE_LEFT_BORDER[hazard_summary.tone] || TONE_LEFT_BORDER.neutral
+              }`}
+            />
             <div className="text-lg font-bold leading-snug text-[#141413]">
               {hazard_summary.headline}
             </div>
@@ -665,13 +668,13 @@ export default function MapViewPanel({ sidebar_slot = null }) {
           </div>
 
           {official_hazard && (
-            <details className="mt-3.5 border-t border-[#E4E0D6] pt-3 text-xs">
+            <details className="mt-3.5 border-t border-[#E5DEC9] pt-3 text-xs">
               <summary className="cursor-pointer select-none font-medium text-[#59564F] hover:text-[#141413]">
                 Lihat rincian zona lainnya
               </summary>
               <div className="mt-2.5 space-y-2 text-[#141413]">
                 {official_hazard.volcano_krb && (
-                  <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3">
+                  <div className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-3">
                     <div className="font-semibold">
                       Gunungapi: {official_hazard.volcano_krb.volcano_name} (KRB-
                       {official_hazard.volcano_krb.krb_level})
@@ -682,7 +685,7 @@ export default function MapViewPanel({ sidebar_slot = null }) {
                   </div>
                 )}
                 {official_hazard.ground_movement_zkgt && (
-                  <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3">
+                  <div className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-3">
                     <div className="font-semibold">
                       Gerakan Tanah: {official_hazard.ground_movement_zkgt.level}
                     </div>
@@ -692,7 +695,7 @@ export default function MapViewPanel({ sidebar_slot = null }) {
                   </div>
                 )}
                 {official_hazard.earthquake_krb && (
-                  <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3">
+                  <div className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-3">
                     <div className="font-semibold">
                       {official_hazard.earthquake_krb.class_name}
                     </div>
@@ -702,7 +705,7 @@ export default function MapViewPanel({ sidebar_slot = null }) {
                   </div>
                 )}
                 {official_hazard.tsunami_krb && (
-                  <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3">
+                  <div className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-3">
                     <div className="font-semibold">
                       {official_hazard.tsunami_krb.class_name}
                     </div>
@@ -712,7 +715,7 @@ export default function MapViewPanel({ sidebar_slot = null }) {
                   </div>
                 )}
                 {official_hazard.volcano_advisory?.remark && (
-                  <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3">
+                  <div className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-3">
                     <div className="font-semibold">Informasi Tambahan</div>
                     <p className="mt-0.5 text-[#59564F]">
                       {official_hazard.volcano_advisory.remark}
@@ -723,7 +726,7 @@ export default function MapViewPanel({ sidebar_slot = null }) {
             </details>
           )}
 
-          <div className="my-4 border-t border-[#E4E0D6]" />
+          <div className="my-4 border-t border-[#E5DEC9]" />
 
           <div className="flex items-center justify-between gap-2">
             <h3 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#59564F]">
@@ -734,7 +737,7 @@ export default function MapViewPanel({ sidebar_slot = null }) {
           </div>
 
           {weather_context ? (
-            <div className="mt-3 grid grid-cols-2 divide-y divide-[#E4E0D6] overflow-hidden rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="mt-3 grid grid-cols-2 divide-y divide-[#DFD7C8] overflow-hidden rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               <div className="min-w-0 p-3">
                 <div className="text-[11px] text-[#59564F]">Hujan</div>
                 <div className="genting-tabular mt-0.5 font-mono text-sm font-bold text-[#141413]">
@@ -744,7 +747,7 @@ export default function MapViewPanel({ sidebar_slot = null }) {
                   24j: {weather_context.rain_24h_mm} mm
                 </div>
               </div>
-              <div className="min-w-0 border-l border-[#E4E0D6] p-3 sm:border-l-0">
+              <div className="min-w-0 border-l border-[#DFD7C8] p-3 sm:border-l-0">
                 <div className="text-[11px] text-[#59564F]">Angin</div>
                 <div className="genting-tabular mt-0.5 font-mono text-sm font-bold text-[#141413]">
                   {weather_context.wind_speed_kmh} km/j

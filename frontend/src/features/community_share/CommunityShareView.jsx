@@ -82,7 +82,7 @@ export default function CommunityShareView() {
         subtitle="Naskah pengeras suara, pesan WA RT, dan poster cetak A4."
         banner_src="/assets/banner_sebar_brush.webp"
         meta_right={
-          <span className="inline-flex items-center rounded-full border border-[#E4E0D6] bg-[#FFFFFF] px-3 py-1 text-xs font-semibold text-[#141413]">
+          <span className="inline-flex items-center rounded-full border border-[#DFD7C8] bg-[#FCF9F2] px-3 py-1 text-xs font-semibold text-[#141413]">
             {is_mock ? "Contoh: Merapi" : summary.label}
           </span>
         }
@@ -100,7 +100,7 @@ export default function CommunityShareView() {
             size="sm"
             active_id={active_format}
             on_select={set_active_format}
-            tray_class="inline-flex flex-wrap items-center gap-1 rounded-full border border-[#E4E0D6] bg-[#FAF8F4] p-1"
+            tray_class="inline-flex flex-wrap items-center gap-1 rounded-full border border-[#DFD7C8] bg-[#F4EFE4] p-1"
             options={TEXT_FORMATS.map((format_item) => ({
               id: format_item.format_id,
               label: format_item.label,
@@ -111,11 +111,11 @@ export default function CommunityShareView() {
           {active_format === "loudspeaker" ? (
             <div role="tabpanel" className="mt-4 space-y-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center rounded-full border border-[#E4E0D6] bg-[#FAF7F0] px-3 py-1 text-xs font-semibold text-[#59564F]">
+                <span className="inline-flex items-center rounded-full border border-[#DFD7C8] bg-[#F4EFE4] px-3 py-1 text-xs font-semibold text-[#59564F]">
                   Durasi baca ±30 detik
                 </span>
               </div>
-              <p className="rounded-2xl border border-[#E4E0D6] bg-[#FAF7F0] p-4 text-base leading-relaxed text-[#141413]">
+              <p className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-4 text-base leading-relaxed text-[#141413]">
                 {loudspeaker_script}
               </p>
               {voice_guide.has_failed && (
@@ -143,14 +143,14 @@ export default function CommunityShareView() {
           ) : (
             <div role="tabpanel" className="mt-4 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center rounded-full border border-[#E4E0D6] bg-[#FAF7F0] px-3 py-1 text-xs font-semibold text-[#59564F]">
+                <span className="inline-flex items-center rounded-full border border-[#DFD7C8] bg-[#F4EFE4] px-3 py-1 text-xs font-semibold text-[#59564F]">
                   Ringan untuk sinyal 2G
                 </span>
-                <span className="genting-tabular rounded-full border border-[#E4E0D6] bg-[#FAF7F0] px-3 py-1 font-mono text-xs font-semibold text-[#141413]">
+                <span className="genting-tabular rounded-full border border-[#DFD7C8] bg-[#F4EFE4] px-3 py-1 font-mono text-xs font-semibold text-[#141413]">
                   {wa_bytes} / {WA_MAX_BYTES} byte
                 </span>
               </div>
-              <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-[#E4E0D6] bg-[#FAF7F0] p-4 font-sans text-sm leading-relaxed text-[#141413]">
+              <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-4 font-sans text-sm leading-relaxed text-[#141413]">
                 {wa_message}
               </pre>
               <div className="flex flex-wrap gap-2.5">
@@ -170,7 +170,7 @@ export default function CommunityShareView() {
           subtitle="Sesuaikan info keluarga lalu cetak atau bagikan ke grup RT."
         >
           {/* Kontrol Cepat Interaktif Poster (Real-time Canvas Update) */}
-          <div className="mb-4 space-y-3 rounded-2xl border border-[#E4E0D6] bg-[#FAF7F0] p-3.5">
+          <div className="mb-4 space-y-3 rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-3.5">
             <div className="grid gap-2.5 sm:grid-cols-2">
               <label className="block">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#59564F]">
@@ -182,7 +182,7 @@ export default function CommunityShareView() {
                   onChange={(event) => set_family_name(event.target.value)}
                   maxLength={48}
                   placeholder="mis. Kel. Bpk. Haryono / RT 04"
-                  className="mt-1 w-full rounded-xl border border-[#E4E0D6] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#141413] placeholder:text-[#8A8478] focus:border-[#141413] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#DFD7C8] bg-[#FCF9F2] px-3 py-2 text-xs font-medium text-[#141413] placeholder:text-[#8A8478] focus:border-[#141413] focus:outline-none"
                 />
               </label>
               <label className="block">
@@ -195,7 +195,7 @@ export default function CommunityShareView() {
                   onChange={(event) => set_local_contact(event.target.value)}
                   maxLength={36}
                   placeholder="mis. 0812-xxxx (Ketua RT)"
-                  className="mt-1 w-full rounded-xl border border-[#E4E0D6] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#141413] placeholder:text-[#8A8478] focus:border-[#141413] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#DFD7C8] bg-[#FCF9F2] px-3 py-2 text-xs font-medium text-[#141413] placeholder:text-[#8A8478] focus:border-[#141413] focus:outline-none"
                 />
               </label>
             </div>
@@ -210,7 +210,7 @@ export default function CommunityShareView() {
                 size="sm"
                 active_id={layout_mode}
                 on_select={set_layout_mode}
-                tray_class="inline-flex items-center gap-1 rounded-full border border-[#E4E0D6] bg-[#FFFFFF] p-1"
+                tray_class="inline-flex items-center gap-1 rounded-full border border-[#DFD7C8] bg-[#FCF9F2] p-1"
                 options={POSTER_MODES}
               />
             </div>
@@ -218,7 +218,7 @@ export default function CommunityShareView() {
 
           <canvas
             ref={poster_ref}
-            className="h-auto w-full rounded-2xl border border-[#E4E0D6]"
+            className="h-auto w-full rounded-2xl border border-[#D7CEBC]"
             aria-label="Pratinjau poster siaga keluarga"
           />
 
@@ -251,10 +251,10 @@ export default function CommunityShareView() {
           onClick={() => set_preview_modal_url("")}
         >
           <div
-            className="genting-popover-morph flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#E4E0D6] bg-[#FAF7F0] shadow-2xl"
+            className="genting-popover-morph flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#DFD7C8] bg-[#F4EFE4] shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-3 border-b border-[#E4E0D6] bg-[#FFFFFF] px-5 py-3.5">
+            <div className="flex items-center justify-between gap-3 border-b border-[#DFD7C8] bg-[#FCF9F2] px-5 py-3.5">
               <div className="min-w-0">
                 <h2 className="truncate text-base font-bold text-[#141413]">
                   Pratinjau Poster Siaga (A4)
@@ -266,7 +266,7 @@ export default function CommunityShareView() {
               <button
                 type="button"
                 onClick={() => set_preview_modal_url("")}
-                className="genting-btn-tactile rounded-full border border-[#E4E0D6] bg-[#FAF8F4] px-3.5 py-1.5 text-xs font-semibold text-[#141413] hover:bg-[#EFECE3]"
+                className="genting-btn-tactile rounded-full border border-[#DFD7C8] bg-[#F4EFE4] px-3.5 py-1.5 text-xs font-semibold text-[#141413] hover:bg-[#EAE2D3]"
               >
                 Tutup
               </button>
@@ -276,11 +276,11 @@ export default function CommunityShareView() {
               <img
                 src={preview_modal_url}
                 alt="Pratinjau ukuran penuh poster siaga keluarga A4"
-                className="mx-auto h-auto max-w-full rounded-2xl border border-[#E4E0D6]"
+                className="mx-auto h-auto max-w-full rounded-2xl border border-[#D7CEBC]"
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#E4E0D6] bg-[#FFFFFF] px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#DFD7C8] bg-[#FCF9F2] px-5 py-3.5">
               <button
                 type="button"
                 onClick={() => set_preview_modal_url("")}

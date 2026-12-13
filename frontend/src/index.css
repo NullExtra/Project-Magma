@@ -29,12 +29,12 @@ body {
 
 :root {
   --bg-canvas: #f4f1ea;
-  --bg-surface: #ffffff;
-  --bg-surface-subtle: #faf8f4;
+  --bg-surface: #fcf9f2;
+  --bg-surface-subtle: #f4efe4;
   --ink-primary: #141413;
   --ink-secondary: #59564f;
-  --border-precision: #e4e0d6;
-  --border-strong: #cbc4b5;
+  --border-precision: #dfd7c8;
+  --border-strong: #c5ba9f;
   --signal-awas: #c81e1e;
   --signal-siaga: #b45309;
   --signal-waspada: #b45309;
@@ -44,8 +44,8 @@ body {
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-press: cubic-bezier(0.2, 0.8, 0.2, 1);
   --surface-specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --surface-shadow: 0 1px 2px rgba(22, 21, 19, 0.04);
-  --surface-shadow-hover: 0 8px 20px -6px rgba(22, 21, 19, 0.1), 0 2px 6px rgba(22, 21, 19, 0.04);
+  --surface-shadow: 0 10px 26px -14px rgba(48, 39, 27, 0.16), 0 2px 6px rgba(48, 39, 27, 0.05);
+  --surface-shadow-hover: 0 16px 32px -12px rgba(48, 39, 27, 0.22), 0 4px 10px rgba(48, 39, 27, 0.06);
 }
 
 .genting-emergency-mode {
@@ -92,7 +92,7 @@ body {
   .genting-surface-card {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-precision);
-    box-shadow: var(--surface-shadow);
+    box-shadow: var(--surface-specular), var(--surface-shadow);
   }
 
   .genting-card-interactive {

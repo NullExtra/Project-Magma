@@ -18,9 +18,15 @@ const COMPACT_CATEGORY_LABELS = {
   need_help: "Butuh Bantuan"
 };
 
+const CATEGORY_DOT_COLORS = {
+  safe: "bg-[#15803D]",
+  missing: "bg-[#D97706]",
+  need_help: "bg-[#C81E1E]"
+};
+
 const LABEL_CLASS = "text-xs font-bold uppercase tracking-wider text-[#59564F]";
 const WARM_INPUT =
-  "mt-1.5 w-full rounded-2xl border border-[#E4E0D6] bg-[#F7F5F0] px-3.5 py-2.5 text-sm font-medium text-[#141413] placeholder:text-[#8A8478] focus:border-[#141413] focus:bg-[#FFFFFF] focus:outline-none";
+  "mt-1.5 w-full rounded-2xl border border-[#DDD5C5] bg-[#F3EEE3] px-3.5 py-2.5 text-sm font-medium text-[#141413] placeholder:text-[#8A8478] focus:border-[#141413] focus:bg-[#FCF9F2] focus:outline-none";
 
 export default function ForumPostForm({ on_submit_post, is_sending }) {
   const [form_values, set_form_values] = useState(EMPTY_FORM);
@@ -50,13 +56,14 @@ export default function ForumPostForm({ on_submit_post, is_sending }) {
         <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
           {FORUM_CATEGORIES.map((item) => {
             const is_selected = form_values.category === item.category;
+            const dot_color = CATEGORY_DOT_COLORS[item.category] || "bg-[#59564F]";
             return (
               <label
                 key={item.category}
-                className={`genting-btn-tactile flex min-h-[42px] cursor-pointer items-center justify-center rounded-full border px-3 py-1.5 text-center text-xs font-semibold whitespace-nowrap ${
+                className={`genting-btn-tactile flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3 py-1.5 text-center text-xs font-semibold whitespace-nowrap ${
                   is_selected
                     ? "border-[#141413] bg-[#141413] text-[#FFFFFF]"
-                    : "border-[#E4E0D6] bg-[#FAF8F4] text-[#59564F] hover:border-[#CBC4B5] hover:text-[#141413]"
+                    : "border-[#DDD5C5] bg-[#F4EFE4] text-[#4D4A43] hover:border-[#C5BA9F] hover:text-[#141413]"
                 }`}
               >
                 <input
@@ -67,6 +74,7 @@ export default function ForumPostForm({ on_submit_post, is_sending }) {
                   onChange={update_field("category")}
                   className="sr-only"
                 />
+                <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${dot_color}`} />
                 <span>{COMPACT_CATEGORY_LABELS[item.category] || item.label}</span>
               </label>
             );
@@ -75,7 +83,7 @@ export default function ForumPostForm({ on_submit_post, is_sending }) {
       </fieldset>
 
       {form_values.category === "need_help" && (
-        <fieldset className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3.5">
+        <fieldset className="rounded-2xl border border-[#E6CEAA] bg-[#FAF3E6] p-3.5">
           <legend className="px-1 text-xs font-bold text-[#141413]">
             Kelompok rentan (centang bila ada)
           </legend>

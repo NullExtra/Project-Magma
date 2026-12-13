@@ -193,7 +193,8 @@ export default function LandingPageView({
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <article className="genting-card-interactive relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-[#E4E0D6] border-l-[3px] border-l-[#15803D] bg-[#FFFFFF] p-6">
+          <article className="genting-surface-card genting-card-interactive relative flex h-full flex-col justify-between overflow-hidden rounded-3xl">
+            <div aria-hidden="true" className="relative z-20 h-1.5 w-full bg-[#15803D]" />
             <img
               src="/assets/card_bg_map_brush.webp"
               alt=""
@@ -203,41 +204,44 @@ export default function LandingPageView({
               loading="lazy"
               className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-95"
             />
-            <div className="relative z-10 flex items-start justify-between gap-4">
-              <div className="min-w-0 space-y-1.5">
-                <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#15803D]">
-                  Sebelum Bencana
-                </span>
-                <h3 className="text-lg font-bold leading-snug text-[#141413]">
-                  Cek Risiko Rumah
-                </h3>
-                <p className="genting-pretty text-sm text-[#4A4741]">
-                  Lihat zona bahaya &amp; simpan peta sebelum sinyal mati.
-                </p>
+            <div className="relative z-10 flex flex-1 flex-col justify-between p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0 space-y-1.5">
+                  <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#15803D]">
+                    Sebelum Bencana
+                  </span>
+                  <h3 className="text-lg font-bold leading-snug text-[#141413]">
+                    Cek Risiko Rumah
+                  </h3>
+                  <p className="genting-pretty text-sm text-[#4A4741]">
+                    Lihat zona bahaya &amp; simpan peta sebelum sinyal mati.
+                  </p>
+                </div>
+                <img
+                  src="/assets/icon_map_brush.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width={64}
+                  height={64}
+                  loading="lazy"
+                  className="h-16 w-16 shrink-0 rounded-2xl border border-[#DFD7C8] bg-[#FCF9F2] object-cover shadow-sm"
+                />
               </div>
-              <img
-                src="/assets/icon_map_brush.webp"
-                alt=""
-                aria-hidden="true"
-                width={64}
-                height={64}
-                loading="lazy"
-                className="h-16 w-16 shrink-0 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] object-cover shadow-sm"
-              />
-            </div>
-            <div className="relative z-10 mt-6 pt-1">
-              <TactileButton
-                variant="primary_safe"
-                size="md"
-                icon_right={<ChevronRailIcon size={15} />}
-                onClick={() => on_navigate_tab("peta")}
-              >
-                Buka Peta &amp; Rute
-              </TactileButton>
+              <div className="mt-6 pt-1">
+                <TactileButton
+                  variant="primary_safe"
+                  size="md"
+                  icon_right={<ChevronRailIcon size={15} />}
+                  onClick={() => on_navigate_tab("peta")}
+                >
+                  Buka Peta &amp; Rute
+                </TactileButton>
+              </div>
             </div>
           </article>
 
-          <article className="genting-card-interactive relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-[#E4E0D6] border-l-[3px] border-l-[#C81E1E] bg-[#FFFFFF] p-6">
+          <article className="genting-surface-card genting-card-interactive relative flex h-full flex-col justify-between overflow-hidden rounded-3xl">
+            <div aria-hidden="true" className="relative z-20 h-1.5 w-full bg-[#C81E1E]" />
             <img
               src="/assets/card_bg_genting_brush.webp"
               alt=""
@@ -247,41 +251,44 @@ export default function LandingPageView({
               loading="lazy"
               className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-95"
             />
-            <div className="relative z-10 flex items-start justify-between gap-4">
-              <div className="min-w-0 space-y-1.5">
-                <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#C81E1E]">
-                  Listrik / Sinyal Mati
-                </span>
-                <h3 className="text-lg font-bold leading-snug text-[#141413]">
-                  Kondisi Darurat
-                </h3>
-                <p className="genting-pretty text-sm text-[#4A4741]">
-                  Layar hitam hemat baterai, kompas, peluit SOS &amp; SMS 2G.
-                </p>
+            <div className="relative z-10 flex flex-1 flex-col justify-between p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0 space-y-1.5">
+                  <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#C81E1E]">
+                    Listrik / Sinyal Mati
+                  </span>
+                  <h3 className="text-lg font-bold leading-snug text-[#141413]">
+                    Kondisi Darurat
+                  </h3>
+                  <p className="genting-pretty text-sm text-[#4A4741]">
+                    Layar hitam hemat baterai, kompas, peluit SOS &amp; SMS 2G.
+                  </p>
+                </div>
+                <img
+                  src="/assets/icon_genting_brush.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width={64}
+                  height={64}
+                  loading="lazy"
+                  className="h-16 w-16 shrink-0 rounded-2xl border border-[#DFD7C8] bg-[#FCF9F2] object-cover shadow-sm"
+                />
               </div>
-              <img
-                src="/assets/icon_genting_brush.webp"
-                alt=""
-                aria-hidden="true"
-                width={64}
-                height={64}
-                loading="lazy"
-                className="h-16 w-16 shrink-0 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] object-cover shadow-sm"
-              />
-            </div>
-            <div className="relative z-10 mt-6 pt-1">
-              <TactileButton
-                variant="primary_emergency"
-                size="md"
-                icon_right={<ChevronRailIcon size={15} />}
-                onClick={on_enter_genting}
-              >
-                Buka Mode GENTING
-              </TactileButton>
+              <div className="mt-6 pt-1">
+                <TactileButton
+                  variant="primary_emergency"
+                  size="md"
+                  icon_right={<ChevronRailIcon size={15} />}
+                  onClick={on_enter_genting}
+                >
+                  Buka Mode GENTING
+                </TactileButton>
+              </div>
             </div>
           </article>
 
-          <article className="genting-card-interactive relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-[#E4E0D6] border-l-[3px] border-l-[#0B6E8A] bg-[#FFFFFF] p-6">
+          <article className="genting-surface-card genting-card-interactive relative flex h-full flex-col justify-between overflow-hidden rounded-3xl">
+            <div aria-hidden="true" className="relative z-20 h-1.5 w-full bg-[#0B6E8A]" />
             <img
               src="/assets/card_bg_family_brush.webp"
               alt=""
@@ -291,41 +298,44 @@ export default function LandingPageView({
               loading="lazy"
               className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-95"
             />
-            <div className="relative z-10 flex items-start justify-between gap-4">
-              <div className="min-w-0 space-y-1.5">
-                <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#0B6E8A]">
-                  Posko Keluarga
-                </span>
-                <h3 className="text-lg font-bold leading-snug text-[#141413]">
-                  Kabari Keluarga
-                </h3>
-                <p className="genting-pretty text-sm text-[#4A4741]">
-                  Kirim kabar selamat atau cari keluarga, tetap tersimpan offline.
-                </p>
+            <div className="relative z-10 flex flex-1 flex-col justify-between p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0 space-y-1.5">
+                  <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#0B6E8A]">
+                    Posko Keluarga
+                  </span>
+                  <h3 className="text-lg font-bold leading-snug text-[#141413]">
+                    Kabari Keluarga
+                  </h3>
+                  <p className="genting-pretty text-sm text-[#4A4741]">
+                    Kirim kabar selamat atau cari keluarga, tetap tersimpan offline.
+                  </p>
+                </div>
+                <img
+                  src="/assets/icon_family_brush.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width={64}
+                  height={64}
+                  loading="lazy"
+                  className="h-16 w-16 shrink-0 rounded-2xl border border-[#DFD7C8] bg-[#FCF9F2] object-cover shadow-sm"
+                />
               </div>
-              <img
-                src="/assets/icon_family_brush.webp"
-                alt=""
-                aria-hidden="true"
-                width={64}
-                height={64}
-                loading="lazy"
-                className="h-16 w-16 shrink-0 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] object-cover shadow-sm"
-              />
-            </div>
-            <div className="relative z-10 mt-6 pt-1">
-              <TactileButton
-                variant="secondary_instrument"
-                size="md"
-                icon_right={<ChevronRailIcon size={15} />}
-                onClick={() => on_navigate_tab("posko")}
-              >
-                Buka Posko Keluarga
-              </TactileButton>
+              <div className="mt-6 pt-1">
+                <TactileButton
+                  variant="secondary_instrument"
+                  size="md"
+                  icon_right={<ChevronRailIcon size={15} />}
+                  onClick={() => on_navigate_tab("posko")}
+                >
+                  Buka Posko Keluarga
+                </TactileButton>
+              </div>
             </div>
           </article>
 
-          <article className="genting-card-interactive relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-[#E4E0D6] border-l-[3px] border-l-[#B45309] bg-[#FFFFFF] p-6">
+          <article className="genting-surface-card genting-card-interactive relative flex h-full flex-col justify-between overflow-hidden rounded-3xl">
+            <div aria-hidden="true" className="relative z-20 h-1.5 w-full bg-[#D97706]" />
             <img
               src="/assets/card_bg_share_brush.webp"
               alt=""
@@ -335,53 +345,55 @@ export default function LandingPageView({
               loading="lazy"
               className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-95"
             />
-            <div className="relative z-10 flex items-start justify-between gap-4">
-              <div className="min-w-0 space-y-1.5">
-                <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#B45309]">
-                  Koordinasi RT &amp; Verifikasi
-                </span>
-                <h3 className="text-lg font-bold leading-snug text-[#141413]">
-                  Info Warga &amp; Cek Fakta
-                </h3>
-                <p className="genting-pretty text-sm text-[#4A4741]">
-                  Buat pengumuman RT, poster rumah A4, atau cek pesan berantai.
-                </p>
+            <div className="relative z-10 flex flex-1 flex-col justify-between p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0 space-y-1.5">
+                  <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#B45309]">
+                    Koordinasi RT &amp; Verifikasi
+                  </span>
+                  <h3 className="text-lg font-bold leading-snug text-[#141413]">
+                    Info Warga &amp; Cek Fakta
+                  </h3>
+                  <p className="genting-pretty text-sm text-[#4A4741]">
+                    Buat pengumuman RT, poster rumah A4, atau cek pesan berantai.
+                  </p>
+                </div>
+                <img
+                  src="/assets/icon_share_brush.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width={64}
+                  height={64}
+                  loading="lazy"
+                  className="h-16 w-16 shrink-0 rounded-2xl border border-[#DFD7C8] bg-[#FCF9F2] object-cover shadow-sm"
+                />
               </div>
-              <img
-                src="/assets/icon_share_brush.webp"
-                alt=""
-                aria-hidden="true"
-                width={64}
-                height={64}
-                loading="lazy"
-                className="h-16 w-16 shrink-0 rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] object-cover shadow-sm"
-              />
-            </div>
-            <div className="relative z-10 mt-6 flex flex-wrap items-center gap-2.5 pt-1">
-              <TactileButton
-                variant="secondary_instrument"
-                size="md"
-                icon_right={<ChevronRailIcon size={15} />}
-                onClick={() => on_navigate_tab("sebar")}
-              >
-                Sebar Warga
-              </TactileButton>
-              <TactileButton
-                variant="ghost_precision"
-                size="md"
-                icon_left={<FactVerifySealIcon size={15} />}
-                onClick={() => on_navigate_tab("analitik")}
-              >
-                Cek Fakta
-              </TactileButton>
+              <div className="mt-6 flex flex-wrap items-center gap-2.5 pt-1">
+                <TactileButton
+                  variant="secondary_instrument"
+                  size="md"
+                  icon_right={<ChevronRailIcon size={15} />}
+                  onClick={() => on_navigate_tab("sebar")}
+                >
+                  Sebar Warga
+                </TactileButton>
+                <TactileButton
+                  variant="ghost_precision"
+                  size="md"
+                  icon_left={<FactVerifySealIcon size={15} />}
+                  onClick={() => on_navigate_tab("analitik")}
+                >
+                  Cek Fakta
+                </TactileButton>
+              </div>
             </div>
           </article>
         </div>
       </section>
 
       {/* Seksi 4: Transparansi Sumber Data & Footer */}
-      <section className="rounded-3xl border border-[#E4E0D6] bg-[#FFFFFF] p-6 sm:p-7">
-        <div className="grid gap-5 md:grid-cols-3 md:divide-x md:divide-[#E4E0D6]">
+      <section className="genting-surface-card rounded-3xl p-6 sm:p-7">
+        <div className="grid gap-5 md:grid-cols-3 md:divide-x md:divide-[#E5DEC9]">
           <div className="space-y-1 md:pr-4">
             <h3 className="text-sm font-bold text-[#141413]">
               Data Bahaya Resmi PVMBG
@@ -408,7 +420,7 @@ export default function LandingPageView({
           </div>
         </div>
 
-        <footer className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E4E0D6] pt-5 text-xs text-[#59564F]">
+        <footer className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5DEC9] pt-5 text-xs text-[#59564F]">
           <div className="font-semibold text-[#141413]">
             GENTING — Navigasi Geologi Siaga
           </div>
@@ -416,21 +428,21 @@ export default function LandingPageView({
             <button
               type="button"
               onClick={() => on_navigate_tab("peta")}
-              className="genting-btn-tactile rounded-full border border-[#E4E0D6] bg-[#FAF8F4] px-3 py-1.5 font-semibold text-[#141413] hover:bg-[#EFECE3]"
+              className="genting-btn-tactile rounded-full border border-[#DFD7C8] bg-[#F4EFE4] px-3 py-1.5 font-semibold text-[#141413] hover:bg-[#EAE2D3]"
             >
               Peta &amp; Lokasi
             </button>
             <button
               type="button"
               onClick={() => on_navigate_tab("posko")}
-              className="genting-btn-tactile rounded-full border border-[#E4E0D6] bg-[#FAF8F4] px-3 py-1.5 font-semibold text-[#141413] hover:bg-[#EFECE3]"
+              className="genting-btn-tactile rounded-full border border-[#DFD7C8] bg-[#F4EFE4] px-3 py-1.5 font-semibold text-[#141413] hover:bg-[#EAE2D3]"
             >
               Posko Keluarga
             </button>
             <button
               type="button"
               onClick={() => on_navigate_tab("analitik")}
-              className="genting-btn-tactile rounded-full border border-[#E4E0D6] bg-[#FAF8F4] px-3 py-1.5 font-semibold text-[#141413] hover:bg-[#EFECE3]"
+              className="genting-btn-tactile rounded-full border border-[#DFD7C8] bg-[#F4EFE4] px-3 py-1.5 font-semibold text-[#141413] hover:bg-[#EAE2D3]"
             >
               Cek Fakta
             </button>

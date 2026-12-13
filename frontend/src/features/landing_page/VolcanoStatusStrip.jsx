@@ -88,7 +88,7 @@ export default function VolcanoStatusStrip() {
           </span>
           <span>Status Gunung Api Nasional</span>
         </div>
-        <span className="rounded-full border border-[#E4E0D6] bg-[#FAF8F4] px-3 py-1 text-xs font-medium text-[#59564F]">
+        <span className="rounded-full border border-[#DFD7C8] bg-[#F4EFE4] px-3 py-1 text-xs font-medium text-[#59564F]">
           {summary_state.source_note}
         </span>
       </div>
@@ -119,7 +119,7 @@ export default function VolcanoStatusStrip() {
             })}
           </div>
         ) : (
-          <div className="flex h-10 w-full items-center justify-between rounded-full border border-[#E4E0D6] bg-[#FAF8F4] px-4 text-xs font-medium text-[#59564F]">
+          <div className="flex h-10 w-full items-center justify-between rounded-full border border-[#DFD7C8] bg-[#F4EFE4] px-4 text-xs font-medium text-[#59564F]">
             <span>
               {summary_state.is_loading
                 ? "Menghubungkan ringkasan aktivitas gunung api..."
@@ -139,7 +139,7 @@ export default function VolcanoStatusStrip() {
           return (
             <div
               key={tier.key}
-              className={`flex items-center justify-between gap-2 rounded-2xl border bg-[#FAF8F4] px-3.5 py-2.5 ${tier.ring_border}`}
+              className={`flex items-center justify-between gap-2 rounded-2xl border bg-[#F4EFE4] px-3.5 py-2.5 ${tier.ring_border}`}
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-[#141413]">

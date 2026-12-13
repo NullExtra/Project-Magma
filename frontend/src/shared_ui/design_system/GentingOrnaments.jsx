@@ -77,12 +77,12 @@ export function MapScaleDivider({ label = "", scale_text = "", className = "" })
 }
 
 const BADGE_STYLE_MAP = {
-  awas: "border-[#C81E1E] bg-[#FFFFFF] text-[#C81E1E]",
-  siaga: "border-[#B45309] bg-[#FFFFFF] text-[#B45309]",
-  waspada: "border-[#B45309] bg-[#FFFFFF] text-[#B45309]",
-  normal: "border-[#15803D] bg-[#FFFFFF] text-[#15803D]",
-  unverified: "border-dashed border-[#0B6E8A] bg-[#FFFFFF] text-[#161513]",
-  context: "border-[#E2DDD2] bg-[#FAF8F3] text-[#0B6E8A]"
+  awas: "border-[#E3B4B4] bg-[#FCF2F2] text-[#B91C1C]",
+  siaga: "border-[#E6CEAA] bg-[#FAF3E6] text-[#9A4206]",
+  waspada: "border-[#E6CEAA] bg-[#FAF3E6] text-[#9A4206]",
+  normal: "border-[#B8DBC4] bg-[#EFF7F2] text-[#14532D]",
+  unverified: "border-dashed border-[#0B6E8A] bg-[#FCF9F2] text-[#141413]",
+  context: "border-[#DDD5C5] bg-[#F4EFE4] text-[#0B6E8A]"
 };
 
 const DEFAULT_BADGE_LABEL = {
@@ -122,9 +122,9 @@ const BUTTON_VARIANT_MAP = {
   primary_safe:
     "border-[#15803D] bg-[#15803D] text-[#FFFFFF] hover:bg-[#116932]",
   secondary_instrument:
-    "border-[#D6D1C6] bg-[#FFFFFF] text-[#141413] hover:border-[#9E9585] hover:bg-[#FAF8F4]",
+    "border-[#D6CEBE] bg-[#FCF9F2] text-[#141413] hover:border-[#ABA08B] hover:bg-[#F4EFE4]",
   ghost_precision:
-    "border-[#E4E0D6] bg-[#FAF8F4] text-[#141413] hover:border-[#CBC4B5] hover:bg-[#EFECE3]"
+    "border-[#DDD5C5] bg-[#F4EFE4] text-[#141413] hover:border-[#C5BA9F] hover:bg-[#EAE2D3]"
 };
 
 const BUTTON_SIZE_MAP = {
@@ -171,20 +171,47 @@ export function TactileButton({
   );
 }
 
-const CARD_TONE_LEFT = {
-  awas: "border-l-[3px] border-l-[#C81E1E]",
-  siaga: "border-l-[3px] border-l-[#B45309]",
-  waspada: "border-l-[3px] border-l-[#B45309]",
-  aman: "border-l-[3px] border-l-[#15803D]",
-  context: "border-l-[3px] border-l-[#0B6E8A]",
-  neutral: "border-l-[3px] border-l-[#59564F]"
+const CARD_TONE_BAR = {
+  awas: "bg-[#C81E1E]",
+  siaga: "bg-[#D97706]",
+  waspada: "bg-[#D97706]",
+  aman: "bg-[#15803D]",
+  context: "bg-[#0B6E8A]",
+  neutral: "bg-[#8C8375]"
 };
 
 const CARD_PADDING_MAP = {
-  compact: "p-4",
+  compact: "p-4 sm:p-5",
   normal: "p-5 sm:p-6",
   none: "p-0"
 };
+
+function CardContourMotif() {
+  return (
+    <svg
+      viewBox="0 0 180 110"
+      fill="none"
+      aria-hidden="true"
+      className="pointer-events-none absolute right-0 top-0 h-28 w-44 opacity-70"
+    >
+      <path
+        d="M52 -8C74 28 118 46 184 36"
+        stroke="#E7DFD0"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M84 -8C104 20 140 34 186 24"
+        stroke="#E7DFD0"
+        strokeWidth="1.1"
+      />
+      <path
+        d="M118 -6C134 14 158 22 186 14"
+        stroke="#E7DFD0"
+        strokeWidth="1"
+      />
+    </svg>
+  );
+}
 
 export function CivicCard({
   title = "",
@@ -197,38 +224,44 @@ export function CivicCard({
   className = "",
   children
 }) {
-  const tone_class = status_tone ? CARD_TONE_LEFT[status_tone] || "" : "";
+  const tone_bar_class = status_tone ? CARD_TONE_BAR[status_tone] || "" : "";
   const pad_class = CARD_PADDING_MAP[padding] || CARD_PADDING_MAP.normal;
   const interactive_class = interactive ? "genting-card-interactive" : "";
   const has_header = Boolean(title || subtitle || badge || header_rail);
 
   return (
     <section
-      className={`genting-surface-card rounded-3xl text-[#141413] ${tone_class} ${pad_class} ${interactive_class} ${className}`.trim()}
+      className={`genting-surface-card relative overflow-hidden rounded-3xl text-[#141413] ${interactive_class} ${className}`.trim()}
     >
-      {has_header ? (
-        <div
-          className={`flex items-start justify-between gap-3 ${
-            children ? "mb-4 border-b border-[#E4E0D6] pb-3.5" : ""
-          }`}
-        >
-          <div className="min-w-0 flex-1 space-y-1">
-            {badge ? <div>{badge}</div> : null}
-            {title ? (
-              <h2 className="text-base font-bold leading-snug tracking-tight text-[#141413]">
-                {title}
-              </h2>
-            ) : null}
-            {subtitle ? (
-              <p className="genting-pretty text-sm leading-relaxed text-[#59564F]">
-                {subtitle}
-              </p>
-            ) : null}
-          </div>
-          {header_rail ? <div className="shrink-0">{header_rail}</div> : null}
-        </div>
+      {tone_bar_class ? (
+        <div aria-hidden="true" className={`h-1.5 w-full ${tone_bar_class}`} />
       ) : null}
-      {children}
+      <CardContourMotif />
+      <div className={`relative z-10 ${pad_class}`}>
+        {has_header ? (
+          <div
+            className={`flex items-start justify-between gap-3 ${
+              children ? "mb-4 border-b border-[#E7DFD0] pb-3.5" : ""
+            }`}
+          >
+            <div className="min-w-0 flex-1 space-y-1">
+              {badge ? <div>{badge}</div> : null}
+              {title ? (
+                <h2 className="text-base font-bold leading-snug tracking-tight text-[#141413]">
+                  {title}
+                </h2>
+              ) : null}
+              {subtitle ? (
+                <p className="genting-pretty text-sm leading-relaxed text-[#59564F]">
+                  {subtitle}
+                </p>
+              ) : null}
+            </div>
+            {header_rail ? <div className="shrink-0">{header_rail}</div> : null}
+          </div>
+        ) : null}
+        {children}
+      </div>
     </section>
   );
 }
@@ -298,9 +331,9 @@ export function ListRowRail({
       type={onClick ? "button" : undefined}
       onClick={onClick || undefined}
       style={{ "--stagger-index": stagger_index }}
-      className={`genting-stagger-item group relative flex min-h-[54px] w-full items-center gap-3 rounded-2xl border border-[#E4E0D6] bg-[#FFFFFF] py-3 pl-4 pr-3.5 text-left transition-colors duration-150 ${
+      className={`genting-stagger-item group relative flex min-h-[54px] w-full items-center gap-3 rounded-2xl border border-[#DFD7C8] bg-[#FCF9F2] py-3 pl-4 pr-3.5 text-left transition-colors duration-150 ${
         onClick
-          ? "genting-btn-tactile hover:border-[#CBC4B5] hover:bg-[#FAF8F4]"
+          ? "genting-btn-tactile hover:border-[#C5BA9F] hover:bg-[#F4EFE4]"
           : ""
       } ${className}`.trim()}
     >
@@ -309,7 +342,7 @@ export function ListRowRail({
         className={`h-2 w-2 shrink-0 rounded-full ${rail_color}`}
       />
       {icon ? (
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E4E0D6] bg-[#FAF8F4] text-[#141413]">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DFD7C8] bg-[#F4EFE4] text-[#141413]">
           {icon}
         </span>
       ) : null}

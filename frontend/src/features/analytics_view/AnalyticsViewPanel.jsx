@@ -474,10 +474,13 @@ export default function AnalyticsViewPanel() {
         <div
           role="note"
           aria-label="Penafian pemisahan peta resmi PVMBG"
-          className="rounded-2xl border border-[#E4E0D6] border-l-[3px] border-l-[#B45309] bg-[#FAF8F4] p-4"
+          className="relative overflow-hidden rounded-2xl border border-[#E2D5BE] bg-[#F6F0E3] p-4 pl-5"
         >
-          <div className="flex items-start gap-2.5">
-            <AlertOctagonIcon size={17} className="mt-0.5 text-[#B45309]" />
+          <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-[#B45309]" />
+          <div className="flex items-start gap-3">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EFE2CC] text-[#B45309]">
+              <AlertOctagonIcon size={17} />
+            </span>
             <div className="space-y-0.5">
               <p className="text-xs font-bold uppercase tracking-wider text-[#141413]">
                 Bukan Peta Bahaya &amp; Bukan Prediksi
@@ -494,7 +497,7 @@ export default function AnalyticsViewPanel() {
           size="sm"
           active_id={selected_domain}
           on_select={set_selected_domain}
-          tray_class="inline-flex flex-wrap items-center gap-1 rounded-full border border-[#E4E0D6] bg-[#FAF8F4] p-1"
+          tray_class="inline-flex flex-wrap items-center gap-1 rounded-full border border-[#DFD7C8] bg-[#F4EFE4] p-1"
           options={DOMAIN_FILTER_OPTIONS.map((opt) => ({
             id: opt.value,
             label: opt.label
@@ -505,7 +508,7 @@ export default function AnalyticsViewPanel() {
           <div
             role="status"
             aria-live="polite"
-            className="rounded-2xl border border-[#E4E0D6] bg-[#FAF7F0] p-6 text-center text-sm font-medium text-[#59564F]"
+            className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-6 text-center text-sm font-medium text-[#59564F]"
           >
             Memuat catatan riwayat kejadian...
           </div>
@@ -514,11 +517,17 @@ export default function AnalyticsViewPanel() {
         {!is_loading && error_message && (
           <div
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E4E0D6] border-l-[3px] border-l-[#B45309] bg-[#FAF7F0] p-4"
+            className="relative flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[#E2D5BE] bg-[#F6F0E3] p-4 pl-5"
           >
-            <div className="min-w-0 flex-1 space-y-0.5">
-              <p className="text-xs font-bold text-[#141413]">Layanan Data Belum Terjangkau</p>
-              <p className="text-xs text-[#59564F]">{error_message}</p>
+            <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-[#B45309]" />
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EFE2CC] text-[#B45309]">
+                <AlertOctagonIcon size={16} />
+              </span>
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-xs font-bold text-[#141413]">Layanan Data Belum Terjangkau</p>
+                <p className="text-xs text-[#59564F]">{error_message}</p>
+              </div>
             </div>
             <button type="button" onClick={trigger_reload} className={`${OUTLINE_BUTTON} shrink-0 whitespace-nowrap`}>
               Muat Ulang
@@ -527,7 +536,7 @@ export default function AnalyticsViewPanel() {
         )}
 
         {!is_loading && !error_message && trends.length === 0 && clusters.length === 0 && (
-          <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF7F0] p-6 text-center text-sm text-[#59564F]">
+          <div className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-6 text-center text-sm text-[#59564F]">
             Belum ada catatan riwayat kejadian untuk kategori yang dipilih.
           </div>
         )}
@@ -541,7 +550,7 @@ export default function AnalyticsViewPanel() {
 
             {/* Ringkasan periode & total kejadian */}
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3.5">
+              <div className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-3.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#59564F]">
                   Periode Catatan
                 </p>
@@ -555,7 +564,7 @@ export default function AnalyticsViewPanel() {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3.5">
+              <div className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-3.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#59564F]">
                   Total Kejadian Tercatat
                 </p>
@@ -565,7 +574,7 @@ export default function AnalyticsViewPanel() {
                 <p className="mt-0.5 text-xs text-[#59564F]">Catatan arsip resmi PVMBG</p>
               </div>
 
-              <div className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-3.5">
+              <div className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-3.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#59564F]">
                   Wilayah Terkonsentrasi
                 </p>
@@ -592,7 +601,7 @@ export default function AnalyticsViewPanel() {
                 scale_text={`${clusters.length} WILAYAH`}
               />
               {clusters.length === 0 ? (
-                <p className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] p-4 text-xs text-[#59564F]">
+                <p className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-4 text-xs text-[#59564F]">
                   Tidak ada wilayah dengan kejadian berulang untuk kategori ini.
                 </p>
               ) : (
@@ -613,7 +622,7 @@ export default function AnalyticsViewPanel() {
                         title={cluster.region_label}
                         subtitle={`Tercatat ${cluster.event_count} kejadian • Koordinat ${cluster.centroid_lat}, ${cluster.centroid_lng}`}
                         meta_right={
-                          <span className="rounded-full border border-[#E4E0D6] bg-[#FAF8F4] px-2.5 py-0.5 text-[11px] font-semibold text-[#141413]">
+                          <span className="rounded-full border border-[#DFD7C8] bg-[#F4EFE4] px-2.5 py-0.5 text-[11px] font-semibold text-[#141413]">
                             {meta.label}
                           </span>
                         }
@@ -624,7 +633,7 @@ export default function AnalyticsViewPanel() {
               )}
             </div>
 
-            <details className="rounded-2xl border border-[#E4E0D6] bg-[#FAF8F4] px-4 py-3 text-xs text-[#59564F]">
+            <details className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] px-4 py-3 text-xs text-[#59564F]">
               <summary className="cursor-pointer font-semibold text-[#141413]">
                 Info Sumber &amp; Teknis
               </summary>

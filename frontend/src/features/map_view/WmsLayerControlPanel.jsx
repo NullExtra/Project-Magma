@@ -35,8 +35,8 @@ export default function WmsLayerControlPanel({
   );
 
   return (
-    <div className="space-y-3 rounded-2xl border border-[#E4E0D6] bg-[#FFFFFF] p-4 text-xs text-[#141413] shadow-xl">
-      <div className="flex items-center justify-between gap-2 border-b border-[#E4E0D6] pb-2.5">
+    <div className="space-y-3 rounded-2xl border border-[#DFD7C8] bg-[#FCF9F2] p-4 text-xs text-[#141413] shadow-xl">
+      <div className="flex items-center justify-between gap-2 border-b border-[#DFD7C8] pb-2.5">
         <div className="min-w-0">
           <h3 className="inline-flex items-center gap-1.5 text-sm font-bold text-[#141413]">
             <LayerStackIcon size={15} />
@@ -50,7 +50,7 @@ export default function WmsLayerControlPanel({
           <button
             type="button"
             onClick={on_close}
-            className="genting-btn-tactile min-h-[34px] shrink-0 rounded-full border border-[#E4E0D6] bg-[#FFFFFF] px-3 py-1 text-xs font-semibold text-[#141413] hover:bg-[#FAF8F4]"
+            className="genting-btn-tactile min-h-[34px] shrink-0 rounded-full border border-[#DFD7C8] bg-[#F4EFE4] px-3 py-1 text-xs font-semibold text-[#141413] hover:bg-[#EAE2D3]"
           >
             Tutup
           </button>
@@ -61,7 +61,7 @@ export default function WmsLayerControlPanel({
       <div
         role="tablist"
         aria-label="Bagian kontrol peta"
-        className="grid grid-cols-2 gap-1 rounded-full border border-[#E4E0D6] bg-[#FAF8F4] p-1"
+        className="grid grid-cols-2 gap-1 rounded-full border border-[#DFD7C8] bg-[#F4EFE4] p-1"
       >
         <button
           type="button"
@@ -101,10 +101,10 @@ export default function WmsLayerControlPanel({
               return (
                 <label
                   key={layer_item.layer_id}
-                  className={`flex min-h-[40px] cursor-pointer items-start gap-2.5 rounded-lg border px-2.5 py-2 transition-colors ${
+                  className={`flex min-h-[40px] cursor-pointer items-start gap-2.5 rounded-2xl border px-3 py-2 transition-colors ${
                     is_checked
-                      ? "border-[#141413] bg-[#F7F7F5]"
-                      : "border-[#E6E5E0] bg-[#FFFFFF] hover:bg-[#F7F7F5]"
+                      ? "border-[#141413] bg-[#F4EFE4]"
+                      : "border-[#DFD7C8] bg-[#FCF9F2] hover:bg-[#F4EFE4]"
                   }`}
                 >
                   <input
@@ -131,7 +131,7 @@ export default function WmsLayerControlPanel({
                               Number(event.target.value)
                             )
                           }
-                          className="rounded border border-[#E6E5E0] bg-[#FFFFFF] px-2 py-1 text-[11px] text-[#141413]"
+                          className="rounded-xl border border-[#DFD7C8] bg-[#FCF9F2] px-2 py-1 text-[11px] text-[#141413]"
                         >
                           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((month_num) => (
                             <option key={month_num} value={month_num}>
@@ -151,7 +151,7 @@ export default function WmsLayerControlPanel({
                               forecast_month
                             )
                           }
-                          className="genting-tabular w-16 rounded border border-[#E6E5E0] bg-[#FFFFFF] px-2 py-1 font-mono text-[11px] text-[#141413]"
+                          className="genting-tabular w-16 rounded-xl border border-[#DFD7C8] bg-[#FCF9F2] px-2 py-1 font-mono text-[11px] text-[#141413]"
                         />
                       </div>
                     )}
@@ -161,14 +161,14 @@ export default function WmsLayerControlPanel({
             })}
           </div>
 
-          <div className="border-t border-[#E6E5E0] pt-2.5">
-            <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-lg border border-[#E6E5E0] bg-[#FFFFFF] px-2.5 py-2 hover:bg-[#F7F7F5]">
+          <div className="border-t border-[#DFD7C8] pt-2.5">
+            <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-2xl border border-[#DFD7C8] bg-[#FCF9F2] px-3 py-2 hover:bg-[#F4EFE4]">
               <div className="min-w-0 flex-1">
                 <div className="inline-flex items-center gap-1.5 font-semibold text-[#141413]">
-                  <WindDirectionIcon size={13} className="shrink-0 text-[#5C5C57]" />
+                  <WindDirectionIcon size={13} className="shrink-0 text-[#59564F]" />
                   <span>Arah Angin &amp; Sebaran Abu</span>
                 </div>
-                <div className="text-[11px] text-[#5C5C57]">
+                <div className="text-[11px] text-[#59564F]">
                   Data cuaca terpisah dari peta bahaya resmi
                 </div>
               </div>
@@ -184,11 +184,11 @@ export default function WmsLayerControlPanel({
       ) : (
         <div className="space-y-2">
           {!is_online ? (
-            <p className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-2.5 text-[11px] text-[#5C5C57]">
+            <p className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-2.5 text-[11px] text-[#59564F]">
               Legenda peta hanya tersedia saat terhubung internet.
             </p>
           ) : active_layers.length === 0 ? (
-            <p className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-2.5 text-[11px] text-[#5C5C57]">
+            <p className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-2.5 text-[11px] text-[#59564F]">
               Aktifkan minimal satu layer bahaya pada tab Layer untuk menampilkan legenda.
             </p>
           ) : (
@@ -200,13 +200,13 @@ export default function WmsLayerControlPanel({
               return (
                 <div
                   key={layer_item.layer_name}
-                  className="rounded-lg border border-[#E6E5E0] bg-[#F7F7F5] p-2.5"
+                  className="rounded-2xl border border-[#DFD7C8] bg-[#F4EFE4] p-2.5"
                 >
                   <div className="text-[11px] font-semibold text-[#141413]">
                     {clean_title}
                   </div>
                   {is_failed ? (
-                    <div className="mt-1 text-[11px] text-[#5C5C57]">
+                    <div className="mt-1 text-[11px] text-[#59564F]">
                       Legenda sedang tidak tersedia saat ini.
                     </div>
                   ) : (
@@ -220,7 +220,7 @@ export default function WmsLayerControlPanel({
                           [layer_item.layer_name]: true
                         }))
                       }
-                      className="mt-1.5 max-h-36 max-w-full rounded border border-[#E6E5E0] bg-[#FFFFFF] p-1"
+                      className="mt-1.5 max-h-36 max-w-full rounded-xl border border-[#DFD7C8] bg-[#FFFFFF] p-1"
                     />
                   )}
                 </div>
